@@ -2,6 +2,58 @@
 
 Latest first.
 
+## M5 — Owner PWA
+
+**Status:** done; AC1 (browser), AC2, AC3 and AC5 pass in Playwright (Pixel 5 emulation, slow 4G, 4x CPU throttle)
+against a production build. 👤 One manual check remains: real push on a real Android phone.
+
+### Done
+- Screens from the wireframes (Hindi first, English in brackets, saffron accent, 48 px targets): Today, Post detail
+  (square/story toggle, read-aloud, suggestions badge, Approve / Change / Skip, then Share / Download / Copy), Change
+  sheet, Edit caption, History (filter chips, date groups, load more), Photos (approve / retire), Setup (install +
+  notifications + skip), Settings (language, brief time, devices), profile switcher for staff, offline page.
+- PWA: manifest with maskable icons (generated through the same Pango text path, `pnpm icons:generate`), hand-written
+  service worker (shell and static caching, offline fallback, push, notification click), install banner
+  (Android prompt, iOS hint), push prompt after the first approval, `src/proxy.ts` session refresh.
+- API: brief, history, post detail, edit (new revision), approve, skip / unskip, exports (idempotent), poster file
+  (302 to a signed URL, 10 minutes at most), push subscriptions, devices, photo approve / retire, VAPID key.
+- `send_brief` job: scheduled by `tick` at each profile's brief time (IST), count-only push, dead subscriptions removed.
+- Tests: 17 integration tests for the owner API and push, 8 Playwright tests, 5 new unit tests.
+  Whole vitest suite: 252 passing; Playwright: 8 passing.
+
+### Acceptance (docs/10)
+- AC1 (forwarded link): other owner, other org and support get 403 on post, poster file, approve, edit, skip and
+  export and never a signed URL; signed-out visitors see only "ask your office for a new link". Pass.
+- AC2: edit and save a Hindi caption, reload, share the saved revision; Cancel keeps the previous; poster files and
+  render hash unchanged; no render job and no AI usage. Pass.
+- AC3: a cancelled share keeps the post approved; a retried export (same client event id) is one event; repeated
+  shares are more events but one post; download and copy never mark it shared. Pass.
+- AC5: notification to shared in about 7.5 s on throttled mid-range emulation, never visiting a login page. Pass.
+- Performance (slow 4G, 4x CPU): owner JS 155 KB over the wire (budget 170 KB); LCP 1.6-1.8 s on a returning visit
+  (budget 2.5 s), but about 3.0-3.2 s on a cold first visit that includes the device-link redirect. The cold number
+  is over the budget; see the open items.
+
+### Deviations
+- D-019 (exports rule, no generic Idempotency-Key, Speak/Type deferred to M8, proxy, prefetch, caching, brief timing).
+
+### Open questions / 👤 / owners
+- 👤 **Real-phone check**: deploy a preview, open the device link on an Android phone, install, allow notifications,
+  wait for the brief push (or run `POST /api/admin/run-plan` then trigger a tick), tap it and share. Real push needs
+  `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and a real `VAPID_SUBJECT` (a `mailto:` you own) in Vercel. Dev keys were
+  generated into `.env.local`; never reuse them in production.
+- 👤 Supabase dashboard: set the refresh-token lifetime long for owners (docs/02) so devices stay signed in.
+- Cold-load LCP (about 3.1 s): the first visit is a redirect chain (link, token check, session, page) plus a remote
+  signed image. Owner for the follow-up: M9 hardening. Ideas: preconnect to the storage origin, smaller first card
+  thumbnails, fewer server round trips on `/app`.
+- Owner agent, M8: voice (Speak) and typed requests, event recap screen. The recap and voice screens from the
+  wireframes are not built yet.
+- Owner agent, M7: photo upload and tagging in the console; the owner photos screen only approves and retires.
+- Owner agent, M6: the WhatsApp brief notice (a TODO in the `send_brief` handler).
+
+### Next
+M6 - WhatsApp channel (docs/05). 👤 needs Meta dashboard actions, tokens and allowlisted test numbers; the agent will
+write the questions to docs/progress.md first (CLAUDE.md rule 7).
+
 ## M4 — Jobs and drafting
 
 **Status:** done; acceptance checks pass (unit + hosted-DB integration, fake Gemini only).

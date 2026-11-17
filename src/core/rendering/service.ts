@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import type { Db } from "@/lib/db/service";
 import type { Json } from "@/lib/db/types";
 import { HttpError } from "@/lib/errors";
@@ -15,7 +16,9 @@ export class RenderError extends HttpError {
   }
 }
 
-export type PosterPaths = Partial<Record<FormatName | `${FormatName}_jpg`, string>>;
+export type PosterPaths = Partial<
+  Record<FormatName | `${FormatName}_jpg` | "square_thumb", string>
+>;
 
 export interface RenderResult {
   status: "rendered" | "reused" | "reused_from_parent";
@@ -161,6 +164,18 @@ export async function renderRevision(
           .from("posters")
           .upload(`${base}.${ext}`, buf, { contentType: type, upsert: true });
         if (error) throw new Error(`upload ${format}.${ext}: ${error.message}`);
+      }
+      if (format === "square") {
+        // List thumbnails (docs/08: <= 120 KB) so the brief and History stay light on slow networks.
+        const thumb = await sharp(out.jpeg)
+          .resize({ width: 360 })
+          .jpeg({ quality: 72, mozjpeg: true })
+          .toBuffer();
+        const { error: thumbErr } = await db.storage
+          .from("posters")
+          .upload(`${base}_thumb.jpg`, thumb, { contentType: "image/jpeg", upsert: true });
+        if (thumbErr) throw new Error(`upload ${format}_thumb: ${thumbErr.message}`);
+        paths.square_thumb = `${base}_thumb.jpg`;
       }
       paths[format] = `${base}.png`;
       paths[`${format}_jpg`] = `${base}.jpg`;

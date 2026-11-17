@@ -127,3 +127,19 @@ chosen for occasions. (7) `claim_jobs` takes an optional key prefix so parallel 
 other's jobs. (8) `approveRevision` needs a rendered poster and a non-skipped post, and treats approving an
 already-approved revision as a no-op (the first channel is kept). (9) Migration 0012 makes `ai_usage` and
 `wa_messages` survive profile deletion (profile_id set null).
+
+**D-019 · 2026-11-17 · Owner app (M5): choices beyond docs/08.**
+(1) `wa_forward_copy` does not mark a post shared (D-007 wins over the older line in docs/03); only a successful
+`share_sheet` or the user's own `user_marked_shared` does, and only on the approved current revision. (2) Generic
+`Idempotency-Key` handling from docs/04 is not built: approve is naturally idempotent, edits are protected by the
+stale-revision check, and exports use a client event id (AC3). (3) The change sheet shows Speak and Type as
+"coming soon" until M8 (voice and typed requests). (4) `src/proxy.ts` refreshes Supabase sessions for `/app`,
+`/console` and `/admin`: with refresh-token rotation, server components cannot persist a refreshed session and
+the owner would be signed out after the access token expires. (5) The poster is prefetched as soon as it is ready,
+not only after approval, so Share is instant; Share stays disabled until the file is in memory. If the fetch fails
+the button falls back to download + copy. (6) The service worker never caches `/api/*` or cross-origin (Supabase)
+responses; it caches `/_next/static/*`, icons and `/offline`. (7) List thumbnails are 360 px JPEGs stored as
+`poster_paths.square_thumb` (about 30 KB); older revisions fall back to `square_jpg`. (8) Brief push is scheduled
+by `tick` at each profile's `brief_time` (IST), once per day, only when that day has non-skipped posts. (9)
+Compliance flags are shown to the owner as a "suggestions" badge; owners still cannot read `compliance_events`
+directly (the server reads the flags after the access check).

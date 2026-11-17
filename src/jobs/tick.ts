@@ -1,7 +1,8 @@
 import { log } from "@/lib/log";
 import { handlers } from "./handlers";
 import { runJobs, type JobContext, type JobHandler, type RunSummary } from "./runner";
-import { dailyPlanDue } from "./schedule";
+import { istDate } from "@/lib/clock";
+import { briefsDue, dailyPlanDue } from "./schedule";
 
 /** One cron tick: enqueue what is due by the IST clock (idempotent keys), then run ready jobs. */
 export async function runTick(
@@ -18,9 +19,38 @@ export async function runTick(
     });
     if (created) log.info("daily plan scheduled", { date });
   }
+  await scheduleBriefs(ctx);
   const summary = await runJobs(ctx, opts.handlers ?? handlers, {
     budgetMs: opts.budgetMs,
     keyPrefix: opts.keyPrefix,
   });
   return { ...summary, planned: date };
+}
+
+/**
+ * send_brief at each profile's brief_time (IST), once per day, and only when drafts exist (docs/02). A profile whose
+ * drafts appear later in the day is picked up by a later tick.
+ */
+async function scheduleBriefs(ctx: JobContext): Promise<void> {
+  const now = ctx.clock();
+  const date = istDate(now);
+  const { data: profiles } = await ctx.db
+    .from("profiles")
+    .select("id, brief_time")
+    .eq("active", true);
+  const due = briefsDue(now, profiles ?? []);
+  if (!due.length) return;
+  const { data: posts } = await ctx.db
+    .from("posts")
+    .select("profile_id")
+    .in("profile_id", due)
+    .eq("local_date", date)
+    .neq("status", "skipped");
+  for (const profileId of new Set((posts ?? []).map((p) => p.profile_id))) {
+    await ctx.enqueue({
+      type: "send_brief",
+      key: `brief:${profileId}:${date}`,
+      payload: { profileId, date },
+    });
+  }
 }

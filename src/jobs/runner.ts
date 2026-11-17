@@ -3,6 +3,7 @@ import type { Db } from "@/lib/db/service";
 import type { Database } from "@/lib/db/types";
 import { systemClock, type Clock } from "@/lib/clock";
 import { log } from "@/lib/log";
+import type { PushSender } from "@/channels/push";
 import { enqueueJob, type Enqueue } from "./queue";
 
 export type JobRow = Database["public"]["Tables"]["jobs"]["Row"];
@@ -13,6 +14,8 @@ export interface JobContext {
   ai: AiClient | null;
   clock: Clock;
   assetsDir?: string;
+  /** Web Push sender; null when VAPID keys are not configured. */
+  push?: PushSender | null;
 }
 export type JobHandler = (job: JobRow, ctx: JobContext) => Promise<void>;
 
@@ -27,12 +30,13 @@ export const retryDelayMinutes = (attempts: number): number =>
 export const makeContext = (
   db: Db,
   ai: AiClient | null,
-  opts: { clock?: Clock; assetsDir?: string } = {},
+  opts: { clock?: Clock; assetsDir?: string; push?: PushSender | null } = {},
 ): JobContext => ({
   db,
   ai,
   clock: opts.clock ?? systemClock,
   assetsDir: opts.assetsDir,
+  push: opts.push ?? null,
   enqueue: (job) => enqueueJob(db, job),
 });
 

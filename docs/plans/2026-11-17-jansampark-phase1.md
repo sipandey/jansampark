@@ -8,7 +8,7 @@ Each milestone is committed as one unit with its tests and `docs/progress.md` up
 - [x] M2 Calendar
 - [x] M3 Rendering
 - [x] M4 Jobs and drafting
-- [ ] M5 Owner PWA
+- [x] M5 Owner PWA
 - [ ] M6 WhatsApp channel
 - [ ] M7 Console, onboarding, photo library
 - [ ] M8 Voice, recap, compliance

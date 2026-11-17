@@ -1,4 +1,5 @@
 import { AiClient } from "@/ai/client";
+import { createWebPushSender } from "@/channels/push";
 import { geminiTransport } from "@/ai/transport";
 import { getConfig } from "@/lib/config";
 import { createServiceClient } from "@/lib/db/service";
@@ -19,5 +20,5 @@ export function createJobContext(): JobContext {
         },
       })
     : null;
-  return makeContext(db, ai);
+  return makeContext(db, ai, { push: createWebPushSender() });
 }

@@ -24,3 +24,18 @@ export function istMinutes(at: Date): number {
 export function dailyPlanDue(now: Date): string | null {
   return istMinutes(now) >= DAILY_PLAN_HOUR_IST * 60 + DAILY_PLAN_MINUTE_IST ? istDate(now) : null;
 }
+
+/** "06:30:00" -> 390 minutes after local midnight. */
+export const timeToMinutes = (t: string): number => {
+  const [h, m] = t.split(":").map(Number) as [number, number];
+  return h * 60 + m;
+};
+
+/** Profiles whose morning brief time has passed today (IST). Whether anything exists to send is checked by the caller. */
+export function briefsDue(
+  now: Date,
+  profiles: readonly { id: string; brief_time: string }[],
+): string[] {
+  const minutes = istMinutes(now);
+  return profiles.filter((p) => minutes >= timeToMinutes(p.brief_time)).map((p) => p.id);
+}
