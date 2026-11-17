@@ -1,0 +1,47 @@
+# 12 — Decision log
+
+Append new entries at the bottom. Format: id, date, context, decision, consequences.
+
+**D-001 · 2026-11-17 · Web app first, WhatsApp as an adapter.**
+Meta approvals (business verification, templates, app review) take time. The core is channel-agnostic;
+the PWA ships first, WhatsApp runs on the test number now and production later. Approval from any channel
+goes through one service (CH4).
+
+**D-002 · 2026-11-17 · Templates over generated images.**
+Poster art comes from a curated template library. Image generation is used only offline by an admin to
+create backgrounds, which a human approves. Reasons: quality and consistency, cost, and Election
+Commission labelling rules for AI-generated content during elections.
+
+**D-003 · 2026-11-17 · Gemini for all AI tasks.**
+One provider for text, vision and transcription keeps keys, billing and SDK simple. Model IDs are env
+config so they can change without code changes.
+
+**D-004 · 2026-11-17 · Postgres job table instead of an agent framework or external queue.**
+Workloads are small and bounded. A unique-key job table with `SKIP LOCKED`, run by Vercel Cron, gives
+idempotency and retries with no extra infrastructure. Revisit if job volume or latency needs grow (for
+example, local pulse in Phase 3).
+
+**D-005 · 2026-11-17 · Owner sign-in by device link, not SMS OTP.**
+Owners may not have email, and SMS OTP adds cost and a provider. Owners get a one-time link over WhatsApp
+(or shown by an editor), exchanged server-side for a Supabase session with a synthetic, never-emailed
+address. Staff use email OTP.
+
+**D-006 · 2026-11-17 · Caption is not on the poster.**
+Only the headline is rendered. Caption-only edits never re-render and never call image models (FR6).
+
+**D-007 · 2026-11-17 · "Shared" status on WhatsApp.**
+WhatsApp gives no signal when a user forwards a message. After approval the bot sends a forwardable final
+poster and records `wa_forward_copy`. The post becomes `shared` only on a user report ("भेज दिया") or a PWA
+share/mark-as-shared.
+
+**D-008 · 2026-11-17 · Humans verify the calendar.**
+No AI-invented occasions or dates. Conflicts hold generation. Lunar festival dates come from a sourced
+CSV or Panchang provider, never from model memory or the coding agent's memory.
+
+**D-009 · 2026-11-17 · Sharp/Pango for Devanagari text.**
+SVG text and Satori don't shape Devanagari reliably. Sharp's text input (Pango + HarfBuzz) with bundled
+OFL fonts does.
+
+**D-010 · 2026-11-17 · No identification of people by AI.**
+Photo tagging describes attire, setting, mood and quality only. The model is never asked who is in a
+photo; photos are trusted because an editor or the owner approved them for that profile.
