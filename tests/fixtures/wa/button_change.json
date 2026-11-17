@@ -1,0 +1,47 @@
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "WABA_ID",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "15550000000",
+              "phone_number_id": "{{phoneNumberId}}"
+            },
+            "contacts": [
+              {
+                "profile": {
+                  "name": "Test"
+                },
+                "wa_id": "{{from}}"
+              }
+            ],
+            "messages": [
+              {
+                "from": "{{from}}",
+                "id": "{{wamid}}",
+                "timestamp": "{{ts}}",
+                "type": "interactive",
+                "context": {
+                  "from": "15550000000",
+                  "id": "wamid.OUR_CARD"
+                },
+                "interactive": {
+                  "type": "button_reply",
+                  "button_reply": {
+                    "id": "chg:{{rev}}",
+                    "title": "✏️ बदलें"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

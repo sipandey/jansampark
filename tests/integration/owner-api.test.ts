@@ -328,7 +328,6 @@ describe.skipIf(!live)("owner API (hosted dev project)", () => {
           .eq("id", rev1)
           .single()
       ).data!;
-      const before = (await w.admin.from("jobs").select("id").like("key", "render:%")).data!.length;
 
       expect(
         (
@@ -362,8 +361,8 @@ describe.skipIf(!live)("owner API (hosted dev project)", () => {
       });
       expect(rev2.poster_paths).toEqual(parent.poster_paths);
       expect(rev2.render_inputs_hash).toBe(parent.render_inputs_hash);
-      expect((await w.admin.from("jobs").select("id").like("key", "render:%")).data!.length).toBe(
-        before,
+      expect((await w.admin.from("jobs").select("id").eq("key", `render:${rev2.id}`)).data).toEqual(
+        [],
       ); // no render job
       // "reload": the post now shows the saved revision; cancel (never saving) would have kept the previous one
       const get = (await route("@/app/api/posts/[postId]/route")).GET!;

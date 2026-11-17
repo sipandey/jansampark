@@ -68,13 +68,14 @@ describe.skipIf(!live)("API: /api/me, /api/device-links, /link/[token]", () => {
       const res = await POST(post(w.users.editorA.jwt, w.A1));
       expect(res.status).toBe(200);
       const body = await res.json();
-      expect(body.sent).toBe(true);
+      // The test profile has no WhatsApp number: the link is created, delivery is reported honestly (M6).
+      expect(body).toMatchObject({ sent: false, reason: "no_whatsapp_number" });
       expect(body.devLink).toMatch(/\/link\/[A-Za-z0-9_-]{43}$/);
 
       vi.stubEnv("NODE_ENV", "production");
       try {
         const prod = await (await POST(post(w.users.editorA.jwt, w.A1))).json();
-        expect(prod).toEqual({ sent: true });
+        expect(prod).toEqual({ sent: false, reason: "no_whatsapp_number" }); // and never a token or link
       } finally {
         vi.unstubAllEnvs();
       }
