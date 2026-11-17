@@ -33,3 +33,9 @@ have to re-derive it from scratch by reading git history.
 **Decision:** `vercel.json` ticks once a day (Hobby rejects more frequent crons); the tick, request and recap routes use `maxDuration = 60` with a 45 s job budget. Request and recap jobs also run right after the response via `after()`. A minute-level tick (daily plan, briefs at `brief_time`, retries) needs an external pinger calling `/api/jobs/tick` with `CRON_SECRET`.
 **Why:** the user asked to deploy on Hobby; the per-minute cron and 300 s limits in docs/02 assume Pro.
 **Rejected:** keeping the per-minute cron (deploy fails on Hobby); dropping the tick (briefs and retries would never run).
+
+### 2026-11-17 — WhatsApp inbound jobs run right after the webhook responds
+
+**Decision:** the webhook POST runs `wa_in:` jobs via `after()` once it has answered 200, like request and recap jobs. The tick stays the safety net.
+**Why:** on Vercel Hobby the cron is daily, so a queued `wa_inbound` job waited for the next tick and the owner got no reply (found on the first deployed test).
+**Rejected:** relying on an external pinger alone (replies would lag up to a minute).

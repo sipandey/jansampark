@@ -1,8 +1,12 @@
+import { after } from "next/server";
 import { getConfig } from "@/lib/config";
 import { createServiceClient } from "@/lib/db/service";
 import { log } from "@/lib/log";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { createJobContext } from "@/jobs/deps";
+import { handlers } from "@/jobs/handlers";
 import { enqueueJob } from "@/jobs/queue";
+import { runJobs } from "@/jobs/runner";
 import { parseWebhook, verifySignature } from "@/channels/whatsapp/webhook";
 import { toE164 } from "@/channels/whatsapp/webhook";
 import type { Json } from "@/lib/db/types";
@@ -65,6 +69,13 @@ export async function POST(request: Request) {
     if (data?.length)
       await enqueueJob(db, { type: "wa_inbound", key: `wa_in:${m.id}`, payload: { wamid: m.id } });
   }
+  // Hobby has no per-minute cron: process the new messages right after answering 200 (the tick stays the safety net).
+  if (messages.length)
+    after(async () => {
+      await runJobs(createJobContext(), handlers, { budgetMs: 45_000, keyPrefix: "wa_in:" }).catch(
+        () => null,
+      );
+    });
   for (const s of statuses) {
     const failed = s.status === "failed";
     await db
