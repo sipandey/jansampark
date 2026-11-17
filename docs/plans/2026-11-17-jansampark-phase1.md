@@ -12,4 +12,4 @@ Each milestone is committed as one unit with its tests and `docs/progress.md` up
 - [x] M6 WhatsApp channel (live test pending: human Meta steps)
 - [x] M7 Console, onboarding, photo library
 - [x] M8 Voice, recap, compliance
-- [ ] M9 Hardening and demo
+- [x] M9 Hardening and demo (deploy and real-phone acceptance pending: human steps)

@@ -4,6 +4,7 @@ import { createCookieClient } from "@/lib/db/server";
 import { createServiceClient } from "@/lib/db/service";
 import { t } from "@/lib/i18n";
 import { log } from "@/lib/log";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -34,6 +35,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     return page(200, t("app.name"), t("link.preview"));
   }
 
+  // Guessing protection: tokens are 256-bit, this only slows floods (best effort, see lib/rate-limit).
+  if (!rateLimit(`link:${clientIp(request)}`, 30, 60_000).ok)
+    return page(429, t("link.invalid.title"), t("link.invalid.body"));
   const invalid = () => page(410, t("link.invalid.title"), t("link.invalid.body"));
   const consumed = await consumeDeviceLink(createServiceClient(), token);
   if (!consumed) return invalid();

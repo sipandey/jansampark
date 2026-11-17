@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { createChangeRequest, MAX_REQUEST_CHARS } from "@/core/requests";
 import { postAccess } from "@/lib/auth/access";
+import { rateLimit } from "@/lib/rate-limit";
 import { requireUser } from "@/lib/auth/session";
 import { createServiceClient } from "@/lib/db/service";
 import { handle, HttpError } from "@/lib/errors";
@@ -27,6 +28,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ pos
   return handle(async () => {
     const ctx = await requireUser(request);
     const { postId } = await params;
+    if (!rateLimit(`req:${ctx.user.id}`, 20, 60_000).ok)
+      throw new HttpError(429, "rate_limited", "Too many requests, try again shortly");
     const { post } = await postAccess(ctx, postId, "owner", "editor");
     const parsed = body.safeParse(await request.json().catch(() => null));
     if (!parsed.success) throw new HttpError(400, "bad_request", parsed.error.issues[0]?.message);

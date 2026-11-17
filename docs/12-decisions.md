@@ -204,3 +204,11 @@ politely and creates nothing. (6) Election mode: a template swap recomputes the 
 in the window an `attack` or `political_claim` flag blocks approval by anyone who is not org staff (editor or admin);
 each refusal logs `election_gate`. The label itself is drawn and logged by the renderer (`ai_label` event).
 
+**D-023 · 2026-11-17 · Hardening (M9).** (1) Rate limits are an in-memory fixed window per serverless instance
+(`src/lib/rate-limit.ts`): device-link exchange 30/min per IP, repeated bad webhook signatures 20/min per IP, change
+requests 20/min per user. They slow floods and guessing; the real protections stay the 256-bit one-time token, the HMAC
+signature and RLS. A shared store can replace the map later. (2) Upload slots that never received a file (placeholder
+`pending-` hash, older than 24 h) are deleted by the tick once an hour. (3) Error pages (`error`, `global-error`,
+`not-found`) are bilingual with one retry or home action and show no technical detail. (4) `pnpm db:demo` writes global
+demo occasions dated today, so it is for the demo project only (see docs/runbook.md section 10).
+

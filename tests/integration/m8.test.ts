@@ -4,7 +4,7 @@ import { AiClient } from "@/ai/client";
 import { approveRevision } from "@/core/approvals";
 import { createRevision } from "@/core/drafting/revisions";
 import { ConflictError, StaleRevisionError } from "@/core/errors";
-import { ingestPhotoBytes } from "@/core/photos/ingest";
+import { cleanupAbandonedSlots, ingestPhotoBytes } from "@/core/photos/ingest";
 import { buildRecap, createRecap } from "@/core/recaps";
 import { renderRevision } from "@/core/rendering/service";
 import { applyRequest, createChangeRequest, transcribeRequest } from "@/core/requests";
@@ -507,6 +507,34 @@ describe.skipIf(!live)(
             userId: null,
           }),
         ).rejects.toMatchObject({ status: 400 });
+      }, 60_000);
+    });
+
+    describe("M9: housekeeping", () => {
+      it("abandoned upload slots older than a day are removed; fresh ones and real photos stay", async () => {
+        const mk = async (sha: string, ageH: number) =>
+          (
+            await w.admin
+              .from("photos")
+              .insert({
+                profile_id: w.A1,
+                storage_path: `${w.A1}/${randomUUID()}/original.jpg`,
+                sha256: sha,
+                source: "pwa",
+                status: "pending",
+                created_at: new Date(Date.now() - ageH * 3_600_000).toISOString(),
+              })
+              .select("id")
+              .single()
+          ).data!.id;
+        const old = await mk(`pending-${randomUUID()}`, 30);
+        const fresh = await mk(`pending-${randomUUID()}`, 1);
+        const real = await mk(`real-${randomUUID()}`, 40);
+        expect(await cleanupAbandonedSlots(w.admin, new Date())).toBeGreaterThanOrEqual(1);
+        const left = (
+          await w.admin.from("photos").select("id").in("id", [old, fresh, real])
+        ).data!.map((r) => r.id);
+        expect(left.sort()).toEqual([fresh, real].sort());
       }, 60_000);
     });
 

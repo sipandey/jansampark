@@ -164,6 +164,12 @@ test.describe("owner PWA (mobile emulation, production build)", () => {
     await expect(page.getByRole("main")).toContainText("3");
   });
 
+  test("M9: an unknown page shows a friendly Hindi 404 with a way back", async ({ page }) => {
+    await page.goto("/no-such-page");
+    await expect(page.getByRole("heading")).toContainText("यह पेज नहीं मिला");
+    await expect(page.getByRole("link", { name: /Today/ })).toBeVisible();
+  });
+
   test("AC2: edit and save a Hindi caption, reload, share the saved revision; Cancel keeps the previous; poster files unchanged; no image work", async ({
     page,
   }) => {

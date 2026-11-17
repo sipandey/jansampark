@@ -1,4 +1,5 @@
 import { finalizeIdleRecaps } from "@/channels/whatsapp/machine";
+import { cleanupAbandonedSlots } from "@/core/photos/ingest";
 import { retryWaitingRecaps } from "@/core/recaps";
 import { log } from "@/lib/log";
 import { handlers } from "./handlers";
@@ -24,6 +25,7 @@ export async function runTick(
   await scheduleBriefs(ctx);
   await scheduleStyle(ctx);
   await retryWaitingRecaps(ctx.db, ctx.enqueue);
+  if (now.getUTCMinutes() === 0) await cleanupAbandonedSlots(ctx.db, now).catch(() => 0); // hourly
   if (ctx.wa) await finalizeIdleRecaps({ ...ctx.wa, clock: ctx.clock });
   const summary = await runJobs(ctx, opts.handlers ?? handlers, {
     budgetMs: opts.budgetMs,

@@ -170,3 +170,25 @@ export async function finalizeUploadedPhoto(
   await enqueue({ type: "tag_photo", key: `tag:${row.id}`, payload: { photoId: row.id } });
   return { id: row.id, duplicate: false };
 }
+
+/** M9: upload slots whose file never arrived (a `pending-` placeholder hash, older than a day) are removed. */
+export async function cleanupAbandonedSlots(db: Db, now: Date, maxAgeHours = 24): Promise<number> {
+  const before = new Date(now.getTime() - maxAgeHours * 3_600_000).toISOString();
+  const { data } = await db
+    .from("photos")
+    .select("id, storage_path")
+    .like("sha256", "pending-%")
+    .lt("created_at", before)
+    .limit(200);
+  const rows = data ?? [];
+  if (!rows.length) return 0;
+  await db.storage.from("photos").remove(rows.map((r) => r.storage_path)); // usually nothing there
+  await db
+    .from("photos")
+    .delete()
+    .in(
+      "id",
+      rows.map((r) => r.id),
+    );
+  return rows.length;
+}

@@ -2,6 +2,34 @@
 
 Latest first.
 
+## M9 — Hardening and demo
+
+**Status:** code and docs done; the deployed-app acceptance needs the human steps below (👤).
+
+### Done
+- Error pages (error, global-error, 404), rate limits on device links, bad webhook signatures and change requests,
+  hourly cleanup of abandoned upload slots, `pnpm db:demo` (two fictional profiles, 3 ready drafts each for today and two
+  History posts), `docs/runbook.md` (deploy, token refresh, adding a profile, calendar verification, failed jobs, secret
+  rotation, budget, election mode, data requests, demo). `vercel.json` already runs the tick every minute.
+- Tests: rate-limit unit tests, abandoned-slot integration test, 404 Playwright test. Playwright 18 passed;
+  AC1 to AC8 each have automated tests (AC1/AC2/AC3/AC5 in `owner-app.spec.ts`, AC4/AC6/AC7/AC8 in the integration suites).
+
+### Deviations
+- D-023. `pnpm db:demo` was not run on the hosted dev project: its demo occasions dated today would collide with the
+  integration tests (global calendar). Run it on the demo project.
+
+### Open questions / 👤 / owners
+- 👤 Deploy to Vercel Pro and a Mumbai Supabase project, set the production environment variables, point the Meta webhook
+  at the deployed URL and submit the WhatsApp templates (runbook section 1).
+- 👤 Real-phone acceptance on the deployed app: push, approve, share to WhatsApp; and WhatsApp "brief", approve, forward.
+- 👤 Lighthouse on the deployed app: cold-load LCP was 3.1 s against the 2.5 s budget in the local Playwright run (JS
+  budget passes); re-measure on Vercel's CDN before deciding whether work is needed.
+- 👤 Live voice check (`scripts/live/transcribe-smoke.ts`) and custom SMTP for staff sign-in (from M7/M8).
+- Owner agent: bulk review actions (FR11) beyond "Approve all photos"; a shared-store rate limiter if abuse appears.
+
+### Next
+Phase 1 is complete in code. After the 👤 steps, run the acceptance journeys on the deployed app.
+
 ## M8 — Voice, recap, compliance
 
 **Status:** done; acceptance checks pass (hosted-DB integration with fake Gemini, Playwright mobile). No live transcription

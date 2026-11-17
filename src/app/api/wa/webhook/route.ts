@@ -1,6 +1,7 @@
 import { getConfig } from "@/lib/config";
 import { createServiceClient } from "@/lib/db/service";
 import { log } from "@/lib/log";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { enqueueJob } from "@/jobs/queue";
 import { parseWebhook, verifySignature } from "@/channels/whatsapp/webhook";
 import { toE164 } from "@/channels/whatsapp/webhook";
@@ -32,6 +33,8 @@ export async function POST(request: Request) {
   }
   if (!verifySignature(raw, request.headers.get("x-hub-signature-256"), secret)) {
     log.warn("whatsapp webhook refused: bad signature");
+    if (!rateLimit(`wa-bad:${clientIp(request)}`, 20, 60_000).ok)
+      return new Response("too many requests", { status: 429 });
     return new Response("unauthorized", { status: 401 });
   }
 
