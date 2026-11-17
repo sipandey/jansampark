@@ -27,3 +27,9 @@ have to re-derive it from scratch by reading git history.
 **Decision:** `scripts/live/prepare-demo-draft.ts` gives the fictional demo profile a WhatsApp number plus one rendered draft for today (synthetic silhouette photo, labelled demo occasion). WhatsApp and Gemini credentials go only into the gitignored `.env.local`; the sender stays behind the allowlist guard, and nothing is sent to a real phone without the human asking.
 **Why:** the live WhatsApp test ("आज" returns a card) needs a draft and a registered number, and CLAUDE.md allows live calls only from human-run scripts under `scripts/live/`.
 **Rejected:** seeding the draft inside `pnpm db:seed` (would create posts in every environment), or hard-coding the number (it is personal data).
+
+### 2026-11-17 — Vercel Hobby: daily cron, 60 s functions, external pinger for the minute tick
+
+**Decision:** `vercel.json` ticks once a day (Hobby rejects more frequent crons); the tick, request and recap routes use `maxDuration = 60` with a 45 s job budget. Request and recap jobs also run right after the response via `after()`. A minute-level tick (daily plan, briefs at `brief_time`, retries) needs an external pinger calling `/api/jobs/tick` with `CRON_SECRET`.
+**Why:** the user asked to deploy on Hobby; the per-minute cron and 300 s limits in docs/02 assume Pro.
+**Rejected:** keeping the per-minute cron (deploy fails on Hobby); dropping the tick (briefs and retries would never run).

@@ -51,7 +51,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pos
     after(async () => {
       const jobCtx = createJobContext();
       for (const prefix of [`transcribe:${req.id}`, `request:${req.id}`])
-        await runJobs(jobCtx, handlers, { budgetMs: 100_000, keyPrefix: prefix }).catch(() => null);
+        await runJobs(jobCtx, handlers, { budgetMs: 45_000, keyPrefix: prefix }).catch(() => null);
     });
     return Response.json({ requestId: req.id }, { status: 201 });
   });

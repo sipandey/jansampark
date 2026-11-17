@@ -6,7 +6,7 @@ import { createJobContext } from "@/jobs/deps";
 import { runTick } from "@/jobs/tick";
 
 export const runtime = "nodejs";
-export const maxDuration = 300; // docs/02: bounded jobs, split long work
+export const maxDuration = 60; // docs/02: bounded jobs, split long work
 
 const digest = (s: string) => createHash("sha256").update(s).digest();
 
@@ -21,7 +21,7 @@ export async function GET(request: Request) {
     const given = request.headers.get("authorization") ?? "";
     if (!timingSafeEqual(digest(given), digest(`Bearer ${secret}`)))
       throw new HttpError(401, "unauthorized", "Unauthorized");
-    const summary = await runTick(createJobContext());
+    const summary = await runTick(createJobContext(), { budgetMs: 45_000 });
     return Response.json(summary);
   });
 }

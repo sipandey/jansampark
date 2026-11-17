@@ -10,7 +10,7 @@ import { enqueueJob } from "@/jobs/queue";
 import { runJobs } from "@/jobs/runner";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 const body = z.object({
   photoIds: z.array(z.string().uuid()).min(3).max(30),
@@ -33,7 +33,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     });
     after(async () => {
       await runJobs(createJobContext(), handlers, {
-        budgetMs: 100_000,
+        budgetMs: 45_000,
         keyPrefix: `recap:${recap.id}`,
       }).catch(() => null);
     });
