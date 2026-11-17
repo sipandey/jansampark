@@ -30,6 +30,7 @@ export const envSchema = z.object({
   WA_APP_SECRET: optional,
   WA_VERIFY_TOKEN: optional,
   WA_BRIEF_TEMPLATE: optional,
+  WA_LOGIN_TEMPLATE: optional,
   WA_TEMPLATE_LANG: z.string().min(1).default("hi"),
   WA_ALLOWED_NUMBERS: optional.transform((v) =>
     v
@@ -44,6 +45,7 @@ export const envSchema = z.object({
   VAPID_PRIVATE_KEY: optional,
   VAPID_SUBJECT: optional,
 
+  VERCEL_ENV: optional,
   CRON_SECRET: optional,
   DEVICE_LINK_TTL_MIN: z.coerce.number().int().positive().default(30),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),

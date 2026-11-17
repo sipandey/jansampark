@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { briefPayload, sendPushToUsers } from "@/channels/push";
+import { notifyBriefWhatsApp } from "@/channels/whatsapp/brief";
+import { copy } from "@/channels/whatsapp/copy";
+import { processInbound } from "@/channels/whatsapp/inbound";
+import { sendWa } from "@/channels/whatsapp/send";
 import { runComplianceCheck } from "@/core/compliance";
 import { prepareDrafts } from "@/core/drafting/prepare";
 import { renderRevision } from "@/core/rendering/service";
@@ -14,6 +18,8 @@ const payloads = {
   render_revision: z.object({ revisionId: z.string().uuid() }),
   compliance_check: z.object({ revisionId: z.string().uuid() }),
   send_brief: z.object({ profileId: z.string().uuid(), date }),
+  wa_inbound: z.object({ wamid: z.string().min(1) }),
+  apply_request: z.object({ requestId: z.string().uuid() }),
 };
 
 /** One handler per job type (docs/02). Payloads are validated; a bad payload fails the job, not the runner. */
@@ -51,7 +57,21 @@ export const handlers: Record<string, JobHandler> = {
       .eq("local_date", date)
       .neq("status", "skipped");
     if (!count) return; // nothing to announce
-    // TODO(owner: M6 WhatsApp): also send the WhatsApp brief notice from here.
+    // WhatsApp notice (template in push mode, cards in pull mode while the window is open).
+    const { data: profile } = await ctx.db
+      .from("profiles")
+      .select("id, name_hi, whatsapp_e164")
+      .eq("id", profileId)
+      .single();
+    if (ctx.wa && profile) {
+      try {
+        await notifyBriefWhatsApp({ ...ctx.wa, clock: ctx.clock }, profile, date, count);
+      } catch (e) {
+        log.warn("whatsapp brief failed; continuing with web push", {
+          err: e instanceof Error ? e.message.slice(0, 100) : "error",
+        });
+      }
+    }
     if (!ctx.push) {
       log.info("brief push skipped: push is not configured", { profileId });
       return;
@@ -68,5 +88,56 @@ export const handlers: Record<string, JobHandler> = {
       briefPayload(count, date),
     );
     log.info("brief push sent", { profileId, ...res });
+  },
+  /** WhatsApp inbound message, idempotent by wamid (job key `wa_in:{wamid}`). */
+  async wa_inbound(job, ctx) {
+    const { wamid } = payloads.wa_inbound.parse(job.payload);
+    if (!ctx.wa) {
+      log.warn("wa_inbound ignored: WhatsApp is not configured");
+      return;
+    }
+    await processInbound({ ...ctx.wa, clock: ctx.clock }, wamid);
+  },
+  /**
+   * TODO(owner: M8): AI2 request interpretation lands in M8. Until then a request is marked rejected and the user is
+   * told to edit the caption in the app (the card flow itself, including "what to change?", already works).
+   */
+  async apply_request(job, ctx) {
+    const { requestId } = payloads.apply_request.parse(job.payload);
+    const { data: req } = await ctx.db
+      .from("change_requests")
+      .select("id, post_id, channel, status")
+      .eq("id", requestId)
+      .maybeSingle();
+    if (!req || req.status !== "queued") return;
+    await ctx.db
+      .from("change_requests")
+      .update({ status: "rejected", interpretation: { unavailable: true } })
+      .eq("id", requestId);
+    if (req.channel === "whatsapp" && ctx.wa) {
+      const { data: post } = await ctx.db
+        .from("posts")
+        .select("profile_id")
+        .eq("id", req.post_id)
+        .single();
+      const { data: profile } = post
+        ? await ctx.db
+            .from("profiles")
+            .select("id, whatsapp_e164")
+            .eq("id", post.profile_id)
+            .single()
+        : { data: null };
+      if (profile?.whatsapp_e164) {
+        await sendWa(
+          { ...ctx.wa, clock: ctx.clock },
+          {
+            to: profile.whatsapp_e164,
+            profileId: profile.id,
+            purpose: "prompt",
+            payload: { kind: "text", body: copy.changeUnavailable },
+          },
+        );
+      }
+    }
   },
 };

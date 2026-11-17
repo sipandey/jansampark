@@ -1,5 +1,6 @@
 import { AiClient } from "@/ai/client";
 import { createWebPushSender } from "@/channels/push";
+import { createWaDeps } from "@/channels/whatsapp/deps";
 import { geminiTransport } from "@/ai/transport";
 import { getConfig } from "@/lib/config";
 import { createServiceClient } from "@/lib/db/service";
@@ -20,5 +21,6 @@ export function createJobContext(): JobContext {
         },
       })
     : null;
-  return makeContext(db, ai, { push: createWebPushSender() });
+  const wa = createWaDeps(db);
+  return makeContext(db, ai, { push: createWebPushSender(), wa: wa.client ? wa : null });
 }

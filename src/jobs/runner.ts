@@ -4,6 +4,7 @@ import type { Database } from "@/lib/db/types";
 import { systemClock, type Clock } from "@/lib/clock";
 import { log } from "@/lib/log";
 import type { PushSender } from "@/channels/push";
+import type { WaDeps } from "@/channels/whatsapp/deps";
 import { enqueueJob, type Enqueue } from "./queue";
 
 export type JobRow = Database["public"]["Tables"]["jobs"]["Row"];
@@ -16,6 +17,8 @@ export interface JobContext {
   assetsDir?: string;
   /** Web Push sender; null when VAPID keys are not configured. */
   push?: PushSender | null;
+  /** WhatsApp dependencies; null/undefined when WhatsApp is not configured. */
+  wa?: WaDeps | null;
 }
 export type JobHandler = (job: JobRow, ctx: JobContext) => Promise<void>;
 
@@ -30,13 +33,14 @@ export const retryDelayMinutes = (attempts: number): number =>
 export const makeContext = (
   db: Db,
   ai: AiClient | null,
-  opts: { clock?: Clock; assetsDir?: string; push?: PushSender | null } = {},
+  opts: { clock?: Clock; assetsDir?: string; push?: PushSender | null; wa?: WaDeps | null } = {},
 ): JobContext => ({
   db,
   ai,
   clock: opts.clock ?? systemClock,
   assetsDir: opts.assetsDir,
   push: opts.push ?? null,
+  wa: opts.wa ?? null,
   enqueue: (job) => enqueueJob(db, job),
 });
 

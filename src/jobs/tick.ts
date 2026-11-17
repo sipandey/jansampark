@@ -1,3 +1,4 @@
+import { finalizeIdleRecaps } from "@/channels/whatsapp/machine";
 import { log } from "@/lib/log";
 import { handlers } from "./handlers";
 import { runJobs, type JobContext, type JobHandler, type RunSummary } from "./runner";
@@ -20,6 +21,7 @@ export async function runTick(
     if (created) log.info("daily plan scheduled", { date });
   }
   await scheduleBriefs(ctx);
+  if (ctx.wa) await finalizeIdleRecaps({ ...ctx.wa, clock: ctx.clock });
   const summary = await runJobs(ctx, opts.handlers ?? handlers, {
     budgetMs: opts.budgetMs,
     keyPrefix: opts.keyPrefix,

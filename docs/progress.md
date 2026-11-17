@@ -2,6 +2,68 @@
 
 Latest first.
 
+## M6 — WhatsApp channel
+
+**Status:** built and tested against a fake Graph API (nothing real was sent). The live test on the test number is
+waiting for the Meta steps below (👤).
+
+### Done
+- `src/channels/whatsapp`: Graph client (messages, media upload, inbound media download) over an injectable HTTP layer,
+  webhook signature check (constant time, raw body), Zod parsing of messages and statuses, command parser (Hindi and
+  English), message catalogue, conversation state machine, draft cards, final poster, pull-mode brief, push-mode
+  template, outbound guard (`send.ts`: allowlist outside production, 23 h window for free-form, `wa_messages` row,
+  wamid stored, no bodies or full numbers in logs).
+- `GET/POST /api/wa/webhook` (handshake, signature, persist, enqueue `wa_inbound`), `wa_inbound` and `apply_request`
+  (placeholder until M8) jobs, brief notice inside `send_brief`, device link delivery over WhatsApp, "login" command.
+- `pnpm wa:simulate tests/fixtures/wa/<fixture>.json [--var key=value]`: signs a fixture with `WA_APP_SECRET` and posts it.
+  Checked locally against a production build: handshake, signed 200, wrong secret 401.
+- 20 fixtures: text, buttons, template quick-reply, audio, images (with and without recap caption), delivered and failed
+  statuses, error 131000, and more.
+- Tests: 13 unit and 32 integration tests (webhook security and idempotency, cards, AC7, AC8, typed 1/2/3, login,
+  recap, unregistered numbers, outbound guard including log redaction, brief modes).
+
+### Acceptance (docs/10)
+- AC7: a ✅ tap records one approval on that exact revision (channel `whatsapp`) and sends the final poster, the story
+  version and a forward hint; an older revision's button is answered with the stale message and the current card.
+- AC8: a photo received over WhatsApp is stored `pending`, never used by drafting, acknowledged to the user.
+- Live test on the test number ("brief", cards, ✅, final poster, ✏️ then a text change): 👤 not run yet. The ✏️ text
+  change gets a "not available yet" reply until M8 builds the request interpretation (D-020).
+
+### Deviations
+- D-020.
+
+### 👤 Human checklist for the live WhatsApp test (CLAUDE.md rule 7: I cannot do these)
+1. Start the app reachable from the internet: deploy a Vercel preview, or run `pnpm build && pnpm start` and a tunnel
+   (`cloudflared tunnel --url http://localhost:3000`).
+2. In `.env.local` (and Vercel) set: `WA_PHONE_NUMBER_ID`, `WA_BUSINESS_ACCOUNT_ID`, `WA_ACCESS_TOKEN` (the temporary
+   token lasts about 24 h; later a System User token), `WA_APP_SECRET` (Meta app settings, Basic), `WA_VERIFY_TOKEN`
+   (any string you choose), `WA_ALLOWED_NUMBERS` (comma list, at most 5, with country code), and `NEXT_PUBLIC_APP_URL`
+   set to the public URL (device links use it).
+3. In the Meta app, WhatsApp, Configuration: set the callback URL to `<public url>/api/wa/webhook` and the verify token,
+   then subscribe to the `messages` field.
+4. Set a demo profile's `whatsapp_e164` to your own number (format `+91XXXXXXXXXX`) and make sure it is in the allowlist.
+5. Send "आज" from that phone. You should get the header and cards. Tap ✅: you get the final poster. Send "भेज दिया".
+   Send "लॉगिन": you get a device link.
+6. Optional, for push mode and production login delivery: create these templates in WhatsApp Manager and set
+   `WA_BRIEF_TEMPLATE=brief_ready` and `WA_LOGIN_TEMPLATE=login_link`:
+   - `brief_ready` (UTILITY, hi): "नमस्ते {{1}}, आज के लिए {{2}} पोस्ट तैयार हैं।" with quick-reply button "आज की पोस्ट देखें".
+   - `login_link` (UTILITY, hi): a short message whose only variable {{1}} is the link, for example
+     "जनसंपर्क में लॉगिन करने के लिए यह लिंक खोलें: {{1}}" (docs/05 does not define this one; I added it for D-020 point 4).
+7. 👤 Review the Hindi wording in `src/channels/whatsapp/copy.ts`.
+
+### Open questions / owners
+- Gemini: the key you gave is stored in `.env.local` (never committed). It works: `gemini-3.1-flash-lite` answered a live
+  JSON request in about 2 s. The text models `gemini-3.8-flash` and neighbours timed out or returned 503 "high demand"
+  when I tried (several attempts, a few minutes apart). Retry `pnpm tsx scripts/live/ai-smoke.ts` later; nothing in the
+  app depends on the text model yet (caption rewrite is off by default; AI2 arrives in M8). Rotate that key when
+  convenient, since it was shared in chat.
+- Owner agent, M8: `apply_request` (AI2), voice transcription for WhatsApp audio, building the recap from the `recaps` row.
+- Owner agent, M7: tagging of WhatsApp photos (`tag_photo`) and the console approval of pending photos.
+- 👤 Production only: a real `VAPID_SUBJECT`, and templates approved by Meta before pilots outside the allowlist.
+
+### Next
+M7 - Consultant console, onboarding wizard, photo library (wireframes 11-15). No human input needed to start.
+
 ## M5 — Owner PWA
 
 **Status:** done; AC1 (browser), AC2, AC3 and AC5 pass in Playwright (Pixel 5 emulation, slow 4G, 4x CPU throttle)

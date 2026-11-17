@@ -2,7 +2,13 @@ import type { Db } from "@/lib/db/service";
 import type { Json } from "@/lib/db/types";
 
 export type JobType =
-  "daily_plan" | "prepare_drafts" | "render_revision" | "compliance_check" | "send_brief";
+  | "daily_plan"
+  | "prepare_drafts"
+  | "render_revision"
+  | "compliance_check"
+  | "send_brief"
+  | "wa_inbound"
+  | "apply_request";
 
 export interface NewJob {
   type: JobType;

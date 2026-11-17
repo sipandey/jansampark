@@ -143,3 +143,22 @@ responses; it caches `/_next/static/*`, icons and `/offline`. (7) List thumbnail
 by `tick` at each profile's `brief_time` (IST), once per day, only when that day has non-skipped posts. (9)
 Compliance flags are shown to the owner as a "suggestions" badge; owners still cannot read `compliance_events`
 directly (the server reads the flags after the access check).
+
+**D-020 · 2026-11-17 · WhatsApp channel (M6): choices beyond docs/05.**
+(1) Inbound messages are persisted by the webhook (`wa_messages`, unique `wamid`) and processed by a `wa_inbound`
+job keyed `wa_in:{wamid}`; the job payload carries only the wamid, so no phone numbers or message text sit in the
+jobs table. A redelivered webhook is a no-op. (2) Statuses (`delivered`, `read`, `failed`) update `wa_messages`
+inline in the webhook. (3) A signed but unusable payload still gets 200 (no retry storm); a bad or missing
+signature, or a missing `WA_APP_SECRET`, gets 401. (4) The device link is delivered with a template
+(`WA_LOGIN_TEMPLATE`, body variable {{1}} = link) so it works outside the 24 h window; without the template it is sent
+free-form only while the window is open, otherwise `POST /api/device-links` reports `window_closed` and the editor
+can ask the owner to send "लॉगिन" (which opens the window). The token is still never returned in production.
+(5) The "login" command is limited to 3 links per profile per hour. (6) `wa_forward_copy` is recorded when the final
+poster is sent, and only "भेज दिया" (within 2 h) or the app marks the post shared (D-007). (7) Voice notes and typed
+change requests create `change_requests` rows and an `apply_request` job; until M8 the job marks the request
+`rejected` and tells the user to edit the caption in the app. The recap buffer creates a `recaps` row; building it is
+M8. (8) Uploaded WhatsApp media ids are cached on the revision (`ai_meta.wa_media`, 25 days). (9) Photos from WhatsApp are
+stored `pending` with `source = whatsapp`, de-duplicated by hash, limited to 10 MB, and checked to be real images.
+(10) Models: with the provided key, `gemini-3.1-flash-lite` answered a live JSON call in 2 s; the three configured
+text models (`gemini-3.8-flash`, 3.7, 3.6, 3.5) timed out or returned 503 "high demand" at test time. Defaults are
+unchanged: the AI client falls back to deterministic paths and retries once.

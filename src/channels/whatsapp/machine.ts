@@ -1,0 +1,532 @@
+import { createHash, randomUUID } from "node:crypto";
+import sharp from "sharp";
+import { approveRevision } from "@/core/approvals";
+import { createDeviceLink } from "@/core/device-links";
+import { ConflictError, ForbiddenError, StaleRevisionError } from "@/core/errors";
+import { recordExport } from "@/core/exports";
+import { setSkipped } from "@/core/posts";
+import type { Database, Json } from "@/lib/db/types";
+import { istDate } from "@/lib/clock";
+import { log, redactPhone } from "@/lib/log";
+import { sendBriefCards, sendDraftCard, sendFinalPoster } from "./cards";
+import { isRecapCaption, parseButtonId, parseCardChoice, parseCommand } from "./commands";
+import { copy } from "./copy";
+import type { WaDeps } from "./deps";
+import { sendWa, type SendPurpose } from "./send";
+import type { InboundEvent } from "./types";
+
+// Conversation state machine (docs/05). One contact = one wa_contacts row; its state lives in the row.
+
+type Contact = Database["public"]["Tables"]["wa_contacts"]["Row"];
+const ASK_CHANGE_MINUTES = 30;
+const RECAP_IDLE_MINUTES = 10;
+const RECENT_CARD_MS = 2 * 3_600_000;
+const SHARED_WINDOW_MS = 2 * 3_600_000;
+const LOGIN_PER_HOUR = 3;
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+
+const nj = (v: unknown) => v as NonNullable<Json>;
+
+async function resolveContact(deps: WaDeps, ev: InboundEvent): Promise<Contact> {
+  const { data: profile } = await deps.db
+    .from("profiles")
+    .select("id")
+    .eq("whatsapp_e164", ev.from)
+    .eq("active", true)
+    .limit(1)
+    .maybeSingle();
+  let userId: string | null = null;
+  if (profile) {
+    const { data: owner } = await deps.db
+      .from("profile_members")
+      .select("user_id")
+      .eq("profile_id", profile.id)
+      .eq("role", "owner")
+      .maybeSingle();
+    userId = owner?.user_id ?? null;
+  }
+  const now = deps.clock().toISOString();
+  const { data, error } = await deps.db
+    .from("wa_contacts")
+    .upsert(
+      { e164: ev.from, profile_id: profile?.id ?? null, user_id: userId, last_inbound_at: now },
+      { onConflict: "e164" },
+    )
+    .select("*")
+    .single();
+  if (error || !data) throw new Error(`wa_contacts upsert failed: ${error?.message}`);
+  return data;
+}
+
+export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<void> {
+  let contact = await resolveContact(deps, ev);
+  const who = redactPhone(ev.from);
+  const say = (purpose: SendPurpose, body: string, profileId = contact.profile_id) =>
+    sendWa(deps, { to: ev.from, profileId, purpose, payload: { kind: "text", body } });
+
+  if (!contact.profile_id) {
+    // Unknown number: one polite message per day, nothing else.
+    const today = istDate(deps.clock());
+    const ctx = (contact.state_context ?? {}) as { notice_date?: string };
+    if (ctx.notice_date !== today) {
+      await setState(deps, contact.e164, "idle", { notice_date: today });
+      await say("prompt", copy.notRegistered, null);
+    }
+    log.info("whatsapp message from an unregistered number", { from: who });
+    return;
+  }
+
+  // Expire stale conversation state; an idle recap buffer is turned into a recap.
+  if (
+    contact.state !== "idle" &&
+    contact.state_expires_at &&
+    Date.parse(contact.state_expires_at) < deps.clock().getTime()
+  ) {
+    if (contact.state === "collecting_recap") await finalizeRecap(deps, contact);
+    else await setState(deps, contact.e164, "idle", {});
+    contact = { ...contact, state: "idle", state_context: {}, state_expires_at: null };
+  }
+  const profileId = contact.profile_id!;
+  const userId = contact.user_id;
+  const ctx = (contact.state_context ?? {}) as {
+    postId?: string;
+    revisionId?: string;
+    photoIds?: string[];
+  };
+
+  // WhatsApp Web / Desktop sometimes delivers a button tap as an error object (code 131000).
+  if (ev.type === "error") {
+    await say("prompt", copy.webButtonHint);
+    return;
+  }
+
+  if (ev.type === "button") {
+    const parsed = parseButtonId(ev.id);
+    if (parsed) return cardAction(deps, contact, ev, parsed.action, parsed.revisionId);
+    // quick-reply of the brief_ready template ("आज की पोस्ट देखें")
+    if (ev.id === "brief" || parseCommand(ev.title ?? "") === "brief")
+      return runBrief(deps, contact, ev);
+    return void (await say("help", copy.help));
+  }
+
+  if (ev.type === "image") return handleImage(deps, contact, ev);
+
+  if (ev.type === "audio") {
+    // Voice change requests need transcription (M8): until then, point to the app.
+    await say("prompt", copy.changeUnavailable);
+    return;
+  }
+
+  if (ev.type === "other") return void (await say("help", copy.help));
+
+  // ---- text ----
+  const command = parseCommand(ev.text);
+
+  if (contact.state === "collecting_recap") {
+    if (command === "done") return finalizeRecap(deps, contact, true);
+    await say("prompt", copy.recapCollecting((ctx.photoIds ?? []).length));
+    return;
+  }
+
+  if (command === "login") return sendLogin(deps, contact, ev);
+  if (command === "help") return void (await say("help", copy.help));
+  if (command === "shared") return markShared(deps, contact, ev);
+
+  if (contact.state === "awaiting_change" && ctx.postId && ctx.revisionId) {
+    return createChangeRequest(deps, contact, ev, ctx.postId, ctx.revisionId, ev.text);
+  }
+
+  // Typed 1 / 2 / 3 for the most recent card (the workaround for the error-131000 button taps).
+  const card = await latestCard(deps, ev.from);
+  const choice = parseCardChoice(ev.text);
+  if (card && choice)
+    return cardAction(
+      deps,
+      contact,
+      ev,
+      choice === "approve" ? "appr" : choice === "change" ? "chg" : "skip",
+      card,
+    );
+  if (command === "brief") return runBrief(deps, contact, ev);
+
+  // Any other text is a change request for the most recent draft card (< 2 h), else help.
+  if (card) {
+    const { data: rev } = await deps.db
+      .from("revisions")
+      .select("post_id")
+      .eq("id", card)
+      .maybeSingle();
+    if (rev) return createChangeRequest(deps, contact, ev, rev.post_id, card, ev.text);
+  }
+  void profileId;
+  void userId;
+  await say("help", copy.help);
+}
+
+async function setState(
+  deps: WaDeps,
+  e164: string,
+  state: string,
+  context: Record<string, unknown>,
+  minutes?: number,
+) {
+  await deps.db
+    .from("wa_contacts")
+    .update({
+      state,
+      state_context: nj(context),
+      state_expires_at: minutes
+        ? new Date(deps.clock().getTime() + minutes * 60_000).toISOString()
+        : null,
+    })
+    .eq("e164", e164);
+}
+
+async function latestCard(deps: WaDeps, e164: string): Promise<string | null> {
+  const since = new Date(deps.clock().getTime() - RECENT_CARD_MS).toISOString();
+  const { data } = await deps.db
+    .from("wa_messages")
+    .select("ref_revision_id")
+    .eq("direction", "out")
+    .eq("purpose", "draft_card")
+    .eq("e164", e164)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  return data?.[0]?.ref_revision_id ?? null;
+}
+
+async function runBrief(deps: WaDeps, contact: Contact, ev: InboundEvent) {
+  await sendBriefCards(deps, {
+    to: ev.from,
+    profileId: contact.profile_id!,
+    date: istDate(deps.clock()),
+  });
+}
+
+async function cardAction(
+  deps: WaDeps,
+  contact: Contact,
+  ev: InboundEvent,
+  action: "appr" | "chg" | "skip",
+  revisionId: string,
+) {
+  const say = (purpose: SendPurpose, body: string) =>
+    sendWa(deps, {
+      to: ev.from,
+      profileId: contact.profile_id,
+      purpose,
+      payload: { kind: "text", body },
+    });
+  const { data: rev } = await deps.db
+    .from("revisions")
+    .select("id, post_id, headline, caption, render_status, poster_paths, ai_meta")
+    .eq("id", revisionId)
+    .maybeSingle();
+  const { data: post } = rev
+    ? await deps.db
+        .from("posts")
+        .select("id, profile_id, status, current_revision_id, local_date, occasion_id")
+        .eq("id", rev.post_id)
+        .single()
+    : { data: null };
+  // Someone else's (or no) revision: never act on it, never reveal anything about it.
+  if (!rev || !post || post.profile_id !== contact.profile_id)
+    return void (await say("help", copy.help));
+
+  // AC7: a button for an older revision is rejected with a friendly message and the current draft follows.
+  if (post.current_revision_id !== revisionId) {
+    await say("stale", copy.stale);
+    if (post.current_revision_id) {
+      const { data: cur } = await deps.db
+        .from("revisions")
+        .select("id, post_id, headline, caption, render_status, poster_paths, ai_meta")
+        .eq("id", post.current_revision_id)
+        .single();
+      const { data: occ } = post.occasion_id
+        ? await deps.db.from("occasions").select("name_hi").eq("id", post.occasion_id).single()
+        : { data: null };
+      if (cur && cur.render_status === "done")
+        await sendDraftCard(deps, {
+          to: ev.from,
+          profileId: post.profile_id,
+          localDate: post.local_date,
+          occasionName: occ?.name_hi ?? "",
+          revision: cur,
+        });
+    }
+    return;
+  }
+
+  if (action === "appr") {
+    if (!contact.user_id) return void (await say("error", copy.error));
+    try {
+      await approveRevision(deps.db, {
+        revisionId,
+        userId: contact.user_id,
+        channel: "whatsapp",
+        onBehalf: false,
+      });
+    } catch (e) {
+      if (e instanceof StaleRevisionError) return void (await say("stale", copy.stale));
+      if (e instanceof ConflictError)
+        return void (await say(
+          "prompt",
+          e.code === "post_skipped" ? copy.postSkipped : copy.postNotReady,
+        ));
+      if (e instanceof ForbiddenError) return void (await say("help", copy.help));
+      throw e;
+    }
+    await sendFinalPoster(deps, {
+      to: ev.from,
+      profileId: post.profile_id,
+      userId: contact.user_id,
+      postId: post.id,
+      revision: rev,
+    });
+    return;
+  }
+
+  if (action === "chg") {
+    await setState(
+      deps,
+      contact.e164,
+      "awaiting_change",
+      { postId: post.id, revisionId },
+      ASK_CHANGE_MINUTES,
+    );
+    await say("ask_change", copy.askChange);
+    return;
+  }
+
+  // skip
+  try {
+    await setSkipped(deps.db, post.id, true);
+    await say("prompt", copy.skipDone);
+  } catch (e) {
+    if (e instanceof ConflictError) return void (await say("prompt", copy.postSkipped));
+    throw e;
+  }
+}
+
+async function createChangeRequest(
+  deps: WaDeps,
+  contact: Contact,
+  ev: InboundEvent,
+  postId: string,
+  baseRevisionId: string,
+  text: string,
+) {
+  const { data: req, error } = await deps.db
+    .from("change_requests")
+    .insert({
+      post_id: postId,
+      base_revision_id: baseRevisionId,
+      channel: "whatsapp",
+      text,
+      status: "queued",
+      created_by: contact.user_id,
+    })
+    .select("id")
+    .single();
+  if (error || !req) throw new Error(`change request failed: ${error?.message}`);
+  await setState(deps, contact.e164, "idle", {});
+  await sendWa(deps, {
+    to: ev.from,
+    profileId: contact.profile_id,
+    purpose: "working",
+    payload: { kind: "text", body: copy.working },
+  });
+  await deps.enqueue({
+    type: "apply_request",
+    key: `request:${req.id}`,
+    payload: { requestId: req.id },
+  });
+}
+
+async function sendLogin(deps: WaDeps, contact: Contact, ev: InboundEvent) {
+  const since = new Date(deps.clock().getTime() - 3_600_000).toISOString();
+  const { count } = await deps.db
+    .from("device_links")
+    .select("id", { count: "exact", head: true })
+    .eq("profile_id", contact.profile_id!)
+    .gte("created_at", since);
+  if ((count ?? 0) >= LOGIN_PER_HOUR) {
+    await sendWa(deps, {
+      to: ev.from,
+      profileId: contact.profile_id,
+      purpose: "prompt",
+      payload: { kind: "text", body: copy.loginLimited },
+    });
+    return;
+  }
+  const link = await createDeviceLink(deps.db, {
+    profileId: contact.profile_id!,
+    createdBy: null,
+    ttlMinutes: deps.deviceLinkTtlMinutes,
+  });
+  await sendWa(deps, {
+    to: ev.from,
+    profileId: contact.profile_id,
+    purpose: "login_link",
+    payload: {
+      kind: "text",
+      body: copy.loginLink(`${deps.appUrl}/link/${link.token}`, deps.deviceLinkTtlMinutes),
+    },
+  });
+}
+
+/** "भेज दिया": the user says they shared the final poster (within 2 h) → user_marked_shared (D-007). */
+async function markShared(deps: WaDeps, contact: Contact, ev: InboundEvent) {
+  const since = new Date(deps.clock().getTime() - SHARED_WINDOW_MS).toISOString();
+  const { data } = await deps.db
+    .from("wa_messages")
+    .select("ref_revision_id")
+    .eq("direction", "out")
+    .eq("purpose", "final_poster")
+    .eq("e164", ev.from)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const revisionId = data?.[0]?.ref_revision_id;
+  const { data: rev } = revisionId
+    ? await deps.db.from("revisions").select("post_id").eq("id", revisionId).maybeSingle()
+    : { data: null };
+  if (!revisionId || !rev)
+    return void (await sendWa(deps, {
+      to: ev.from,
+      profileId: contact.profile_id,
+      purpose: "help",
+      payload: { kind: "text", body: copy.help },
+    }));
+  await recordExport(deps.db, {
+    postId: rev.post_id,
+    revisionId,
+    kind: "user_marked_shared",
+    channel: "whatsapp",
+    ok: true,
+    clientEventId: `wa-shared:${ev.wamid}`,
+    userId: contact.user_id,
+  });
+  await sendWa(deps, {
+    to: ev.from,
+    profileId: contact.profile_id,
+    purpose: "prompt",
+    payload: { kind: "text", body: copy.sharedThanks },
+  });
+}
+
+/** AC8: every photo received over WhatsApp lands as `pending` and is never used in a poster until approved. */
+async function storePhoto(
+  deps: WaDeps,
+  contact: Contact,
+  mediaId: string,
+): Promise<{ id: string; duplicate: boolean } | "too_big" | null> {
+  if (!deps.client) return null;
+  const { data, mime } = await deps.client
+    .downloadMedia(mediaId)
+    .then((r) => ({ data: r.data, mime: r.mime }));
+  if (data.length > MAX_PHOTO_BYTES) return "too_big";
+  const sha256 = createHash("sha256").update(data).digest("hex");
+  const { data: existing } = await deps.db
+    .from("photos")
+    .select("id")
+    .eq("profile_id", contact.profile_id!)
+    .eq("sha256", sha256)
+    .maybeSingle();
+  if (existing) return { id: existing.id, duplicate: true };
+  const meta = await sharp(data)
+    .metadata()
+    .catch(() => null);
+  if (!meta?.format) return null; // not an image
+  const id = randomUUID();
+  const ext = mime?.includes("png") ? "png" : mime?.includes("webp") ? "webp" : "jpg";
+  const path = `${contact.profile_id}/${id}/original.${ext}`;
+  const { error: upErr } = await deps.db.storage
+    .from("photos")
+    .upload(path, data, { contentType: mime ?? "image/jpeg" });
+  if (upErr) throw new Error(`photo upload failed: ${upErr.message}`);
+  const { error } = await deps.db.from("photos").insert({
+    id,
+    profile_id: contact.profile_id!,
+    storage_path: path,
+    sha256,
+    width: meta.width ?? null,
+    height: meta.height ?? null,
+    status: "pending",
+    source: "whatsapp",
+  });
+  if (error) throw new Error(`photo insert failed: ${error.message}`);
+  return { id, duplicate: false };
+}
+
+async function handleImage(
+  deps: WaDeps,
+  contact: Contact,
+  ev: Extract<InboundEvent, { type: "image" }>,
+) {
+  const say = (purpose: SendPurpose, body: string) =>
+    sendWa(deps, {
+      to: ev.from,
+      profileId: contact.profile_id,
+      purpose,
+      payload: { kind: "text", body },
+    });
+  let stored: Awaited<ReturnType<typeof storePhoto>>;
+  try {
+    stored = await storePhoto(deps, contact, ev.mediaId);
+  } catch (e) {
+    log.warn("whatsapp photo ingest failed", {
+      from: redactPhone(ev.from),
+      err: e instanceof Error ? e.message.slice(0, 100) : "error",
+    });
+    return void (await say("error", copy.photoFailed));
+  }
+  if (stored === "too_big") return void (await say("prompt", copy.photoTooBig));
+  if (!stored) return void (await say("error", copy.photoFailed));
+
+  const ctx = (contact.state_context ?? {}) as { photoIds?: string[] };
+  if (contact.state === "collecting_recap" || isRecapCaption(ev.caption)) {
+    const photoIds = [
+      ...new Set([
+        ...(contact.state === "collecting_recap" ? (ctx.photoIds ?? []) : []),
+        stored.id,
+      ]),
+    ];
+    await setState(deps, contact.e164, "collecting_recap", { photoIds }, RECAP_IDLE_MINUTES);
+    return void (await say("prompt", copy.recapCollecting(photoIds.length)));
+  }
+  await say("photo_received", copy.photoReceived);
+}
+
+/** Turns the collected recap photos into a `recaps` row (the recap itself is built in M8). */
+export async function finalizeRecap(deps: WaDeps, contact: Contact, notify = false) {
+  const ctx = (contact.state_context ?? {}) as { photoIds?: string[] };
+  const photoIds = ctx.photoIds ?? [];
+  await setState(deps, contact.e164, "idle", {});
+  if (!photoIds.length || !contact.profile_id) return;
+  await deps.db.from("recaps").insert({
+    profile_id: contact.profile_id,
+    photo_ids: photoIds,
+    status: "queued",
+    created_by: contact.user_id,
+  });
+  await sendWa(deps, {
+    to: contact.e164,
+    profileId: contact.profile_id,
+    purpose: "prompt",
+    payload: { kind: "text", body: copy.recapCreated(photoIds.length) },
+  });
+  void notify;
+}
+
+/** Tick helper: recap buffers idle for 10 minutes become recaps even if the user sends nothing more. */
+export async function finalizeIdleRecaps(deps: WaDeps): Promise<number> {
+  const { data } = await deps.db
+    .from("wa_contacts")
+    .select("*")
+    .eq("state", "collecting_recap")
+    .lt("state_expires_at", deps.clock().toISOString());
+  for (const c of data ?? []) await finalizeRecap(deps, c);
+  return data?.length ?? 0;
+}
