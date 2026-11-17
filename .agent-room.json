@@ -1,0 +1,13 @@
+{
+  "name": "jansampark-ai",
+  "tools": [
+    "claude",
+    "git"
+  ],
+  "language": "typescript",
+  "packageManager": "pnpm",
+  "defaultBranch": "main",
+  "skillPacks": [],
+  "profile": "minimal",
+  "preset": "minimal"
+}
