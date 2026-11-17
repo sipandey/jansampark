@@ -107,6 +107,11 @@ export const templateSchema = z
       .min(1),
     occasionSlugs: z.array(z.string()).optional(),
     tone: z.enum(["celebratory", "solemn", "respectful"]),
+    /** Which kinds of post this template may be chosen for (recap covers are never used for occasions). */
+    kinds: z
+      .array(z.enum(["occasion", "recap"]))
+      .min(1)
+      .default(["occasion"]),
     backgroundAiGenerated: z.boolean().default(false),
     formats: z.object({ square: formatSpec, story: formatSpec }).partial(),
   })

@@ -5,6 +5,9 @@
     "condolence"
   ],
   "tone": "solemn",
+  "kinds": [
+    "occasion"
+  ],
   "backgroundAiGenerated": false,
   "formats": {
     "square": {

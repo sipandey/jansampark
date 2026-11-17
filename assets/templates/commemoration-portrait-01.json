@@ -5,6 +5,9 @@
     "commemoration"
   ],
   "tone": "respectful",
+  "kinds": [
+    "occasion"
+  ],
   "backgroundAiGenerated": false,
   "formats": {
     "square": {

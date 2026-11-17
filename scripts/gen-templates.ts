@@ -295,6 +295,7 @@ interface Def {
   avoid?: Record<F, [number, number, number, number][]>;
   layers: Record<F, unknown[]>;
   version?: number;
+  kinds?: ("occasion" | "recap")[];
 }
 
 const DEFS: Def[] = [
@@ -457,6 +458,8 @@ const DEFS: Def[] = [
     categories: ["local"],
     tone: "celebratory",
     bg: bgRecap,
+    kinds: ["recap"],
+    version: 2,
     layers: {
       square: [
         photo(0, 0, 1080, 1080, { shape: "rect", radius: 0, focus: "attention" }),
@@ -488,6 +491,7 @@ for (const d of DEFS) {
     version: d.version ?? 1,
     categories: d.categories,
     tone: d.tone,
+    ...(d.kinds ? { kinds: d.kinds } : {}),
     backgroundAiGenerated: false,
     formats: Object.fromEntries(
       (["square", "story"] as const).map((f) => [

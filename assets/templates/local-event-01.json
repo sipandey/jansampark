@@ -5,6 +5,9 @@
     "local"
   ],
   "tone": "celebratory",
+  "kinds": [
+    "occasion"
+  ],
   "backgroundAiGenerated": false,
   "formats": {
     "square": {

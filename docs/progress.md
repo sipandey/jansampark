@@ -2,6 +2,53 @@
 
 Latest first.
 
+## M4 — Jobs and drafting
+
+**Status:** done; acceptance checks pass (unit + hosted-DB integration, fake Gemini only).
+
+### Done
+- Jobs: `claim_jobs` (FOR UPDATE SKIP LOCKED, stale-lock reclaim), idempotent `enqueueJob`, runner with backoff
+  1 m / 5 m / 25 m / 2 h and failure after 5 attempts, per-job timeout, IST scheduling (`daily_plan` from 03:30 IST),
+  `GET /api/jobs/tick` (CRON_SECRET, constant-time compare, `maxDuration` 300), `vercel.json` cron, handlers for
+  `daily_plan`, `prepare_drafts`, `render_revision`, `compliance_check`.
+- Admin: `GET /api/admin/jobs`, `POST /api/admin/jobs/[id]/retry`, `POST /api/admin/run-plan`, page `/admin/jobs`.
+- AI: `src/ai` client (budget before every paid call, Zod-validated JSON with one retry, 429/5xx retry, usage
+  logging, IST month window), real `@google/genai` transport, tasks AI1 rank / AI9 compliance / caption rewrite,
+  Gemini fake + fixtures (ok, invalid JSON, rate limited). No image model is ever called at runtime.
+- Drafting (`src/core/drafting`): `prepareDrafts` (match, rank with fallback, template, caption variant, photo,
+  post + revision 1, render and compliance jobs, election label, revival of calendar-skipped posts),
+  `createRevision` (FR6: caption-only reuses poster files and enqueues no render), `approveRevision` (CH4: one path
+  for all channels), `buildBrief`, `runComplianceCheck`.
+- 44 reviewed caption files (16 seeded occasions + 6 categories, hi and en, 3 variants each).
+- Migrations 0010-0012 applied: job claiming, `can_approve_as`, key-prefix claiming, `set null` on profile delete
+  for `ai_usage` and `wa_messages`. Templates now have `kinds`; `recap-cover-01` is v2 (recap only) and was synced.
+- Tests: 64 new unit tests and 49 new integration tests (AI client 8, jobs 16, drafting 25).
+
+### Acceptance (docs/10)
+- AC4 second half (two profiles, correct name, photo, language, date): pass.
+- Rerun of `prepare_drafts` creates nothing and makes no AI call: pass.
+- Over-budget profile still gets template drafts with zero AI calls: pass.
+- Also covered: FR4, FR6 / AC2 (caption-only reuse), CH4 (one approval row from two channels), stale approval,
+  IST boundary, budget fallback.
+
+### Deviations
+- D-018 (AI exclusions are per run, extra fallback weight, brief cap per date, and more).
+
+### Open questions / 👤 / owners
+- 👤 **Review the caption wording** in `assets/templates/captions/` (hi and en). Regenerate with
+  `pnpm captions:generate` after editing `scripts/gen-captions.py`.
+- 👤 **Verify AI pricing and model ids**: `src/ai/pricing.ts` rates are placeholders (`verifiedOn: null`, set high),
+  and the model ids in `.env.example` follow docs/02. Then run `pnpm tsx scripts/live/ai-smoke.ts` with a real
+  `GEMINI_API_KEY` in `.env.local` (a human runs this; tests never call Gemini).
+- 👤 Vercel: set `CRON_SECRET` (the cron route refuses to run without it) and `GEMINI_API_KEY`.
+- Owner agent, M5/M7: election-mode rule that `attack` / `political_claim` flags require an editor to approve is
+  not enforced yet (flags are recorded and visible only). Also the owner-facing routes for approve, edit, skip and
+  export (`recordExport`) arrive with the PWA in M5; the core services they call exist and are tested.
+- Photo tags are empty until M8 (AI4), so photo choice currently uses quality and least-recent use.
+
+### Next
+M5 - Owner PWA (docs/08): screens from the wireframes, share sheet, push. 👤 needs VAPID keys.
+
 ## M3 — Rendering
 
 **Status:** done except the visual check below (👤).

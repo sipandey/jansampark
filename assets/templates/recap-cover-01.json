@@ -1,10 +1,13 @@
 {
   "id": "recap-cover-01",
-  "version": 1,
+  "version": 2,
   "categories": [
     "local"
   ],
   "tone": "celebratory",
+  "kinds": [
+    "recap"
+  ],
   "backgroundAiGenerated": false,
   "formats": {
     "square": {

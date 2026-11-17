@@ -1079,6 +1079,29 @@ export type Database = {
     };
     Functions: {
       can_approve: { Args: { p_profile: string }; Returns: boolean };
+      can_approve_as: { Args: { p_profile: string; p_user: string }; Returns: boolean };
+      claim_jobs: {
+        Args: { p_key_prefix?: string; p_limit: number; p_now?: string; p_stale?: string };
+        Returns: {
+          attempts: number;
+          created_at: string;
+          finished_at: string | null;
+          id: number;
+          key: string;
+          last_error: string | null;
+          locked_at: string | null;
+          payload: NonNullable<Json>;
+          run_after: string;
+          status: string;
+          type: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "jobs";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       is_org_member: { Args: { p_org: string }; Returns: boolean };
       my_profiles: {
         Args: Record<PropertyKey, never>;
