@@ -5,11 +5,19 @@ import { TransportError, type AiTransport } from "./client";
 export function geminiTransport(apiKey: string): AiTransport {
   const ai = new GoogleGenAI({ apiKey });
   return {
-    async generate({ model, system, input, jsonSchema, timeoutMs }) {
+    async generate({ model, system, input, jsonSchema, timeoutMs, media }) {
       try {
         const res = await ai.models.generateContent({
           model,
-          contents: [{ role: "user", parts: [{ text: input }] }],
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: input },
+                ...(media ?? []).map((m) => ({ inlineData: { mimeType: m.mime, data: m.base64 } })),
+              ],
+            },
+          ],
           config: {
             systemInstruction: system,
             responseMimeType: "application/json",

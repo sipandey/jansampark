@@ -15,20 +15,25 @@ function affinity(tags: Record<string, unknown>, category: string): number {
   const attire = str(tags.attire);
   const mood = str(tags.mood);
   const event = str(tags.event_type);
+  // The leader should be clearly visible: a prominent subject is a small bonus for every category.
+  const prominent = tags.subject_is_prominent === true ? 1 : 0;
   switch (category) {
     case "festival":
-      return (attire === "traditional" ? 2 : 0) + (mood === "celebratory" ? 1 : 0);
+      return prominent + (attire === "traditional" ? 2 : 0) + (mood === "celebratory" ? 1 : 0);
     case "condolence":
     case "commemoration":
       return (
-        (attire === "formal" ? 2 : 0) + (mood === "solemn" ? 1 : 0) + (event === "portrait" ? 1 : 0)
+        prominent +
+        (attire === "formal" ? 2 : 0) +
+        (mood === "solemn" ? 1 : 0) +
+        (event === "portrait" ? 1 : 0)
       );
     case "national":
-      return (attire === "formal" ? 1 : 0) + (mood === "celebratory" ? 1 : 0);
+      return prominent + (attire === "formal" ? 1 : 0) + (mood === "celebratory" ? 1 : 0);
     case "congratulation":
-      return mood === "celebratory" ? 2 : 0;
+      return prominent + (mood === "celebratory" ? 2 : 0);
     default:
-      return 0;
+      return prominent;
   }
 }
 

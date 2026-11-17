@@ -20,3 +20,15 @@ Append a new entry every time:
 ```
 
 <!-- Entries go below this line, newest first. -->
+
+### 2026-11-17 — Scripted text patches silently not applied after Prettier
+
+**What happened:** twice (`claim_jobs` key prefix, and a test refactor) a `python str.replace` edit matched nothing because Prettier had already re-wrapped the target lines; the script still exited 0. The missing `p_key_prefix` made every "isolated" job test claim other files' jobs.
+**Root cause:** string replacement on formatted code is order- and whitespace-sensitive, and `replace` does not fail when nothing matches.
+**Avoid:** assert the pattern exists before replacing (`assert old in s`) or use the Edit tool; re-read the file after a scripted edit that matters; never trust a green exit code from a patch script.
+
+### 2026-11-17 — Demo data dated "today" silently broke date-based integration tests
+
+**What happened:** the live-test helper left a verified occasion dated today (and its posts) in the shared dev database; the WhatsApp integration suite, which assumes exactly one verified occasion today, then failed in `beforeAll` and later runs failed in confusing ways. A leftover template row (`it-template-*`) and cross-test `style:`/`brief:` job keys caused similar noise.
+**Root cause:** the calendar is global, so any occasion in the next two days is matched by every profile, including throwaway test profiles; the tests relied on an empty window instead of filtering by their own occasion.
+**Avoid:** delete live-test fixtures when the live test ends; make tests look up their own rows by id/slug (never `.single()` on "today"), and scope job-key assertions to the world's own ids.

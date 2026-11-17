@@ -19,7 +19,11 @@ export default defineConfig({
     locale: "hi-IN",
     timezoneId: "Asia/Kolkata",
   },
-  projects: [{ name: "mobile", use: { ...devices["Pixel 5"] } }],
+  projects: [
+    { name: "mobile", testMatch: /owner-app\.spec\.ts/, use: { ...devices["Pixel 5"] } },
+    // The consultant console is a desktop web app (wireframes 11-15, 1440 px wide).
+    { name: "desktop", testMatch: /console\.spec\.ts/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+  ],
   webServer: {
     command: `pnpm start -p ${PORT}`,
     url: `http://localhost:${PORT}/offline`,

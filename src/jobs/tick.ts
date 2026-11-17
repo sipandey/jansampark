@@ -3,7 +3,7 @@ import { log } from "@/lib/log";
 import { handlers } from "./handlers";
 import { runJobs, type JobContext, type JobHandler, type RunSummary } from "./runner";
 import { istDate } from "@/lib/clock";
-import { briefsDue, dailyPlanDue } from "./schedule";
+import { briefsDue, dailyPlanDue, isoWeekKey, istWeekday } from "./schedule";
 
 /** One cron tick: enqueue what is due by the IST clock (idempotent keys), then run ready jobs. */
 export async function runTick(
@@ -21,6 +21,7 @@ export async function runTick(
     if (created) log.info("daily plan scheduled", { date });
   }
   await scheduleBriefs(ctx);
+  await scheduleStyle(ctx);
   if (ctx.wa) await finalizeIdleRecaps({ ...ctx.wa, clock: ctx.clock });
   const summary = await runJobs(ctx, opts.handlers ?? handlers, {
     budgetMs: opts.budgetMs,
@@ -55,4 +56,18 @@ async function scheduleBriefs(ctx: JobContext): Promise<void> {
       payload: { profileId, date },
     });
   }
+}
+
+/** AI5 (docs/06): refresh the learned writing style weekly (Mondays, IST). The job skips profiles with nothing to learn from. */
+async function scheduleStyle(ctx: JobContext): Promise<void> {
+  const now = ctx.clock();
+  if (istWeekday(now) !== 1) return;
+  const week = isoWeekKey(now);
+  const { data: profiles } = await ctx.db.from("profiles").select("id").eq("active", true);
+  for (const p of profiles ?? [])
+    await ctx.enqueue({
+      type: "refresh_style",
+      key: `style:${p.id}:${week}`,
+      payload: { profileId: p.id },
+    });
 }

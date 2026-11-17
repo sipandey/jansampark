@@ -10,6 +10,6 @@ Each milestone is committed as one unit with its tests and `docs/progress.md` up
 - [x] M4 Jobs and drafting
 - [x] M5 Owner PWA
 - [x] M6 WhatsApp channel (live test pending: human Meta steps)
-- [ ] M7 Console, onboarding, photo library
+- [x] M7 Console, onboarding, photo library
 - [ ] M8 Voice, recap, compliance
 - [ ] M9 Hardening and demo

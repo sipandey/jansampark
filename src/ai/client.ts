@@ -14,6 +14,8 @@ export interface TransportRequest {
   input: string;
   jsonSchema: unknown;
   timeoutMs: number;
+  /** Images for vision tasks (already downscaled by the caller). */
+  media?: { mime: string; base64: string }[];
 }
 export interface TransportResponse {
   text: string;
@@ -45,6 +47,7 @@ export interface TaskSpec<T> {
   input: unknown;
   schema: z.ZodType<T>;
   maxOutputTokens?: number;
+  media?: { mime: string; base64: string }[];
 }
 
 export interface AiClientDeps {
@@ -91,7 +94,7 @@ export class AiClient {
     const inputText = JSON.stringify(spec.input);
     const estimate = estimatePaise(
       spec.tier,
-      estimateTokens(spec.system + inputText),
+      estimateTokens(spec.system + inputText) + (spec.media?.length ?? 0) * 1000, // rough: one downscaled image
       spec.maxOutputTokens ?? 800,
     );
 
@@ -126,6 +129,7 @@ export class AiClient {
           input: prompt,
           jsonSchema,
           timeoutMs: this.deps.timeoutMs ?? 20_000,
+          media: spec.media,
         });
       } catch (e) {
         await this.record(spec, model, estimate, undefined, undefined, false);

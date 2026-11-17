@@ -39,3 +39,26 @@ export function briefsDue(
   const minutes = istMinutes(now);
   return profiles.filter((p) => minutes >= timeToMinutes(p.brief_time)).map((p) => p.id);
 }
+
+/** ISO weekday (1 = Monday) of the IST calendar date. */
+export function istWeekday(at: Date): number {
+  const d = new Date(`${istDate(at)}T12:00:00Z`).getUTCDay();
+  return d === 0 ? 7 : d;
+}
+
+/** `2026-W47`: the ISO week of the IST date, used as the idempotency key of the weekly style refresh (AI5). */
+export function isoWeekKey(at: Date): string {
+  const d = new Date(`${istDate(at)}T12:00:00Z`);
+  const day = (d.getUTCDay() + 6) % 7; // Monday = 0
+  d.setUTCDate(d.getUTCDate() - day + 3); // the Thursday of this week decides the ISO year
+  const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  const week =
+    1 +
+    Math.round(
+      ((d.getTime() - firstThursday.getTime()) / 86_400_000 -
+        3 +
+        ((firstThursday.getUTCDay() + 6) % 7)) /
+        7,
+    );
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}

@@ -8,7 +8,9 @@ export type JobType =
   | "compliance_check"
   | "send_brief"
   | "wa_inbound"
-  | "apply_request";
+  | "apply_request"
+  | "tag_photo"
+  | "refresh_style";
 
 export interface NewJob {
   type: JobType;

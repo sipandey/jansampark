@@ -5,6 +5,8 @@ import { copy } from "@/channels/whatsapp/copy";
 import { processInbound } from "@/channels/whatsapp/inbound";
 import { sendWa } from "@/channels/whatsapp/send";
 import { runComplianceCheck } from "@/core/compliance";
+import { tagPhoto } from "@/core/photos/tagging";
+import { refreshStyle } from "@/core/profiles/style";
 import { prepareDrafts } from "@/core/drafting/prepare";
 import { renderRevision } from "@/core/rendering/service";
 import { isIsoDate } from "@/lib/clock";
@@ -20,6 +22,8 @@ const payloads = {
   send_brief: z.object({ profileId: z.string().uuid(), date }),
   wa_inbound: z.object({ wamid: z.string().min(1) }),
   apply_request: z.object({ requestId: z.string().uuid() }),
+  tag_photo: z.object({ photoId: z.string().uuid() }),
+  refresh_style: z.object({ profileId: z.string().uuid() }),
 };
 
 /** One handler per job type (docs/02). Payloads are validated; a bad payload fails the job, not the runner. */
@@ -139,5 +143,15 @@ export const handlers: Record<string, JobHandler> = {
         );
       }
     }
+  },
+  /** AI4: tag a photo for matching (FR9). */
+  async tag_photo(job, ctx) {
+    const { photoId } = payloads.tag_photo.parse(job.payload);
+    await tagPhoto(ctx, photoId);
+  },
+  /** AI5: weekly, after pasted samples, or after edits. */
+  async refresh_style(job, ctx) {
+    const { profileId } = payloads.refresh_style.parse(job.payload);
+    await refreshStyle(ctx, profileId);
   },
 };

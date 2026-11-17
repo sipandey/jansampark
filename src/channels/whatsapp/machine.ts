@@ -1,9 +1,8 @@
-import { createHash, randomUUID } from "node:crypto";
-import sharp from "sharp";
 import { approveRevision } from "@/core/approvals";
 import { createDeviceLink } from "@/core/device-links";
 import { ConflictError, ForbiddenError, StaleRevisionError } from "@/core/errors";
 import { recordExport } from "@/core/exports";
+import { ingestPhotoBytes, PhotoError } from "@/core/photos/ingest";
 import { setSkipped } from "@/core/posts";
 import type { Database, Json } from "@/lib/db/types";
 import { istDate } from "@/lib/clock";
@@ -23,7 +22,6 @@ const RECAP_IDLE_MINUTES = 10;
 const RECENT_CARD_MS = 2 * 3_600_000;
 const SHARED_WINDOW_MS = 2 * 3_600_000;
 const LOGIN_PER_HOUR = 3;
-const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 const nj = (v: unknown) => v as NonNullable<Json>;
 
@@ -423,41 +421,18 @@ async function storePhoto(
   mediaId: string,
 ): Promise<{ id: string; duplicate: boolean } | "too_big" | null> {
   if (!deps.client) return null;
-  const { data, mime } = await deps.client
-    .downloadMedia(mediaId)
-    .then((r) => ({ data: r.data, mime: r.mime }));
-  if (data.length > MAX_PHOTO_BYTES) return "too_big";
-  const sha256 = createHash("sha256").update(data).digest("hex");
-  const { data: existing } = await deps.db
-    .from("photos")
-    .select("id")
-    .eq("profile_id", contact.profile_id!)
-    .eq("sha256", sha256)
-    .maybeSingle();
-  if (existing) return { id: existing.id, duplicate: true };
-  const meta = await sharp(data)
-    .metadata()
-    .catch(() => null);
-  if (!meta?.format) return null; // not an image
-  const id = randomUUID();
-  const ext = mime?.includes("png") ? "png" : mime?.includes("webp") ? "webp" : "jpg";
-  const path = `${contact.profile_id}/${id}/original.${ext}`;
-  const { error: upErr } = await deps.db.storage
-    .from("photos")
-    .upload(path, data, { contentType: mime ?? "image/jpeg" });
-  if (upErr) throw new Error(`photo upload failed: ${upErr.message}`);
-  const { error } = await deps.db.from("photos").insert({
-    id,
-    profile_id: contact.profile_id!,
-    storage_path: path,
-    sha256,
-    width: meta.width ?? null,
-    height: meta.height ?? null,
-    status: "pending",
-    source: "whatsapp",
-  });
-  if (error) throw new Error(`photo insert failed: ${error.message}`);
-  return { id, duplicate: false };
+  const { data, mime } = await deps.client.downloadMedia(mediaId);
+  try {
+    return await ingestPhotoBytes(deps.db, deps.enqueue, {
+      profileId: contact.profile_id!,
+      data,
+      mime,
+      source: "whatsapp",
+    });
+  } catch (e) {
+    if (e instanceof PhotoError) return e.code === "too_big" ? "too_big" : null;
+    throw e;
+  }
 }
 
 async function handleImage(

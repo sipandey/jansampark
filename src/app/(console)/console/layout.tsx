@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createCookieClient } from "@/lib/db/server";
+import { ct } from "@/lib/i18n/console";
+import { SignOutButton } from "./sign-out";
+
+export const metadata: Metadata = { title: "Jansampark console", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+/** Staff area: email-OTP session, left sidebar (wireframes 11-15). Owners and strangers never see it. */
+export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
+  const db = await createCookieClient();
+  const { data } = await db.auth.getUser();
+  if (!data.user) redirect("/login");
+  const [{ data: org }, { data: mine }] = await Promise.all([
+    db.from("org_members").select("role").eq("user_id", data.user.id),
+    db.rpc("my_profiles"),
+  ]);
+  const roles = (org ?? []).map((r) => r.role as string);
+  const isStaff =
+    roles.some((r) => ["org_admin", "editor", "approver", "support"].includes(r)) ||
+    (mine ?? []).some((p) => p.role === "editor" || p.role === "approver");
+  if (!isStaff) return <main className="p-10 text-lg">{ct("common.noAccess")}</main>;
+  const showJobs = roles.includes("org_admin") || roles.includes("support");
+
+  const link =
+    "flex min-h-12 items-center rounded-lg px-4 text-base font-medium text-neutral-800 hover:bg-neutral-200";
+  return (
+    <div className="flex min-h-dvh bg-white text-neutral-900">
+      <aside className="flex w-60 shrink-0 flex-col border-r border-neutral-300 bg-neutral-100 p-4">
+        <Link href="/console" className="mb-6 px-2 text-xl font-bold text-[var(--accent)]">
+          जनसंपर्क
+        </Link>
+        <nav aria-label="console" className="flex flex-1 flex-col gap-1">
+          <Link href="/console" className={link}>
+            {ct("nav.profiles")}
+          </Link>
+          <Link href="/console/calendar" className={link}>
+            {ct("nav.calendar")}
+          </Link>
+          {showJobs && (
+            <Link href="/admin/jobs" className={link}>
+              {ct("nav.jobs")}
+            </Link>
+          )}
+          <Link href="/console/settings" className={link}>
+            {ct("nav.settings")}
+          </Link>
+        </nav>
+        <SignOutButton />
+      </aside>
+      <div className="min-w-0 flex-1 overflow-x-auto">{children}</div>
+    </div>
+  );
+}

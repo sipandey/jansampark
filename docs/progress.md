@@ -2,6 +2,46 @@
 
 Latest first.
 
+## M7 — Consultant console, onboarding, photo library
+
+**Status:** done; acceptance checks pass (unit, hosted-DB integration, Playwright desktop).
+
+### Done
+- Console shell with the left sidebar (Profiles, Calendar, Jobs, Settings), staff-only (email-OTP session; owners and
+  other organisations see nothing). Screens: Home (summary cards, profiles table with pending and held counts,
+  Run today's plan, New profile), Profile detail (header, six tabs), Photo library, Calendar overrides, Settings,
+  Members, Post view (revision timeline, approvals, exports, compliance log) and the existing Calendar review.
+- Onboarding wizard (FR1), six steps with a stepper, "Save and continue", "Saved as draft", resumable and editable.
+- APIs: `GET/POST /api/profiles`, `GET/PATCH /api/profiles/[id]`, members (list, invite, remove), style samples,
+  photo upload URL and complete, photo list, plus the photo approve / reject route from M5.
+- Jobs: `tag_photo` (AI4, vision, 768 px JPEG) and `refresh_style` (AI5), weekly style schedule in `tick`.
+  The AI client now accepts images for vision tasks.
+- Photo ingest shared with WhatsApp (validation, hash de-duplication, thumbnails, tagging queue).
+- Tests: 160 unit; 15 console-API integration tests (profiles, steps, members, style, upload, tagging, matching);
+  7 desktop Playwright tests (onboarding, resume, approve on behalf, library, members / overrides / run plan, access).
+  Whole vitest suite and the Playwright suites pass (see the final run in the commit message).
+
+### Acceptance (docs/10)
+- A new profile can be onboarded end to end by an editor in under 15 minutes: the Playwright run takes about 30 seconds
+  (basics, region, two uploaded photos approved, style samples, WhatsApp number, review, finish).
+- Tagged photos change which photo a festival vs condolence draft uses: pass (unit test with fixture tags and an
+  integration test through `prepareDrafts` on the database).
+
+### Deviations
+- D-021. Wireframe 14's side panel is not built (sources stay inline in the table).
+
+### Open questions / 👤 / owners
+- 👤 Real tagging quality: AI4 has only been exercised with fakes. After the text/lite models are reachable again, upload
+  a few real photos of a (consenting) test person and check the tags, then run `pnpm tsx scripts/live/ai-smoke.ts`.
+- 👤 Staff sign-in by email OTP uses Supabase's default mailer (rate limited, team addresses only). Configure custom
+  SMTP before inviting real consultants (also listed under M1).
+- Owner agent, M8: election-mode settings UI beyond the dates on Settings, compliance views, voice and recap.
+- Owner agent, M9: clean up abandoned upload slots; bulk review actions (FR11) beyond Approve all photos.
+
+### Next
+M8 - Voice requests (transcription and AI2), event recap (AI3), compliance and election-mode label path. Needs a working
+text model: the configured Gemini text models were timing out earlier (see M6 notes); the fallback paths keep working.
+
 ## M6 — WhatsApp channel
 
 **Status:** built and tested against a fake Graph API (nothing real was sent). The live test on the test number is

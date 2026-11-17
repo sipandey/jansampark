@@ -162,3 +162,23 @@ stored `pending` with `source = whatsapp`, de-duplicated by hash, limited to 10 
 (10) Models: with the provided key, `gemini-3.1-flash-lite` answered a live JSON call in 2 s; the three configured
 text models (`gemini-3.8-flash`, 3.7, 3.6, 3.5) timed out or returned 503 "high demand" at test time. Defaults are
 unchanged: the AI client falls back to deterministic paths and retries once.
+
+**D-021 · 2026-11-17 · Console (M7): choices beyond docs/08.**
+(1) The console is English-only in Phase 1 (consultants); its copy lives in `src/lib/i18n/console.ts`, so the owner
+dictionaries `hi.json` / `en.json` stay in parity. (2) A profile is created with the service role after the route has
+checked that the caller is an org_admin or editor of that org: RLS cannot return a just-inserted row to its creator,
+because `profile_access()` reads the table through a snapshot taken before the insert. (3) `onboarding_step` is the
+furthest step reached and only moves forward; the wizard opens at the step after it and earlier steps stay editable
+(FR1: resumable). Marking a profile `done` needs names, a region, a brief time and the primary language in the caption
+languages. (4) A WhatsApp number can belong to one active profile only (409), because inbound messages are mapped to a
+profile by number. (5) Photo upload is direct to private storage with a signed upload URL, then `/complete` validates
+the object is an image, hashes it (duplicates collapse to the existing photo), makes a 360 px thumbnail
+(`{photoId}/thumb.jpg`) and queues `tag_photo`. WhatsApp photos use the same ingest. Abandoned upload slots (a pending
+row with a `pending-` hash and no file) are cleaned up in M9. (6) AI4 tags are stored in `photos.tags` and `quality`;
+without AI, over budget or invalid output a resolution-based quality is stored and the photo stays usable. The model is
+never asked who is in a photo (D-010). Photo matching gives a small bonus to a clearly visible subject. (7) AI5 stores
+its output next to the raw samples in `profiles.style_profile` and never touches the `rewrite` switch; it runs after
+samples are pasted and weekly (Mondays IST) through `tick`. (8) Members are invited by email (a confirmed staff user is
+created if missing; they sign in by email OTP) with a profile role; only an org_admin can add or remove members and
+never the owner. (9) The calendar review page from M2 stays a table with inline sources rather than the wireframe's side
+panel.
