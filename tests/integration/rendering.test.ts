@@ -19,7 +19,7 @@ describe.skipIf(!live)("render service (hosted dev project)", () => {
   const png = () => syntheticPortrait(0);
 
   beforeAll(async () => {
-    w = await buildWorld();
+    w = await buildWorld({ signIn: [] });
     tag = randomUUID().slice(0, 8);
     // Use a real starter template spec under the test template's id (no change to shared reference rows).
     const warm = loadTemplateFiles(path.join(process.cwd(), "assets", "templates")).find(

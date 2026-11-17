@@ -18,7 +18,9 @@ const call = <T extends (...a: never[]) => Promise<Response>>(route: T, ...args:
 describe.skipIf(!live)("API: /api/me, /api/device-links, /link/[token]", () => {
   let w: World;
   beforeAll(async () => {
-    w = await buildWorld();
+    w = await buildWorld({
+      signIn: ["editorA", "ownerA1", "supportA", "editorB", "ownerA2", "approverA1"],
+    });
   });
   afterAll(async () => {
     await w?.cleanup();

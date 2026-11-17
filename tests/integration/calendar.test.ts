@@ -15,7 +15,7 @@ describe.skipIf(!live)("calendar (hosted dev project)", () => {
   let tag: string;
   let PUNE: string;
   beforeAll(async () => {
-    w = await buildWorld();
+    w = await buildWorld({ signIn: ["adminA", "supportA", "editorA", "ownerA1", "editorB"] });
     tag = randomUUID().slice(0, 8);
     const { data } = await w.admin
       .from("profiles")

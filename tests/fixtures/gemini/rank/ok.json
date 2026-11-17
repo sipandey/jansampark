@@ -1,0 +1,5 @@
+{
+  "text": "{\"items\":[{\"occasionId\":\"{{a}}\",\"score\":0.9,\"include\":true,\"reason\":\"Local event for this constituency\"},{\"occasionId\":\"{{b}}\",\"score\":0.4,\"include\":true,\"reason\":\"Generic national day\"}]}",
+  "inputTokens": 410,
+  "outputTokens": 90
+}

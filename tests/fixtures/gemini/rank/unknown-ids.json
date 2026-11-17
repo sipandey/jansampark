@@ -1,0 +1,5 @@
+{
+  "text": "{\"items\":[{\"occasionId\":\"00000000-0000-4000-8000-00000000dead\",\"score\":1,\"include\":true,\"reason\":\"Invented occasion\"},{\"occasionId\":\"{{a}}\",\"score\":0.5,\"include\":true,\"reason\":\"ok\"}]}",
+  "inputTokens": 400,
+  "outputTokens": 60
+}

@@ -1,0 +1,5 @@
+{
+  "text": "{\"ok\":false,\"flags\":[{\"type\":\"promise\",\"excerpt\":\"we will build\",\"suggestion\":\"Remove the promise from a greeting\"}]}",
+  "inputTokens": 220,
+  "outputTokens": 40
+}

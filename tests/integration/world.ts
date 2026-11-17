@@ -17,11 +17,29 @@ export const anonClient = (): Db => createClient<Database>(URL!, PUBLISHABLE!, o
 
 export interface TestUser {
   id: string;
-  client: Db; // signed in as this user; RLS applies
+  client: Db; // signed in as this user; RLS applies (throws if this file did not ask to sign the user in)
   jwt: string;
 }
 
-export async function makeUser(admin: Db, label: string): Promise<TestUser> {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Supabase Auth rate-limits sign-ins per IP (30 per 5 minutes on the hosted free tier). Files therefore sign in
+ * only the users they use, and wait and retry when the limit is hit.
+ */
+async function signInWithRetry(client: Db, email: string, password: string) {
+  for (let attempt = 0; ; attempt++) {
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (!error && data.session) return data.session;
+    if (attempt < 12 && /rate limit/i.test(error?.message ?? "")) {
+      await sleep(15_000);
+      continue;
+    }
+    throw new Error(`signIn: ${error?.message}`);
+  }
+}
+
+export async function makeUser(admin: Db, label: string, signIn = true): Promise<TestUser> {
   const email = `it-${label}-${randomUUID()}@example.invalid`;
   const password = randomUUID();
   const { data, error } = await admin.auth.admin.createUser({
@@ -30,13 +48,28 @@ export async function makeUser(admin: Db, label: string): Promise<TestUser> {
     email_confirm: true,
   });
   if (error || !data.user) throw new Error(`createUser: ${error?.message}`);
+  if (!signIn) {
+    const unavailable = () => {
+      throw new Error(`user ${label} was not signed in: list it in buildWorld({ signIn: [...] })`);
+    };
+    return {
+      id: data.user.id,
+      get client(): Db {
+        return unavailable();
+      },
+      get jwt(): string {
+        return unavailable();
+      },
+    };
+  }
   const client = anonClient();
-  const { data: session, error: signInErr } = await client.auth.signInWithPassword({
-    email,
-    password,
-  });
-  if (signInErr || !session.session) throw new Error(`signIn: ${signInErr?.message}`);
-  return { id: data.user.id, client, jwt: session.session.access_token };
+  try {
+    const session = await signInWithRetry(client, email, password);
+    return { id: data.user.id, client, jwt: session.access_token };
+  } catch (e) {
+    await admin.auth.admin.deleteUser(data.user.id); // do not leak the user if sign-in fails
+    throw e;
+  }
 }
 
 export interface World {
@@ -62,12 +95,22 @@ export interface World {
   cleanup(): Promise<void>;
 }
 
-export async function buildWorld(): Promise<World> {
+export type WorldUserName =
+  | "adminA"
+  | "editorA"
+  | "supportA"
+  | "editorB"
+  | "ownerA1"
+  | "ownerA2"
+  | "approverA1"
+  | "delegatedA1";
+
+export async function buildWorld(opts: { signIn?: readonly WorldUserName[] } = {}): Promise<World> {
   const admin = svc();
   const tag = randomUUID().slice(0, 8);
   const created: TestUser[] = [];
-  const user = async (label: string) => {
-    const u = await makeUser(admin, label);
+  const user = async (label: WorldUserName) => {
+    const u = await makeUser(admin, label, opts.signIn ? opts.signIn.includes(label) : true);
     created.push(u);
     return u;
   };
@@ -190,11 +233,35 @@ export async function buildWorld(): Promise<World> {
         if (paths.length) await admin.storage.from(bucket).remove(paths);
       }
     }
+    // Jobs have no foreign keys: remove the ones this world's profiles and revisions created.
+    const { data: profs } = await admin.from("profiles").select("id").in("org_id", [orgA, orgB]);
+    const profileIds = (profs ?? []).map((p) => p.id);
+    if (profileIds.length) {
+      const { data: posts } = await admin.from("posts").select("id").in("profile_id", profileIds);
+      const { data: revs } = posts?.length
+        ? await admin
+            .from("revisions")
+            .select("id")
+            .in(
+              "post_id",
+              posts.map((p) => p.id),
+            )
+        : { data: [] };
+      const keys = (revs ?? []).flatMap((r) => [`render:${r.id}`, `compliance:${r.id}`]);
+      for (let i = 0; i < keys.length; i += 100)
+        await admin
+          .from("jobs")
+          .delete()
+          .in("key", keys.slice(i, i + 100));
+      for (const pid of profileIds)
+        await admin.from("jobs").delete().like("key", `prepare:${pid}:%`);
+    }
     // Cascades profiles, posts, revisions... Must succeed: a failure here means profile deletion is broken (0009).
     const { error: delErr } = await admin.from("organizations").delete().in("id", [orgA, orgB]);
     if (delErr) throw new Error(`test cleanup failed: ${delErr.message}`);
     await admin.from("templates").delete().eq("id", templateId);
     await admin.from("jobs").delete().like("key", `it-${tag}-%`);
+    await admin.from("jobs").delete().eq("key", `it-rls-${orgA}`);
     for (const u of created) await admin.auth.admin.deleteUser(u.id);
   };
 

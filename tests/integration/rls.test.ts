@@ -74,7 +74,7 @@ describe.skipIf(!live)("RLS (hosted dev project)", () => {
 
   describe("server-only tables", () => {
     it("no client role can read jobs, ai_usage, wa_*, device_links", async () => {
-      await w.admin.from("jobs").insert({ type: "t", key: `it-${w.orgA.slice(0, 8)}-x` });
+      await w.admin.from("jobs").insert({ type: "t", key: `it-rls-${w.orgA}` });
       for (const c of [w.users.adminA.client, w.users.editorA.client, anonClient()]) {
         for (const table of [
           "jobs",
