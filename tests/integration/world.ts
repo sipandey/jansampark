@@ -255,6 +255,14 @@ export async function buildWorld(opts: { signIn?: readonly WorldUserName[] } = {
           .in("key", keys.slice(i, i + 100));
       for (const pid of profileIds)
         await admin.from("jobs").delete().like("key", `prepare:${pid}:%`);
+      for (const pid of profileIds) await admin.from("jobs").delete().like("key", `style:${pid}:%`);
+      const { data: photos } = await admin.from("photos").select("id").in("profile_id", profileIds);
+      const tagKeys = (photos ?? []).map((p) => `tag:${p.id}`);
+      for (let i = 0; i < tagKeys.length; i += 100)
+        await admin
+          .from("jobs")
+          .delete()
+          .in("key", tagKeys.slice(i, i + 100));
     }
     // Cascades profiles, posts, revisions... Must succeed: a failure here means profile deletion is broken (0009).
     const { error: delErr } = await admin.from("organizations").delete().in("id", [orgA, orgB]);

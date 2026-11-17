@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expect, type Page } from "@playwright/test";
+import { createServerClient } from "@supabase/ssr";
+import { expect, type BrowserContext, type Page } from "@playwright/test";
 import { createDeviceLink, ensureOwnerUser } from "@/core/device-links";
 import { renderRevision } from "@/core/rendering/service";
 import { createServiceClient } from "@/lib/db/service";
@@ -12,6 +13,7 @@ export const db = () => createServiceClient();
 const created = { orgs: [] as string[], occasions: [] as string[], users: [] as string[] };
 
 export interface E2eWorld {
+  orgId: string;
   profileId: string;
   ownerId: string;
   postId: string;
@@ -42,6 +44,7 @@ export async function makeWorld(label: string): Promise<E2eWorld> {
         constituency_hi: "लखनऊ मध्य",
         constituency_en: "Lucknow Central",
         region_ids: ["IN-UP-LKO"],
+        onboarding_step: "done",
       })
       .select("id")
       .single()
@@ -120,7 +123,7 @@ export async function makeWorld(label: string): Promise<E2eWorld> {
   ).data!.id;
   await admin.from("posts").update({ current_revision_id: rev }).eq("id", post);
   await renderRevision(admin, rev);
-  return { profileId, ownerId, postId: post, revisionId: rev, caption };
+  return { orgId: org, profileId, ownerId, postId: post, revisionId: rev, caption };
 }
 
 /** Sign the owner in through a one-time device link, exactly like a WhatsApp link would (CH5). */
@@ -165,6 +168,14 @@ export async function cleanup() {
   for (const org of created.orgs) {
     const { data: profiles } = await admin.from("profiles").select("id").eq("org_id", org);
     for (const p of profiles ?? []) {
+      const { data: owners } = await admin
+        .from("profile_members")
+        .select("user_id")
+        .eq("profile_id", p.id)
+        .eq("role", "owner");
+      for (const o of owners ?? [])
+        if (!created.users.includes(o.user_id)) created.users.push(o.user_id); // owners made by device links
+
       for (const bucket of ["photos", "posters"] as const) {
         const { data: top } = await admin.storage.from(bucket).list(p.id);
         const paths: string[] = [];
@@ -187,10 +198,83 @@ export async function cleanup() {
         : { data: [] };
       const keys = (revs ?? []).flatMap((r) => [`render:${r.id}`, `compliance:${r.id}`]);
       if (keys.length) await admin.from("jobs").delete().in("key", keys);
+      await admin.from("jobs").delete().like("key", `prepare:${p.id}:%`);
+      await admin.from("jobs").delete().like("key", `style:${p.id}:%`);
+      const { data: photos } = await admin.from("photos").select("id").eq("profile_id", p.id);
+      for (const ph of photos ?? []) await admin.from("jobs").delete().eq("key", `tag:${ph.id}`);
     }
     const { error } = await admin.from("organizations").delete().eq("id", org);
     if (error) throw new Error(`e2e cleanup: ${error.message}`);
   }
   if (created.occasions.length) await admin.from("occasions").delete().in("id", created.occasions);
   for (const u of created.users) await admin.auth.admin.deleteUser(u);
+}
+
+// ---------- consultant console ----------
+
+export async function makeOrg(label: string): Promise<string> {
+  const { data } = await db()
+    .from("organizations")
+    .insert({ name: `e2e-${label}-${randomUUID().slice(0, 8)}` })
+    .select("id")
+    .single();
+  created.orgs.push(data!.id);
+  return data!.id;
+}
+
+export interface Staff {
+  id: string;
+  email: string;
+  password: string;
+}
+
+/** A staff user with a password (only tests use passwords; real staff sign in by email OTP). */
+export async function makeStaff(
+  orgId: string,
+  role: "org_admin" | "editor" | "approver" | "support",
+): Promise<Staff> {
+  const admin = db();
+  const email = `e2e-${role}-${randomUUID().slice(0, 8)}@example.test`;
+  const password = randomUUID();
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  if (error || !data.user) throw new Error(`createUser: ${error?.message}`);
+  created.users.push(data.user.id);
+  await admin.from("org_members").insert({ org_id: orgId, user_id: data.user.id, role });
+  return { id: data.user.id, email, password };
+}
+
+/** Sign in with a password in Node and hand the resulting Supabase session cookies to the browser context. */
+export async function signInStaff(
+  context: BrowserContext,
+  staff: Staff,
+  baseURL = "http://localhost:3100",
+) {
+  let captured: { name: string; value: string }[] = [];
+  const client = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => [],
+        setAll: (list) => void (captured = list.map(({ name, value }) => ({ name, value }))),
+      },
+    },
+  );
+  for (let attempt = 0; ; attempt++) {
+    const { error } = await client.auth.signInWithPassword({
+      email: staff.email,
+      password: staff.password,
+    });
+    if (!error) break;
+    if (attempt < 8 && /rate limit/i.test(error.message))
+      await new Promise((r) => setTimeout(r, 15_000));
+    else throw new Error(`staff sign-in: ${error.message}`);
+  }
+  for (let i = 0; i < 20 && !captured.length; i++) await new Promise((r) => setTimeout(r, 100));
+  if (!captured.length) throw new Error("no session cookies were produced");
+  await context.addCookies(captured.map((c) => ({ name: c.name, value: c.value, url: baseURL })));
 }
