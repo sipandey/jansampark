@@ -6,7 +6,7 @@ Each milestone is committed as one unit with its tests and `docs/progress.md` up
 - [x] M0 Bootstrap
 - [x] M1 Data model, auth, RLS
 - [x] M2 Calendar
-- [ ] M3 Rendering
+- [x] M3 Rendering
 - [ ] M4 Jobs and drafting
 - [ ] M5 Owner PWA
 - [ ] M6 WhatsApp channel

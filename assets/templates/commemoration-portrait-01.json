@@ -1,0 +1,171 @@
+{
+  "id": "commemoration-portrait-01",
+  "version": 1,
+  "categories": [
+    "commemoration"
+  ],
+  "tone": "respectful",
+  "backgroundAiGenerated": false,
+  "formats": {
+    "square": {
+      "background": {
+        "file": "bg/commemoration-portrait-01-square.svg"
+      },
+      "layers": [
+        {
+          "type": "photo",
+          "x": 60,
+          "y": 160,
+          "w": 430,
+          "h": 640,
+          "shape": "rect",
+          "radius": 0,
+          "border": {
+            "width": 6,
+            "color": "#FFFFFF"
+          },
+          "focus": "face-top"
+        },
+        {
+          "type": "text",
+          "role": "occasion",
+          "x": 530,
+          "y": 150,
+          "w": 490,
+          "h": 220,
+          "font": "Mukta",
+          "weight": 800,
+          "size": 66,
+          "minSize": 40,
+          "color": "#1C1917",
+          "align": "left",
+          "valign": "top",
+          "maxLines": 2
+        },
+        {
+          "type": "text",
+          "role": "headline",
+          "x": 530,
+          "y": 390,
+          "w": 490,
+          "h": 400,
+          "font": "Mukta",
+          "weight": 600,
+          "size": 44,
+          "minSize": 30,
+          "color": "#292524",
+          "align": "left",
+          "valign": "top",
+          "maxLines": 5
+        },
+        {
+          "type": "nameplate",
+          "x": 0,
+          "y": 850,
+          "w": 1080,
+          "h": 230,
+          "fill": "#292524",
+          "opacity": 1,
+          "align": "left",
+          "padding": 40,
+          "name": {
+            "font": "Mukta",
+            "weight": 800,
+            "size": 56,
+            "minSize": 28,
+            "color": "#FFFFFF",
+            "maxLines": 2
+          },
+          "designation": {
+            "font": "Mukta",
+            "weight": 500,
+            "size": 34,
+            "minSize": 20,
+            "color": "#D6D3D1",
+            "maxLines": 2
+          }
+        }
+      ]
+    },
+    "story": {
+      "background": {
+        "file": "bg/commemoration-portrait-01-story.svg"
+      },
+      "layers": [
+        {
+          "type": "text",
+          "role": "occasion",
+          "x": 60,
+          "y": 230,
+          "w": 960,
+          "h": 230,
+          "font": "Mukta",
+          "weight": 800,
+          "size": 88,
+          "minSize": 40,
+          "color": "#1C1917",
+          "align": "centre",
+          "valign": "top",
+          "maxLines": 2
+        },
+        {
+          "type": "text",
+          "role": "headline",
+          "x": 80,
+          "y": 480,
+          "w": 920,
+          "h": 200,
+          "font": "Mukta",
+          "weight": 600,
+          "size": 52,
+          "minSize": 30,
+          "color": "#292524",
+          "align": "centre",
+          "valign": "top",
+          "maxLines": 3
+        },
+        {
+          "type": "photo",
+          "x": 150,
+          "y": 720,
+          "w": 780,
+          "h": 860,
+          "shape": "rect",
+          "radius": 0,
+          "border": {
+            "width": 6,
+            "color": "#FFFFFF"
+          },
+          "focus": "face-top"
+        },
+        {
+          "type": "nameplate",
+          "x": 0,
+          "y": 1640,
+          "w": 1080,
+          "h": 280,
+          "fill": "#292524",
+          "opacity": 1,
+          "align": "centre",
+          "padding": 40,
+          "name": {
+            "font": "Mukta",
+            "weight": 800,
+            "size": 56,
+            "minSize": 28,
+            "color": "#FFFFFF",
+            "maxLines": 2
+          },
+          "designation": {
+            "font": "Mukta",
+            "weight": 500,
+            "size": 34,
+            "minSize": 20,
+            "color": "#D6D3D1",
+            "maxLines": 2
+          }
+        }
+      ]
+    }
+  }
+}

@@ -96,3 +96,19 @@ because the one-post-per-occasion index forbids creating a second. (5) Empty sco
 means everywhere; `[]` would silently match nothing). (6) The calendar is global, not per org: any org's
 `org_admin` or `support` user can verify; editors may only create local/condolence/congratulation drafts.
 Revisit when a second consultancy joins.
+
+**D-017 · 2026-11-17 · Rendering implementation details that differ from docs/07.**
+(1) Fonts: Mukta 500/600/700/800, Noto Sans Devanagari 400/500/700 and Noto Sans 400/600/700 (SIL OFL, with
+their licence texts) are committed in `assets/fonts`, taken from the `@expo-google-fonts/*` npm packages
+(static TTFs; the Google Fonts repo ships the Noto fonts as variable fonts, which are less predictable in
+Pango). (2) Fontconfig is restricted to the bundled fonts (`ensureFontconfig`): otherwise the first text render
+scans every system font (20+ s on macOS) and output depends on the host machine. (3) Sharp rejects `dpi`
+combined with `height`, so text is rendered at a fixed width and the image height is measured. That height is
+the ink extent, not the line box, so line counts use the line advance (two-line minus one-line render).
+(4) Backgrounds are code-drawn SVGs (`pnpm templates:generate`), not PNG; no AI imagery, emblems or flags.
+(5) Layers are drawn in the order the template lists them (so full-bleed photos and translucent `rect` bands
+work); the label is always last. (6) The election "AI-Generated" label is a full-width band at the top whose
+area is at least 10% of the poster (110 px square, 194 px story). Every template keeps that top band free of
+content, so the label never hides anything, and a flagged poster gets the label even if its template has no
+label layer. (7) `poster_paths` also holds `square_jpg` and `story_jpg`. (8) Migration 0009 defers the
+revision/photo/post foreign keys: deleting a profile or org whose revisions use its photos failed before.

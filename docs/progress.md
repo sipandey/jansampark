@@ -2,6 +2,45 @@
 
 Latest first.
 
+## M3 — Rendering
+
+**Status:** done except the visual check below (👤).
+
+### Done
+- `src/core/rendering`: fonts + fontconfig isolation, Zod template spec/loader (canvas bounds, font faces,
+  duplicate roles), Pango text auto-fit with truncation, deterministic `renderPoster` (photo crop/mask/border,
+  rect, nameplate, logo, label), `render_inputs_hash`, render service, `templates:sync` planner.
+- Fonts in `assets/fonts` with OFL licences; 8 starter templates (square + story) in `assets/templates`
+  with code-drawn SVG backgrounds; `pnpm templates:generate` regenerates them.
+- `pnpm render:samples` renders 80 samples (template x format x hi/en x short/long, plus AI-label cases) into
+  `out/samples` with a contact sheet `out/samples/index.html`.
+- `pnpm templates:sync` ran against the hosted project: 8 templates inserted; a second run reports unchanged.
+- `renderRevision`: uploads PNG+JPEG per format to `posters/{profileId}/{revisionId}/`, reuses by hash, and
+  reuses the parent's files for caption-only edits (FR6); refuses any photo that is not approved or belongs
+  to another profile.
+- Migration 0009 (applied): deferred FKs so a profile with revisions can be deleted. Found by the render tests.
+- Tests: 21 unit (specs, determinism, shaping goldens, fit, label, hash, sync planning) + 8 integration.
+
+### Acceptance (docs/10)
+- Conjunct test (क्षत्रिय, श्रद्धांजलि, द्वितीय): pass (shaping differs from ZWNJ-split, golden hashes match).
+- < 1.5 s per format: pass (about 100-250 ms warm, 70 ms cold font setup).
+- Election label covers >= 10% of the area when flagged: pass (all 8 templates, both formats, pixel-checked).
+- Contact sheet reviewed: 👤 pending your quick look (see below).
+
+### Deviations
+- D-017.
+
+### Open questions / 👤
+- 👤 **Open `out/samples/index.html`** (after `pnpm render:samples`) and check the templates look acceptable,
+  especially Devanagari text. The sample photos are abstract silhouettes, not people.
+- 👤 Template artwork is code-drawn placeholder quality. Replace backgrounds with designer artwork when ready
+  (bump the template `version`, then `pnpm templates:sync`).
+- 👤 The recap and local-event samples use a synthetic stage scene; real event photos will look different.
+
+### Next
+M4 - Jobs and drafting (docs/06 and docs/10). Needs `GEMINI_API_KEY` only for live scripts; tests use mocks.
+Remember from D-016: `prepare_drafts` must revive posts skipped because their occasion was held.
+
 ## M2 — Calendar
 
 **Status:** done; acceptance checks pass (unit + hosted-DB integration).

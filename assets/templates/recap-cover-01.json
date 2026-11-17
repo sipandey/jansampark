@@ -1,0 +1,183 @@
+{
+  "id": "recap-cover-01",
+  "version": 1,
+  "categories": [
+    "local"
+  ],
+  "tone": "celebratory",
+  "backgroundAiGenerated": false,
+  "formats": {
+    "square": {
+      "background": {
+        "file": "bg/recap-cover-01-square.svg"
+      },
+      "layers": [
+        {
+          "type": "photo",
+          "x": 0,
+          "y": 0,
+          "w": 1080,
+          "h": 1080,
+          "shape": "rect",
+          "radius": 0,
+          "focus": "attention"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 590,
+          "w": 1080,
+          "h": 270,
+          "fill": "#000000",
+          "opacity": 0.55,
+          "radius": 0
+        },
+        {
+          "type": "text",
+          "role": "occasion",
+          "x": 60,
+          "y": 605,
+          "w": 960,
+          "h": 150,
+          "font": "Mukta",
+          "weight": 800,
+          "size": 68,
+          "minSize": 40,
+          "color": "#FFFFFF",
+          "align": "left",
+          "valign": "top",
+          "maxLines": 2
+        },
+        {
+          "type": "text",
+          "role": "headline",
+          "x": 60,
+          "y": 760,
+          "w": 960,
+          "h": 90,
+          "font": "Mukta",
+          "weight": 600,
+          "size": 36,
+          "minSize": 30,
+          "color": "#F3F4F6",
+          "align": "left",
+          "valign": "top",
+          "maxLines": 2
+        },
+        {
+          "type": "nameplate",
+          "x": 0,
+          "y": 900,
+          "w": 1080,
+          "h": 180,
+          "fill": "#000000",
+          "opacity": 0.75,
+          "align": "left",
+          "padding": 24,
+          "name": {
+            "font": "Mukta",
+            "weight": 800,
+            "size": 48,
+            "minSize": 28,
+            "color": "#FFFFFF",
+            "maxLines": 1
+          },
+          "designation": {
+            "font": "Mukta",
+            "weight": 500,
+            "size": 28,
+            "minSize": 20,
+            "color": "#E5E7EB",
+            "maxLines": 1
+          }
+        }
+      ]
+    },
+    "story": {
+      "background": {
+        "file": "bg/recap-cover-01-story.svg"
+      },
+      "layers": [
+        {
+          "type": "photo",
+          "x": 0,
+          "y": 0,
+          "w": 1080,
+          "h": 1920,
+          "shape": "rect",
+          "radius": 0,
+          "focus": "attention"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 1180,
+          "w": 1080,
+          "h": 400,
+          "fill": "#000000",
+          "opacity": 0.55,
+          "radius": 0
+        },
+        {
+          "type": "text",
+          "role": "occasion",
+          "x": 60,
+          "y": 1200,
+          "w": 960,
+          "h": 220,
+          "font": "Mukta",
+          "weight": 800,
+          "size": 88,
+          "minSize": 40,
+          "color": "#FFFFFF",
+          "align": "left",
+          "valign": "top",
+          "maxLines": 2
+        },
+        {
+          "type": "text",
+          "role": "headline",
+          "x": 60,
+          "y": 1430,
+          "w": 960,
+          "h": 130,
+          "font": "Mukta",
+          "weight": 600,
+          "size": 44,
+          "minSize": 30,
+          "color": "#F3F4F6",
+          "align": "left",
+          "valign": "top",
+          "maxLines": 2
+        },
+        {
+          "type": "nameplate",
+          "x": 0,
+          "y": 1640,
+          "w": 1080,
+          "h": 280,
+          "fill": "#000000",
+          "opacity": 0.75,
+          "align": "left",
+          "padding": 40,
+          "name": {
+            "font": "Mukta",
+            "weight": 800,
+            "size": 56,
+            "minSize": 28,
+            "color": "#FFFFFF",
+            "maxLines": 2
+          },
+          "designation": {
+            "font": "Mukta",
+            "weight": 500,
+            "size": 34,
+            "minSize": 20,
+            "color": "#E5E7EB",
+            "maxLines": 2
+          }
+        }
+      ]
+    }
+  }
+}

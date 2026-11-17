@@ -190,7 +190,9 @@ export async function buildWorld(): Promise<World> {
         if (paths.length) await admin.storage.from(bucket).remove(paths);
       }
     }
-    await admin.from("organizations").delete().in("id", [orgA, orgB]); // cascades profiles, posts, revisions...
+    // Cascades profiles, posts, revisions... Must succeed: a failure here means profile deletion is broken (0009).
+    const { error: delErr } = await admin.from("organizations").delete().in("id", [orgA, orgB]);
+    if (delErr) throw new Error(`test cleanup failed: ${delErr.message}`);
     await admin.from("templates").delete().eq("id", templateId);
     await admin.from("jobs").delete().like("key", `it-${tag}-%`);
     for (const u of created) await admin.auth.admin.deleteUser(u.id);
