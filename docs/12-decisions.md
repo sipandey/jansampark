@@ -63,3 +63,22 @@ apply migrations with `supabase link` + `supabase db push`, generate types with
 tests that need a throwaway DB (M1) should use a separate staging project or local Docker later; the hosted
 project must not hold real citizen or pilot data until that is decided. `db:start`/`db:reset` remain for
 anyone with Docker.
+
+**D-014 · 2026-11-17 · Migration file names, seed as a script, extra DB guards.**
+Supabase CLI requires `<timestamp>_name.sql`, so docs' `0001_core`…`0007_storage` are
+`20261117000001_core.sql`…`20261117000007_storage.sql` (same order and content). Demo seed is
+`scripts/seed.ts` (`pnpm db:seed`, idempotent, service role) instead of `seed.sql`, because users must be
+created through the Auth admin API on the hosted project. Beyond docs/03 the RLS migration adds triggers that
+apply to every role including the service role, to make hard rules structural: a post cannot be
+`approved/shared/published` without an approval on its current revision; an approval can only target the
+post's current revision; revision content (headline, caption, template, photo) is immutable; post identity
+and profile org are immutable. Also: org-level `approver` maps to profile role `approver`; `support` maps to
+no profile access; `my_profiles()` powers `/api/me`; anon has no privileges on any table or function.
+
+**D-015 · 2026-11-17 · Device-link preview bots and token handling.**
+WhatsApp and other crawlers GET links to build previews, which would burn a one-time token. `/link/[token]`
+detects known preview user agents and answers a neutral 200 without consuming. Unknown, used, expired and
+malformed tokens all return the same generic 410 page. The session is created by verifying a server-minted
+magic-link token (`verifyOtp`), so the browser gets a normal Supabase session. Outside production
+`POST /api/device-links` returns the link (WhatsApp send is stubbed until M6); in production it returns only
+`{ sent: true }`.

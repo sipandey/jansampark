@@ -12,7 +12,7 @@
     "start": "next start",
     "db:start": "supabase start",
     "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript --local > src/lib/db/types.ts",
+    "db:types": "tsx scripts/db.ts types",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint .",
@@ -20,7 +20,10 @@
     "format": "prettier --write .",
     "templates:sync": "tsx scripts/templates-sync.ts",
     "render:samples": "tsx scripts/render-samples.ts",
-    "wa:simulate": "tsx scripts/wa-simulate.ts"
+    "wa:simulate": "tsx scripts/wa-simulate.ts",
+    "db:push": "tsx scripts/db.ts push",
+    "db:migrations": "tsx scripts/db.ts migrations",
+    "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@google/genai": "^3.3.0",

@@ -2,5 +2,14 @@
   "app.name": "Jansampark",
   "home.title": "Jansampark",
   "home.tagline": "Ready-to-share posts for every moment that matters in your area, every morning.",
-  "home.status": "Coming soon"
+  "home.status": "Coming soon",
+  "link.invalid.title": "This link no longer works",
+  "link.invalid.body": "The link is old or has already been used. Please ask your office for a new link.",
+  "link.preview": "Welcome to Jansampark.",
+  "login.title": "Staff sign-in",
+  "login.email": "Email",
+  "login.send": "Send code",
+  "login.code": "Code from your email",
+  "login.verify": "Sign in",
+  "login.error": "Something went wrong. Please try again."
 }
