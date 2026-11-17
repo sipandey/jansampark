@@ -1,11 +1,23 @@
 import { ApiError, GoogleGenAI } from "@google/genai";
 import { TransportError, type AiTransport } from "./client";
 
+type Part = { text?: string; audioTranscription?: { text?: string } };
+
+/** Normal answers are `parts[].text`; the transcription model returns `parts[].audioTranscription.text` instead. */
+function extractText(res: {
+  candidates?: { content?: { parts?: unknown[] } }[];
+  text?: string;
+}): string {
+  const parts = (res.candidates?.[0]?.content?.parts ?? []) as Part[];
+  const joined = parts.map((p) => p.text ?? p.audioTranscription?.text ?? "").join("");
+  return joined || (res.text ?? "");
+}
+
 /** Real Gemini transport (@google/genai). Only used outside tests; tests inject a fake. */
 export function geminiTransport(apiKey: string): AiTransport {
   const ai = new GoogleGenAI({ apiKey });
   return {
-    async generate({ model, system, input, jsonSchema, timeoutMs, media }) {
+    async generate({ model, system, input, jsonSchema, json = true, timeoutMs, media }) {
       try {
         const res = await ai.models.generateContent({
           model,
@@ -20,13 +32,14 @@ export function geminiTransport(apiKey: string): AiTransport {
           ],
           config: {
             systemInstruction: system,
-            responseMimeType: "application/json",
-            responseJsonSchema: jsonSchema,
+            ...(json
+              ? { responseMimeType: "application/json", responseJsonSchema: jsonSchema }
+              : {}),
             abortSignal: AbortSignal.timeout(timeoutMs),
           },
         });
         return {
-          text: res.text ?? "",
+          text: extractText(res),
           inputTokens: res.usageMetadata?.promptTokenCount,
           outputTokens: res.usageMetadata?.candidatesTokenCount,
         };

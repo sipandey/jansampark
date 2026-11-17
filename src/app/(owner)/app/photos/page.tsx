@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { btnSecondary } from "@/components/ui";
+import { cn } from "@/lib/utils";
 import { signedUrls } from "@/core/storage";
 import { createServiceClient } from "@/lib/db/service";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -31,6 +34,11 @@ export default async function PhotosPage() {
       <main className="px-4 pt-6">
         <h1 className="text-2xl font-bold text-[var(--accent)]">{t("photos.title")}</h1>
         <p className="mt-1 text-sm text-neutral-600">{t("photos.note")}</p>
+        {(role === "owner" || role === "editor") && (
+          <Link href="/app/recap/new" className={cn(btnSecondary, "mt-3 min-h-12")}>
+            {t("photos.recap")}
+          </Link>
+        )}
         <PhotoGrid
           photos={(photos ?? []).map((p) => ({
             id: p.id,

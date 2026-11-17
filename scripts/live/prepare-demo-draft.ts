@@ -37,35 +37,31 @@ async function main() {
     await db.storage
       .from("photos")
       .upload(path, await syntheticPortrait(0), { contentType: "image/png" });
-    await db
-      .from("photos")
-      .insert({
-        profile_id: profile.id,
-        storage_path: path,
-        sha256: `demo-${randomUUID()}`,
-        source: "console",
-        status: "approved",
-        quality: 0.8,
-      });
+    await db.from("photos").insert({
+      profile_id: profile.id,
+      storage_path: path,
+      sha256: `demo-${randomUUID()}`,
+      source: "console",
+      status: "approved",
+      quality: 0.8,
+    });
   }
 
   const today = istDate(new Date());
   const slug = `demo-live-test-${today}`;
-  await db
-    .from("occasions")
-    .upsert(
-      {
-        slug,
-        category: "national",
-        name_hi: "डेमो पोस्ट",
-        name_en: "Demo post",
-        observed_on: today,
-        status: "verified",
-        verified_at: new Date().toISOString(),
-        sources: [{ name: "Demo (fictional)", url: "https://example.org/demo" }],
-      },
-      { onConflict: "slug,observed_on" },
-    );
+  await db.from("occasions").upsert(
+    {
+      slug,
+      category: "national",
+      name_hi: "डेमो पोस्ट",
+      name_en: "Demo post",
+      observed_on: today,
+      status: "verified",
+      verified_at: new Date().toISOString(),
+      sources: [{ name: "Demo (fictional)", url: "https://example.org/demo" }],
+    },
+    { onConflict: "slug,observed_on" },
+  );
   const res = await prepareDrafts(
     { db, enqueue: (j) => enqueueJob(db, j), ai: null },
     profile.id,

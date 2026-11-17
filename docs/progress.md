@@ -2,6 +2,50 @@
 
 Latest first.
 
+## M8 — Voice, recap, compliance
+
+**Status:** done; acceptance checks pass (hosted-DB integration with fake Gemini, Playwright mobile). No live transcription
+was run with a real recording (see 👤).
+
+### Done
+- Change requests (FR6, AC6): `core/requests` (`createChangeRequest`, `transcribeRequest`, `applyRequest`), jobs
+  `transcribe` and `apply_request`, routes `POST /api/posts/[id]/audio-upload-url`, `POST /api/posts/[id]/requests`,
+  `GET /api/requests/[id]`. The Change sheet in the owner app now has Speak (MediaRecorder, webm or m4a) and Type, with a
+  progress state, a clarify question, a skip confirmation and a stale-draft refresh.
+- WhatsApp: a voice note or any text after a card becomes a request; the result card (with the AI's one-line summary),
+  clarify text, skip confirmation buttons and failure messages are sent back. New `keep` button.
+- AI client: plain-text transcription with budget and usage logging, model fallback (text to lite), images as before.
+- Event recap (FR10, AI3): `core/recaps`, job `build_recap`, `POST /api/profiles/[id]/recaps`, `GET /api/recaps/[id]`,
+  owner screen `/app/recap/new` (pick photos, optional title, progress, press note with copy), link from Photos; the
+  WhatsApp buffer now creates a recap and sends the finished card.
+- Election mode (FR12): template swaps recompute the AI label; approval gate for `attack` / `political_claim` flags in
+  the window (owner sees a toast, WhatsApp gets a message); compliance log view already on the console post page.
+- `scripts/live/transcribe-smoke.ts` for a deliberate live check of the transcription model.
+- Tests: 12 new integration tests (`tests/integration/m8.test.ts`), 2 new Playwright tests, M6 tests updated.
+  Whole vitest suite 339 passed; Playwright 17 (one flaky run of AC3 passed on rerun).
+
+### Acceptance (docs/10)
+- AC6: typed and voice requests ("इसे छोटा करो") create one new AI revision, caption-only reuses the poster, the post
+  returns to draft, no approval or export exists, audio is deleted after transcription.
+- Recap from 10 fixture photos: post of kind `recap`, 3 to 5 selected photos, model-invented ids dropped, cover among the
+  selected, press note stored, poster renders in `recap-cover-01`.
+- Election-mode AI-background template: label set by the swap, poster renders with the band, `ai_label` logged; the same
+  swap outside the window carries no label.
+
+### Deviations
+- D-022. Test fixtures for the other suites use fixed dates or per-profile queries now (parallel files share the global
+  calendar and `ai_usage`).
+
+### Open questions / 👤 / owners
+- 👤 Live voice check: record a short Hindi clip and run `pnpm tsx scripts/live/transcribe-smoke.ts clip.webm`; the PWA
+  recorder has only been exercised with a stubbed API (no microphone in CI).
+- 👤 The text model (`gemini-3.8-flash`) was still unreliable earlier; AI2 and AI3 fall back to the lite model.
+- Owner agent, M9: cold-load LCP 3.1 s against the 2.5 s budget; abandoned upload slots; bulk review (FR11);
+  election-mode settings beyond the two dates; AC3 e2e occasionally misses the 5 s approve wait under load.
+
+### Next
+M9 - Hardening and demo.
+
 ## M7 — Consultant console, onboarding, photo library
 
 **Status:** done; acceptance checks pass (unit, hosted-DB integration, Playwright desktop).

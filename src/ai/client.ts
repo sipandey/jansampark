@@ -12,7 +12,10 @@ export interface TransportRequest {
   model: string;
   system: string;
   input: string;
-  jsonSchema: unknown;
+  /** JSON Schema for structured output; omitted for plain-text tasks such as transcription. */
+  jsonSchema?: unknown;
+  /** false = plain text output (the transcription model does not support JSON mode). Default true. */
+  json?: boolean;
   timeoutMs: number;
   /** Images for vision tasks (already downscaled by the caller). */
   media?: { mime: string; base64: string }[];
@@ -118,7 +121,31 @@ export class AiClient {
       }
     }
 
+    // docs/06 routing says the text tier uses the big model; when it is unavailable (503 "high demand", timeouts) the
+    // lite model answers instead (D-022). Only transport failures fall through: invalid output does not.
+    const candidates: { model: string; tier: "text" | "lite" | "transcribe" }[] = [
+      { model, tier: spec.tier },
+    ];
+    if (spec.tier === "text" && this.deps.models.lite !== model)
+      candidates.push({ model: this.deps.models.lite, tier: "lite" });
+
     const jsonSchema = z.toJSONSchema(spec.schema);
+    for (const c of candidates) {
+      const res = await this.attempt(spec, c.model, c.tier, jsonSchema, inputText, estimate);
+      if (res.ok || res.reason !== "error") return res;
+      log.warn("ai model failed, trying the next one", { task: spec.task, tried: c.model });
+    }
+    return { ok: false, reason: "error" };
+  }
+
+  private async attempt<T>(
+    spec: TaskSpec<T>,
+    model: string,
+    tier: "text" | "lite" | "transcribe",
+    jsonSchema: unknown,
+    inputText: string,
+    estimate: number,
+  ): Promise<AiResult<T>> {
     let prompt = inputText;
     for (let attempt = 0; attempt < 2; attempt++) {
       let res: TransportResponse;
@@ -140,7 +167,7 @@ export class AiClient {
         return { ok: false, reason: "error" };
       }
       const cost = estimatePaise(
-        spec.tier,
+        tier,
         res.inputTokens ?? estimateTokens(spec.system + prompt),
         res.outputTokens ?? estimateTokens(res.text),
       );
@@ -163,6 +190,81 @@ export class AiClient {
       }
     }
     return { ok: false, reason: "invalid" };
+  }
+
+  /**
+   * Speech to text (AI2, docs/06). Plain-text output: the transcription model rejects JSON mode. Same budget gate and
+   * usage logging as every other task; falls back to the lite model, which also transcribes, when the primary fails.
+   */
+  async transcribe(input: {
+    profileId: string;
+    audio: { mime: string; base64: string };
+    durationHintSeconds?: number;
+  }): Promise<
+    { ok: true; text: string; model: string } | { ok: false; reason: "budget" | "error" | "empty" }
+  > {
+    const spec = {
+      task: "transcribe" as const,
+      profileId: input.profileId,
+      tier: "transcribe" as const,
+    };
+    const estimate = estimatePaise(
+      "transcribe",
+      Math.ceil((input.durationHintSeconds ?? 60) * 32) + 50,
+      200,
+    );
+    const { data: p } = await this.deps.db
+      .from("profiles")
+      .select("ai_budget_paise")
+      .eq("id", input.profileId)
+      .maybeSingle();
+    if ((await this.spentPaise(input.profileId)) + estimate > (p?.ai_budget_paise ?? 0))
+      return { ok: false, reason: "budget" };
+
+    const system =
+      "Transcribe the speech in this audio exactly as spoken, in its original language and script (Hindi in Devanagari). Reply with the transcript only, no commentary.";
+    const tries: { model: string; tier: "transcribe" | "lite" }[] = [
+      { model: this.deps.models.transcribe, tier: "transcribe" },
+    ];
+    if (this.deps.models.lite !== this.deps.models.transcribe)
+      tries.push({ model: this.deps.models.lite, tier: "lite" });
+    for (const t of tries) {
+      try {
+        const res = await this.call({
+          model: t.model,
+          system,
+          input: "Transcribe this audio.",
+          json: false,
+          timeoutMs: 60_000,
+          media: [input.audio],
+        });
+        const text = res.text.replace(/\s+/g, " ").trim();
+        await this.record(
+          spec as TaskSpec<unknown>,
+          t.model,
+          estimatePaise(t.tier, res.inputTokens ?? 100, res.outputTokens ?? estimateTokens(text)),
+          res.inputTokens,
+          res.outputTokens,
+          text.length > 0,
+        );
+        if (text) return { ok: true, text, model: t.model };
+        return { ok: false, reason: "empty" };
+      } catch (e) {
+        await this.record(
+          spec as TaskSpec<unknown>,
+          t.model,
+          estimate,
+          undefined,
+          undefined,
+          false,
+        );
+        log.warn("transcription failed", {
+          model: t.model,
+          status: e instanceof TransportError ? e.status : -1,
+        });
+      }
+    }
+    return { ok: false, reason: "error" };
   }
 
   /** One retry with jitter on 429/5xx/timeout. */

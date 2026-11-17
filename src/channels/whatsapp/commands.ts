@@ -45,10 +45,10 @@ export const isRecapCaption = (caption: string | undefined): boolean =>
 /** Button ids carry the revision id: `appr:{rev}`, `chg:{rev}`, `skip:{rev}` (docs/05). */
 export function parseButtonId(
   id: string,
-): { action: "appr" | "chg" | "skip"; revisionId: string } | null {
-  const m = /^(appr|chg|skip):([0-9a-f-]{36})$/.exec(id);
-  return m ? { action: m[1] as "appr" | "chg" | "skip", revisionId: m[2]! } : null;
+): { action: "appr" | "chg" | "skip" | "keep"; revisionId: string } | null {
+  const m = /^(appr|chg|skip|keep):([0-9a-f-]{36})$/.exec(id);
+  return m ? { action: m[1] as "appr" | "chg" | "skip" | "keep", revisionId: m[2]! } : null;
 }
 
-export const buttonId = (action: "appr" | "chg" | "skip", revisionId: string) =>
+export const buttonId = (action: "appr" | "chg" | "skip" | "keep", revisionId: string) =>
   `${action}:${revisionId}`;

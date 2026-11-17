@@ -7,6 +7,8 @@ import { setSkipped } from "@/core/posts";
 import type { Database, Json } from "@/lib/db/types";
 import { istDate } from "@/lib/clock";
 import { log, redactPhone } from "@/lib/log";
+import { createRecap, MIN_RECAP_PHOTOS } from "@/core/recaps";
+import { createChangeRequest as createRequestCore } from "@/core/requests";
 import { sendBriefCards, sendDraftCard, sendFinalPoster } from "./cards";
 import { isRecapCaption, parseButtonId, parseCardChoice, parseCommand } from "./commands";
 import { copy } from "./copy";
@@ -110,9 +112,12 @@ export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<voi
   if (ev.type === "image") return handleImage(deps, contact, ev);
 
   if (ev.type === "audio") {
-    // Voice change requests need transcription (M8): until then, point to the app.
-    await say("prompt", copy.changeUnavailable);
-    return;
+    // AC6: a voice note is a change request for the awaiting / most recent draft; audio is transcribed then deleted.
+    const target = await changeTarget(deps, contact, ctx);
+    if (!target) return void (await say("help", copy.help));
+    return createChangeRequest(deps, contact, ev, target.postId, target.revisionId, {
+      audioPath: `wa:${ev.mediaId}`,
+    });
   }
 
   if (ev.type === "other") return void (await say("help", copy.help));
@@ -131,7 +136,7 @@ export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<voi
   if (command === "shared") return markShared(deps, contact, ev);
 
   if (contact.state === "awaiting_change" && ctx.postId && ctx.revisionId) {
-    return createChangeRequest(deps, contact, ev, ctx.postId, ctx.revisionId, ev.text);
+    return createChangeRequest(deps, contact, ev, ctx.postId, ctx.revisionId, { text: ev.text });
   }
 
   // Typed 1 / 2 / 3 for the most recent card (the workaround for the error-131000 button taps).
@@ -154,7 +159,7 @@ export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<voi
       .select("post_id")
       .eq("id", card)
       .maybeSingle();
-    if (rev) return createChangeRequest(deps, contact, ev, rev.post_id, card, ev.text);
+    if (rev) return createChangeRequest(deps, contact, ev, rev.post_id, card, { text: ev.text });
   }
   void profileId;
   void userId;
@@ -206,7 +211,7 @@ async function cardAction(
   deps: WaDeps,
   contact: Contact,
   ev: InboundEvent,
-  action: "appr" | "chg" | "skip",
+  action: "appr" | "chg" | "skip" | "keep",
   revisionId: string,
 ) {
   const say = (purpose: SendPurpose, body: string) =>
@@ -270,7 +275,11 @@ async function cardAction(
       if (e instanceof ConflictError)
         return void (await say(
           "prompt",
-          e.code === "post_skipped" ? copy.postSkipped : copy.postNotReady,
+          e.code === "post_skipped"
+            ? copy.postSkipped
+            : e.code === "election_review_required"
+              ? copy.electionReview
+              : copy.postNotReady,
         ));
       if (e instanceof ForbiddenError) return void (await say("help", copy.help));
       throw e;
@@ -297,6 +306,8 @@ async function cardAction(
     return;
   }
 
+  if (action === "keep") return void (await say("prompt", copy.keepDone));
+
   // skip
   try {
     await setSkipped(deps.db, post.id, true);
@@ -307,38 +318,56 @@ async function cardAction(
   }
 }
 
+async function changeTarget(
+  deps: WaDeps,
+  contact: Contact,
+  ctx: { postId?: string; revisionId?: string },
+): Promise<{ postId: string; revisionId: string } | null> {
+  if (contact.state === "awaiting_change" && ctx.postId && ctx.revisionId)
+    return { postId: ctx.postId, revisionId: ctx.revisionId };
+  const card = await latestCard(deps, contact.e164);
+  if (!card) return null;
+  const { data: rev } = await deps.db
+    .from("revisions")
+    .select("post_id")
+    .eq("id", card)
+    .maybeSingle();
+  return rev ? { postId: rev.post_id, revisionId: card } : null;
+}
+
 async function createChangeRequest(
   deps: WaDeps,
   contact: Contact,
   ev: InboundEvent,
   postId: string,
   baseRevisionId: string,
-  text: string,
+  input: { text?: string; audioPath?: string },
 ) {
-  const { data: req, error } = await deps.db
-    .from("change_requests")
-    .insert({
-      post_id: postId,
-      base_revision_id: baseRevisionId,
+  try {
+    await createRequestCore(deps.db, deps.enqueue, {
+      postId,
+      baseRevisionId,
       channel: "whatsapp",
-      text,
-      status: "queued",
-      created_by: contact.user_id,
-    })
-    .select("id")
-    .single();
-  if (error || !req) throw new Error(`change request failed: ${error?.message}`);
+      text: input.text,
+      audioPath: input.audioPath,
+      userId: contact.user_id,
+    });
+  } catch (e) {
+    if (e instanceof StaleRevisionError)
+      return void (await sendWa(deps, {
+        to: ev.from,
+        profileId: contact.profile_id,
+        purpose: "stale",
+        payload: { kind: "text", body: copy.stale },
+      }));
+    throw e;
+  }
   await setState(deps, contact.e164, "idle", {});
   await sendWa(deps, {
     to: ev.from,
     profileId: contact.profile_id,
     purpose: "working",
     payload: { kind: "text", body: copy.working },
-  });
-  await deps.enqueue({
-    type: "apply_request",
-    key: `request:${req.id}`,
-    payload: { requestId: req.id },
   });
 }
 
@@ -480,11 +509,29 @@ export async function finalizeRecap(deps: WaDeps, contact: Contact, notify = fal
   const photoIds = ctx.photoIds ?? [];
   await setState(deps, contact.e164, "idle", {});
   if (!photoIds.length || !contact.profile_id) return;
-  await deps.db.from("recaps").insert({
-    profile_id: contact.profile_id,
-    photo_ids: photoIds,
-    status: "queued",
-    created_by: contact.user_id,
+  if (photoIds.length < MIN_RECAP_PHOTOS) {
+    await sendWa(deps, {
+      to: contact.e164,
+      profileId: contact.profile_id,
+      purpose: "prompt",
+      payload: { kind: "text", body: copy.recapTooFew(photoIds.length) },
+    });
+    return;
+  }
+  await createRecap(deps.db, deps.enqueue, {
+    profileId: contact.profile_id,
+    photoIds,
+    userId: contact.user_id,
+    notify: "whatsapp",
+  }).catch(async (e) => {
+    log.warn("recap not created", { err: e instanceof Error ? e.message.slice(0, 80) : "error" });
+    await sendWa(deps, {
+      to: contact.e164,
+      profileId: contact.profile_id,
+      purpose: "prompt",
+      payload: { kind: "text", body: copy.error },
+    });
+    return null;
   });
   await sendWa(deps, {
     to: contact.e164,

@@ -6,6 +6,7 @@ import { PushPrompt, shouldPromptPush } from "@/components/pwa/banners";
 import { btnPrimary, btnSecondary, StatusChip, useToast } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
+import { RequestBody } from "./request-sheet";
 
 interface Props {
   postId: string;
@@ -116,7 +117,13 @@ export default function PostView(p: Props) {
     }
     const code = ((await res.json().catch(() => null)) as { error?: { code?: string } } | null)
       ?.error?.code;
-    toast.show(code === "stale_revision" ? t("post.stale") : t("post.error"));
+    toast.show(
+      code === "stale_revision"
+        ? t("post.stale")
+        : code === "election_review_required"
+          ? t("post.election_review")
+          : t("post.error"),
+    );
     if (code === "stale_revision") router.refresh();
   }
 
@@ -455,27 +462,27 @@ export default function PostView(p: Props) {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="text-xl font-bold">{t("sheet.title")}</h2>
-            <div className="mt-4 flex flex-col gap-3">
-              {/* Speak / Type need the request pipeline (M8): shown, not yet active */}
-              <button disabled className={cn(btnSecondary, "min-h-16 justify-between text-lg")}>
-                <span>{t("sheet.speak")}</span>
-                <span className="text-sm text-neutral-500">{t("sheet.soon")}</span>
-              </button>
-              <button disabled className={cn(btnSecondary, "min-h-16 justify-between text-lg")}>
-                <span>{t("sheet.type")}</span>
-                <span className="text-sm text-neutral-500">{t("sheet.soon")}</span>
-              </button>
-              <Link
-                data-testid="edit-caption"
-                href={`/app/post/${p.postId}/edit`}
-                className={cn(btnPrimary, "min-h-16 text-lg")}
-              >
-                {t("sheet.edit")}
-              </Link>
-              <button className={btnSecondary} onClick={() => setSheet(false)}>
-                {t("sheet.cancel")}
-              </button>
-            </div>
+            <RequestBody
+              postId={p.postId}
+              revisionId={p.revision.id}
+              editHref={`/app/post/${p.postId}/edit`}
+              onClose={() => setSheet(false)}
+              onApplied={() => {
+                setSheet(false);
+                toast.show(t("req.done"));
+                router.refresh();
+              }}
+              onStale={() => {
+                setSheet(false);
+                toast.show(t("req.stale"));
+                router.refresh();
+              }}
+              onSkip={() => {
+                setSheet(false);
+                setStatus("skipped");
+                router.refresh();
+              }}
+            />
           </div>
         </div>
       )}

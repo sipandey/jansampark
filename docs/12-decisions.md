@@ -182,3 +182,25 @@ samples are pasted and weekly (Mondays IST) through `tick`. (8) Members are invi
 created if missing; they sign in by email OTP) with a profile role; only an org_admin can add or remove members and
 never the owner. (9) The calendar review page from M2 stays a table with inline sources rather than the wireframe's side
 panel.
+
+**D-022 · 2026-11-17 · Voice, recap and election mode (M8): choices beyond docs/06 and docs/08.**
+(1) Transcription is plain text (the `gemini-3.5-transcribe` model rejects JSON mode and answers in an
+`audioTranscription` part); it falls back to the lite model, and every call is budget-checked and logged as task
+`transcribe`. The text tier (AI2, AI3) also falls back to the lite model on transport errors only (503 / timeouts),
+never on invalid output. (2) Voice notes are sent to the model as they are (webm, mp4/m4a, ogg all verified live): no
+client-side conversion. A WhatsApp voice note is stored as the pseudo path `wa:{mediaId}` and downloaded by the job, so
+no audio ever has to pass the storage bucket's mime allowlist. The audio file and `audio_path` are removed right after
+transcription (also when it fails); notes over 2.5 MB (about two minutes) are refused. (3) AI2 only proposes. Code
+validates each action (approved photo of the same profile, active allowed template, caption within limits), merges the
+valid ones into ONE `createRevision(source: "ai")`, and records the request as `applied` before rendering so a retry can
+never apply it twice. `clarify` or `skip_post` create no revision; skip asks for a confirmation (WhatsApp buttons "हाँ,
+छोड़ें" / "रहने दें", app dialog). A request on a revision that is no longer current is rejected as stale. (4) PWA
+requests use the same job path; the route also runs the request's jobs right after the response (`after()`), with the
+cron tick as the safety net, and the page polls `GET /api/requests/[id]`. (5) A recap needs 3 to 30 approved photos of
+the profile; pending photos make it `waiting_photos` and the tick retries once 3 are approved. The model's ids are
+validated against the offered thumbnails, topped up to 3 from quality order, capped at 5, and the cover must be among
+the selected ones; without AI the best photos by quality are used. WhatsApp "recap" with fewer than 3 photos is answered
+politely and creates nothing. (6) Election mode: a template swap recomputes the AI label from the profile's window, and
+in the window an `attack` or `political_claim` flag blocks approval by anyone who is not org staff (editor or admin);
+each refusal logs `election_gate`. The label itself is drawn and logged by the renderer (`ai_label` event).
+

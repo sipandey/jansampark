@@ -616,7 +616,8 @@ describe.skipIf(!live)("drafting, revisions and approvals (hosted dev project)",
     ) => createRevision(asm(), { postId, baseRevisionId: base, changes, source, userId: ownerId });
 
     it("a caption-only edit reuses the poster files: no render job, no new files, same hash (AC2 / FR6)", async () => {
-      const usageBefore = (await w.admin.from("ai_usage").select("id")).data!.length;
+      const usageBefore = (await w.admin.from("ai_usage").select("id").eq("profile_id", w.A1)).data!
+        .length;
       const parent = await revOf(r1);
       const r2 = await edit(r1, { caption: "मेरा अपना संपादित कैप्शन" });
       expect(r2).toMatchObject({
@@ -633,7 +634,9 @@ describe.skipIf(!live)("drafting, revisions and approvals (hosted dev project)",
       expect(await jobKeys(`render:${r2.id}`)).toEqual([]); // zero render jobs
       expect(await jobKeys(`compliance:${r2.id}`)).toHaveLength(1);
       expect((await w.admin.storage.from("posters").list(`${w.A1}/${r2.id}`)).data).toEqual([]);
-      expect((await w.admin.from("ai_usage").select("id")).data!.length).toBe(usageBefore); // no AI at all
+      expect(
+        (await w.admin.from("ai_usage").select("id").eq("profile_id", w.A1)).data!.length,
+      ).toBe(usageBefore); // no AI at all
       const post = (
         await w.admin.from("posts").select("current_revision_id, status").eq("id", postId).single()
       ).data!;

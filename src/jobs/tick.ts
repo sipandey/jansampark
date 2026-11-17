@@ -1,4 +1,5 @@
 import { finalizeIdleRecaps } from "@/channels/whatsapp/machine";
+import { retryWaitingRecaps } from "@/core/recaps";
 import { log } from "@/lib/log";
 import { handlers } from "./handlers";
 import { runJobs, type JobContext, type JobHandler, type RunSummary } from "./runner";
@@ -22,6 +23,7 @@ export async function runTick(
   }
   await scheduleBriefs(ctx);
   await scheduleStyle(ctx);
+  await retryWaitingRecaps(ctx.db, ctx.enqueue);
   if (ctx.wa) await finalizeIdleRecaps({ ...ctx.wa, clock: ctx.clock });
   const summary = await runJobs(ctx, opts.handlers ?? handlers, {
     budgetMs: opts.budgetMs,

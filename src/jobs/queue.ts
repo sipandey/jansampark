@@ -9,6 +9,8 @@ export type JobType =
   | "send_brief"
   | "wa_inbound"
   | "apply_request"
+  | "transcribe"
+  | "build_recap"
   | "tag_photo"
   | "refresh_style";
 

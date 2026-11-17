@@ -7,7 +7,7 @@ import type { Json } from "@/lib/db/types";
  * AI9 compliance check on a revision (docs/06). Advisory in Phase 1: the result is a `compliance_events`
  * row the approver sees. Idempotent (one `ai_check` event per revision); when AI is unavailable or the
  * profile is over budget a `skipped` event is written instead, so nothing retries in a loop.
- * TODO(M5/M7): in election mode, `attack` / `political_claim` flags require an editor to approve.
+ * FR12: in election mode `attack` / `political_claim` flags require an editor to approve (enforced in core/approvals).
  */
 export async function runComplianceCheck(
   deps: { db: Db; ai: AiClient | null },

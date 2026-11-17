@@ -46,6 +46,47 @@ export async function approveRevision(
   if (rev.render_status !== "done")
     throw new ConflictError("not_ready", "The poster is not ready yet");
 
+  // FR12: in election mode an `attack` / `political_claim` flag needs a consultant (org editor or admin) to approve.
+  const { data: ai } = await db
+    .from("compliance_events")
+    .select("details")
+    .eq("revision_id", rev.id)
+    .eq("event", "ai_check")
+    .order("id", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const checked = (ai?.details ?? {}) as { election_mode?: boolean; flags?: { type: string }[] };
+  const gated =
+    checked.election_mode === true &&
+    (checked.flags ?? []).some((f) => f.type === "attack" || f.type === "political_claim");
+  if (gated) {
+    const { data: prof } = await db
+      .from("profiles")
+      .select("org_id")
+      .eq("id", post.profile_id)
+      .single();
+    const { data: staff } = prof
+      ? await db
+          .from("org_members")
+          .select("role")
+          .eq("org_id", prof.org_id)
+          .eq("user_id", input.userId)
+          .in("role", ["org_admin", "editor"])
+          .maybeSingle()
+      : { data: null };
+    if (!staff) {
+      await db.from("compliance_events").insert({
+        revision_id: rev.id,
+        event: "election_gate",
+        details: { user_id: input.userId, channel: input.channel, blocked: true },
+      });
+      throw new ConflictError(
+        "election_review_required",
+        "In election mode this post needs your consultant's review before approval",
+      );
+    }
+  }
+
   // Anyone who is not the profile's owner is approving on the owner's behalf.
   const { data: ownerRow } = await db
     .from("profile_members")

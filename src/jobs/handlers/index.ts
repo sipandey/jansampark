@@ -1,9 +1,9 @@
+import { buildRecap } from "@/core/recaps";
+import { applyRequest, transcribeRequest } from "@/core/requests";
 import { z } from "zod";
 import { briefPayload, sendPushToUsers } from "@/channels/push";
 import { notifyBriefWhatsApp } from "@/channels/whatsapp/brief";
-import { copy } from "@/channels/whatsapp/copy";
 import { processInbound } from "@/channels/whatsapp/inbound";
-import { sendWa } from "@/channels/whatsapp/send";
 import { runComplianceCheck } from "@/core/compliance";
 import { tagPhoto } from "@/core/photos/tagging";
 import { refreshStyle } from "@/core/profiles/style";
@@ -21,6 +21,8 @@ const payloads = {
   compliance_check: z.object({ revisionId: z.string().uuid() }),
   send_brief: z.object({ profileId: z.string().uuid(), date }),
   wa_inbound: z.object({ wamid: z.string().min(1) }),
+  build_recap: z.object({ recapId: z.string().uuid(), notify: z.enum(["whatsapp"]).nullish() }),
+  transcribe: z.object({ requestId: z.string().uuid() }),
   apply_request: z.object({ requestId: z.string().uuid() }),
   tag_photo: z.object({ photoId: z.string().uuid() }),
   refresh_style: z.object({ profileId: z.string().uuid() }),
@@ -102,47 +104,19 @@ export const handlers: Record<string, JobHandler> = {
     }
     await processInbound({ ...ctx.wa, clock: ctx.clock }, wamid);
   },
-  /**
-   * TODO(owner: M8): AI2 request interpretation lands in M8. Until then a request is marked rejected and the user is
-   * told to edit the caption in the app (the card flow itself, including "what to change?", already works).
-   */
+  /** M8 (AC6): voice note -> transcript (audio deleted) -> AI2 apply. */
+  async transcribe(job, ctx) {
+    const { requestId } = payloads.transcribe.parse(job.payload);
+    await transcribeRequest(ctx, requestId);
+  },
   async apply_request(job, ctx) {
     const { requestId } = payloads.apply_request.parse(job.payload);
-    const { data: req } = await ctx.db
-      .from("change_requests")
-      .select("id, post_id, channel, status")
-      .eq("id", requestId)
-      .maybeSingle();
-    if (!req || req.status !== "queued") return;
-    await ctx.db
-      .from("change_requests")
-      .update({ status: "rejected", interpretation: { unavailable: true } })
-      .eq("id", requestId);
-    if (req.channel === "whatsapp" && ctx.wa) {
-      const { data: post } = await ctx.db
-        .from("posts")
-        .select("profile_id")
-        .eq("id", req.post_id)
-        .single();
-      const { data: profile } = post
-        ? await ctx.db
-            .from("profiles")
-            .select("id, whatsapp_e164")
-            .eq("id", post.profile_id)
-            .single()
-        : { data: null };
-      if (profile?.whatsapp_e164) {
-        await sendWa(
-          { ...ctx.wa, clock: ctx.clock },
-          {
-            to: profile.whatsapp_e164,
-            profileId: profile.id,
-            purpose: "prompt",
-            payload: { kind: "text", body: copy.changeUnavailable },
-          },
-        );
-      }
-    }
+    await applyRequest(ctx, requestId);
+  },
+  /** M8 (FR10, AI3): pick 3-5 photos + caption + press note, create the recap post. */
+  async build_recap(job, ctx) {
+    const { recapId, notify } = payloads.build_recap.parse(job.payload);
+    await buildRecap(ctx, recapId, notify ?? null);
   },
   /** AI4: tag a photo for matching (FR9). */
   async tag_photo(job, ctx) {

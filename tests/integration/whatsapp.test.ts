@@ -541,11 +541,11 @@ describe.skipIf(!live)("WhatsApp channel (hosted dev project, fake Graph API)", 
 
       fake.reset();
       await runJobs(makeContext(w.admin, null, { wa: deps() }), handlers, { keyPrefix: jobKey });
-      expect(texts()).toEqual([copy.changeUnavailable]);
+      expect(texts()).toEqual([copy.requestFailed]); // no AI configured in this test: told to try again / edit
       expect(
         (await w.admin.from("change_requests").select("status").eq("id", reqs[0]!.id).single())
           .data!.status,
-      ).toBe("rejected");
+      ).toBe("failed");
       await w.admin.from("jobs").delete().eq("key", jobKey);
     });
 
@@ -563,7 +563,12 @@ describe.skipIf(!live)("WhatsApp channel (hosted dev project, fake Graph API)", 
       ).toBeGreaterThan(0);
       fake.reset();
       await send("audio");
-      expect(texts()).toEqual([copy.changeUnavailable]);
+      expect(texts()).toEqual([copy.working]); // AC6: a voice note becomes a request (transcribe job)
+      const audioReq = (
+        await w.admin.from("change_requests").select("audio_path").like("audio_path", "wa:%")
+      ).data!;
+      expect(audioReq.length).toBeGreaterThan(0);
+      await w.admin.from("jobs").delete().like("key", "transcribe:%").eq("status", "queued");
       await w.admin.from("wa_messages").delete().eq("e164", PHONE).eq("purpose", "draft_card");
       fake.reset();
       await send("text_change");
@@ -750,16 +755,21 @@ describe.skipIf(!live)("WhatsApp channel (hosted dev project, fake Graph API)", 
         mime: "image/jpeg",
       });
       await send("image");
-      expect(texts().at(-1)).toBe(copy.recapCollecting(2));
+      fake.media.set("MEDIA_IMG_1", {
+        data: await syntheticPortrait(0, 620, 820),
+        mime: "image/jpeg",
+      });
+      await send("image");
+      expect(texts().at(-1)).toBe(copy.recapCollecting(3));
       await send("text_brief"); // not "done": the buffer keeps collecting
-      expect(texts().at(-1)).toBe(copy.recapCollecting(2));
+      expect(texts().at(-1)).toBe(copy.recapCollecting(3));
       await send("text_done");
-      expect(texts().at(-1)).toBe(copy.recapCreated(2));
+      expect(texts().at(-1)).toBe(copy.recapCreated(3));
       const recaps = (
         await w.admin.from("recaps").select("photo_ids, status, created_by").eq("profile_id", w.A1)
       ).data!;
       expect(recaps).toHaveLength(1);
-      expect(recaps[0]!.photo_ids).toHaveLength(2);
+      expect(recaps[0]!.photo_ids).toHaveLength(3);
       expect(recaps[0]).toMatchObject({ status: "queued", created_by: ownerId() });
       expect(
         (await w.admin.from("photos").select("status").in("id", recaps[0]!.photo_ids)).data!.every(
@@ -777,10 +787,12 @@ describe.skipIf(!live)("WhatsApp channel (hosted dev project, fake Graph API)", 
       now = () => new Date(Date.now() + 11 * 60_000);
       expect(await finalizeIdleRecaps(deps())).toBe(1);
       now = () => new Date();
+      // fewer than 3 photos: no recap row, a polite explanation (a recap needs 3-5 good photos to choose from)
       expect((await w.admin.from("recaps").select("id").eq("profile_id", w.A1)).data).toHaveLength(
-        2,
+        1,
       );
-      expect(texts()).toEqual([copy.recapCreated(1)]);
+      expect(texts()).toEqual([copy.recapTooFew(1)]);
+      await w.admin.from("jobs").delete().like("key", "recap:%");
     });
   });
 

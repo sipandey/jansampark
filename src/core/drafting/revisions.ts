@@ -67,10 +67,11 @@ export async function createRevision(
   }
   let templateId = base.template_id;
   let templateVersion = base.template_version;
+  let labelFromTemplate: boolean | undefined;
   if (c.templateId && c.templateId !== base.template_id) {
     const { data: t } = await db
       .from("templates")
-      .select("id, version, spec, active")
+      .select("id, version, spec, active, background_ai_generated")
       .eq("id", c.templateId)
       .maybeSingle();
     if (!t || !t.active || !parseTemplate(t.spec).kinds.includes("occasion")) {
@@ -78,13 +79,30 @@ export async function createRevision(
     }
     templateId = t.id;
     templateVersion = t.version;
+    // FR12: swapping to a template with AI-generated art inside the profile's election window needs the label.
+    if (c.labelAiGenerated === undefined) {
+      const { data: prof } = await db
+        .from("profiles")
+        .select("election_mode_from, election_mode_to")
+        .eq("id", post.profile_id)
+        .single();
+      const { data: pr } = await db.from("posts").select("local_date").eq("id", post.id).single();
+      const day = pr?.local_date ?? "";
+      const inElection = Boolean(
+        prof?.election_mode_from &&
+        prof?.election_mode_to &&
+        prof.election_mode_from <= day &&
+        day <= prof.election_mode_to,
+      );
+      labelFromTemplate = inElection && t.background_ai_generated;
+    }
   }
 
   const next = {
     headline: c.headline !== undefined ? c.headline : base.headline,
     caption: c.caption ?? base.caption,
     photo_id: c.photoId !== undefined ? c.photoId : base.photo_id,
-    label_ai_generated: c.labelAiGenerated ?? base.label_ai_generated,
+    label_ai_generated: c.labelAiGenerated ?? labelFromTemplate ?? base.label_ai_generated,
     template_id: templateId,
     template_version: templateVersion,
   };

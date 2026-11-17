@@ -123,6 +123,47 @@ test.describe("owner PWA (mobile emulation, production build)", () => {
     void world;
   });
 
+  test("M8: the change sheet takes a typed request, shows progress, and refreshes to the new draft (API stubbed: no AI call)", async ({
+    page,
+  }) => {
+    const world = await makeWorld("m8req");
+    await signInOwner(page, world);
+    let posted: Record<string, unknown> | null = null;
+    await page.route(`**/api/posts/${world.postId}/requests`, async (route) => {
+      posted = route.request().postDataJSON();
+      await route.fulfill({
+        status: 201,
+        json: { requestId: "11111111-1111-4111-8111-111111111111" },
+      });
+    });
+    await page.route("**/api/requests/11111111-1111-4111-8111-111111111111", (route) =>
+      route.fulfill({ json: { status: "rejected", clarify: "कौन सा हिस्सा छोटा करूँ?" } }),
+    );
+    await page.goto(`/app/post/${world.postId}`);
+    await page.getByTestId("change").click();
+    await page.getByTestId("req-type").click();
+    await expect(page.getByTestId("req-send")).toBeDisabled();
+    await page.getByTestId("req-text").fill("इसे छोटा करो");
+    await page.getByTestId("req-send").click();
+    await expect(page.getByTestId("req-message")).toContainText("कौन सा हिस्सा छोटा करूँ?", {
+      timeout: 10_000,
+    });
+    expect(posted).toMatchObject({ baseRevisionId: world.revisionId, text: "इसे छोटा करो" });
+    // nothing was changed or approved by asking
+    const revs = (await db().from("revisions").select("id").eq("post_id", world.postId)).data!;
+    expect(revs).toHaveLength(1);
+  });
+
+  test("M8: the recap page lists approved photos and needs three before it can be created", async ({
+    page,
+  }) => {
+    const world = await makeWorld("m8recap");
+    await signInOwner(page, world);
+    await page.goto("/app/recap/new");
+    await expect(page.getByTestId("recap-photo")).toHaveCount(0); // only one approved photo: not enough for a recap
+    await expect(page.getByRole("main")).toContainText("3");
+  });
+
   test("AC2: edit and save a Hindi caption, reload, share the saved revision; Cancel keeps the previous; poster files unchanged; no image work", async ({
     page,
   }) => {
