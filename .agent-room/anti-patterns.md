@@ -32,3 +32,6 @@ Append a new entry every time:
 **What happened:** the live-test helper left a verified occasion dated today (and its posts) in the shared dev database; the WhatsApp integration suite, which assumes exactly one verified occasion today, then failed in `beforeAll` and later runs failed in confusing ways. A leftover template row (`it-template-*`) and cross-test `style:`/`brief:` job keys caused similar noise.
 **Root cause:** the calendar is global, so any occasion in the next two days is matched by every profile, including throwaway test profiles; the tests relied on an empty window instead of filtering by their own occasion.
 **Avoid:** delete live-test fixtures when the live test ends; make tests look up their own rows by id/slug (never `.single()` on "today"), and scope job-key assertions to the world's own ids.
+
+## PostgREST embed `posts!inner(...)` from `revisions` is ambiguous
+`revisions` and `posts` reference each other (post_id and current_revision_id), so an embedded select fails with "more than one relationship". Query the two tables separately. Also: WhatsApp test events must use the +E.164 `from` the profile row stores, not the digits-only allowlist form.

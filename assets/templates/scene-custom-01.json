@@ -1,0 +1,199 @@
+{
+  "id": "scene-custom-01",
+  "version": 1,
+  "categories": [
+    "festival",
+    "national",
+    "commemoration",
+    "local",
+    "condolence",
+    "congratulation"
+  ],
+  "tone": "celebratory",
+  "kinds": [
+    "scene"
+  ],
+  "backgroundAiGenerated": true,
+  "formats": {
+    "square": {
+      "background": {
+        "file": "bg/scene-custom-01-square.svg"
+      },
+      "layers": [
+        {
+          "type": "rect",
+          "fill": "#000000",
+          "opacity": 0.45,
+          "radius": 0,
+          "x": 0,
+          "y": 0,
+          "w": 1080,
+          "h": 330
+        },
+        {
+          "type": "text",
+          "role": "occasion",
+          "x": 50,
+          "y": 30,
+          "w": 980,
+          "h": 110,
+          "size": 62,
+          "minSize": 38,
+          "maxLines": 1,
+          "font": "Mukta",
+          "weight": 800,
+          "color": "#FFFFFF",
+          "align": "left",
+          "valign": "top"
+        },
+        {
+          "type": "text",
+          "role": "headline",
+          "x": 50,
+          "y": 150,
+          "w": 980,
+          "h": 160,
+          "size": 44,
+          "minSize": 30,
+          "maxLines": 2,
+          "font": "Mukta",
+          "weight": 600,
+          "color": "#F3F4F6",
+          "align": "left",
+          "valign": "top"
+        },
+        {
+          "type": "photo",
+          "x": 290,
+          "y": 350,
+          "w": 500,
+          "h": 500,
+          "shape": "circle",
+          "radius": 0,
+          "border": {
+            "width": 10,
+            "color": "#FFFFFF"
+          },
+          "focus": "face-top"
+        },
+        {
+          "type": "nameplate",
+          "x": 0,
+          "y": 890,
+          "w": 1080,
+          "h": 190,
+          "fill": "#111827",
+          "opacity": 0.88,
+          "align": "left",
+          "padding": 24,
+          "name": {
+            "font": "Mukta",
+            "weight": 800,
+            "color": "#FFFFFF",
+            "size": 44,
+            "minSize": 28,
+            "maxLines": 1
+          },
+          "designation": {
+            "font": "Mukta",
+            "weight": 500,
+            "color": "#E5E7EB",
+            "size": 28,
+            "minSize": 20,
+            "maxLines": 1
+          }
+        }
+      ]
+    },
+    "story": {
+      "background": {
+        "file": "bg/scene-custom-01-story.svg"
+      },
+      "layers": [
+        {
+          "type": "rect",
+          "fill": "#000000",
+          "opacity": 0.45,
+          "radius": 0,
+          "x": 0,
+          "y": 0,
+          "w": 1080,
+          "h": 520
+        },
+        {
+          "type": "text",
+          "role": "occasion",
+          "x": 60,
+          "y": 80,
+          "w": 960,
+          "h": 210,
+          "size": 84,
+          "minSize": 44,
+          "maxLines": 2,
+          "font": "Mukta",
+          "weight": 800,
+          "color": "#FFFFFF",
+          "align": "left",
+          "valign": "top"
+        },
+        {
+          "type": "text",
+          "role": "headline",
+          "x": 60,
+          "y": 300,
+          "w": 960,
+          "h": 210,
+          "size": 52,
+          "minSize": 32,
+          "maxLines": 3,
+          "font": "Mukta",
+          "weight": 600,
+          "color": "#F3F4F6",
+          "align": "left",
+          "valign": "top"
+        },
+        {
+          "type": "photo",
+          "x": 190,
+          "y": 560,
+          "w": 700,
+          "h": 700,
+          "shape": "circle",
+          "radius": 0,
+          "border": {
+            "width": 10,
+            "color": "#FFFFFF"
+          },
+          "focus": "face-top"
+        },
+        {
+          "type": "nameplate",
+          "x": 0,
+          "y": 1600,
+          "w": 1080,
+          "h": 320,
+          "fill": "#111827",
+          "opacity": 0.88,
+          "align": "left",
+          "padding": 40,
+          "name": {
+            "font": "Mukta",
+            "weight": 800,
+            "color": "#FFFFFF",
+            "size": 56,
+            "minSize": 30,
+            "maxLines": 2
+          },
+          "designation": {
+            "font": "Mukta",
+            "weight": 500,
+            "color": "#E5E7EB",
+            "size": 34,
+            "minSize": 22,
+            "maxLines": 2
+          }
+        }
+      ]
+    }
+  }
+}

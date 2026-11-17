@@ -41,6 +41,7 @@ describe("template specs (docs/07)", () => {
       "local-event-01",
       "national-tricolour-01",
       "recap-cover-01",
+      "scene-custom-01", // D-024: only used for on-demand AI scene posts, never chosen automatically
     ]);
     for (const t of templates) {
       expect(formatsOf(t), t.id).toEqual(["square", "story"]);
@@ -49,7 +50,7 @@ describe("template specs (docs/07)", () => {
           existsSync(path.join(ASSETS, "templates", t.formats[f]!.background.file)),
           `${t.id} ${f} bg`,
         ).toBe(true);
-      expect(t.backgroundAiGenerated).toBe(false);
+      expect(t.backgroundAiGenerated).toBe(t.id === "scene-custom-01");
     }
   });
 

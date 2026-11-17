@@ -11,6 +11,8 @@ export interface RecordedCall {
 export class FakeWaHttp implements WaHttp {
   calls: RecordedCall[] = [];
   private n = 0;
+  /** wa_messages.wamid is unique across the whole database; parallel suites must not reuse ids. */
+  private tag = Math.random().toString(36).slice(2, 8);
   media = new Map<string, { data: Buffer; mime: string }>();
   failNext: { status: number; code: number } | null = null;
 
@@ -26,7 +28,7 @@ export class FakeWaHttp implements WaHttp {
       if (!m) throw new WaApiError(404, null, "media not found");
       return { url: `https://media.test/${path}`, mime_type: m.mime };
     }
-    return { messages: [{ id: `wamid.OUT${++this.n}` }] };
+    return { messages: [{ id: `wamid.OUT${this.tag}${++this.n}` }] };
   }
 
   async upload(

@@ -33,6 +33,8 @@ export interface RenderInput {
   /** FR12: election mode with AI-generated imagery → mandatory "AI-Generated" label. */
   flags?: { electionAiLabel?: boolean };
   assetsDir?: string;
+  /** D-024: a generated scene (PNG/JPEG bytes) replaces the template's static background. */
+  backgroundOverride?: Buffer | null;
 }
 
 export interface RenderOutput {
@@ -227,7 +229,9 @@ export async function renderPoster(input: RenderInput): Promise<RenderOutput> {
   const assetsDir = input.assetsDir ?? ASSETS_DIR;
   const truncated: string[] = [];
 
-  const bg = await loadBackground(assetsDir, spec.background.file, W, H);
+  const bg = input.backgroundOverride
+    ? await sharp(input.backgroundOverride).resize(W, H, { fit: "cover" }).png().toBuffer()
+    : await loadBackground(assetsDir, spec.background.file, W, H);
   const overlays: OverlayOptions[] = [];
   let labelLayer: LabelLayer | null = null;
 

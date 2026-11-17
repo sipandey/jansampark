@@ -18,6 +18,7 @@ export function createJobContext(): JobContext {
           text: cfg.GEMINI_MODEL_TEXT,
           lite: cfg.GEMINI_MODEL_TEXT_LITE,
           transcribe: cfg.GEMINI_MODEL_TRANSCRIBE,
+          image: cfg.GEMINI_MODEL_IMAGE,
         },
       })
     : null;

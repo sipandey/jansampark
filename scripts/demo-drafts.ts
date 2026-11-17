@@ -53,16 +53,14 @@ async function ensurePhotos(profileId: string) {
       .upload(path, await syntheticPortrait((i % 2) as 0 | 1, 800 + i, 1000), {
         contentType: "image/png",
       });
-    await db
-      .from("photos")
-      .insert({
-        profile_id: profileId,
-        storage_path: path,
-        sha256: `demo-${randomUUID()}`,
-        source: "console",
-        status: "approved",
-        quality: 0.7 + i / 20,
-      });
+    await db.from("photos").insert({
+      profile_id: profileId,
+      storage_path: path,
+      sha256: `demo-${randomUUID()}`,
+      source: "console",
+      status: "approved",
+      quality: 0.7 + i / 20,
+    });
   }
 }
 
@@ -115,27 +113,23 @@ async function main() {
       for (const post of past ?? []) {
         if (!post.current_revision_id || !owner) continue;
         await renderRevision(db, post.current_revision_id);
-        await db
-          .from("approvals")
-          .insert({
-            revision_id: post.current_revision_id,
-            user_id: owner.user_id,
-            channel: "pwa",
-            on_behalf: false,
-          });
+        await db.from("approvals").insert({
+          revision_id: post.current_revision_id,
+          user_id: owner.user_id,
+          channel: "pwa",
+          on_behalf: false,
+        });
         await db.from("posts").update({ status }).eq("id", post.id);
         if (status === "shared")
-          await db
-            .from("export_events")
-            .insert({
-              post_id: post.id,
-              revision_id: post.current_revision_id,
-              kind: "share_sheet",
-              channel: "pwa",
-              ok: true,
-              client_event_id: `demo-${randomUUID()}`,
-              user_id: owner.user_id,
-            });
+          await db.from("export_events").insert({
+            post_id: post.id,
+            revision_id: post.current_revision_id,
+            kind: "share_sheet",
+            channel: "pwa",
+            ok: true,
+            client_event_id: `demo-${randomUUID()}`,
+            user_id: owner.user_id,
+          });
       }
       void r;
     }

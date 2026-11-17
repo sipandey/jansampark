@@ -17,6 +17,33 @@ function extractText(res: {
 export function geminiTransport(apiKey: string): AiTransport {
   const ai = new GoogleGenAI({ apiKey });
   return {
+    async generateImage({ model, prompt, timeoutMs }) {
+      try {
+        const res = await ai.models.generateContent({
+          model,
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          config: {
+            responseModalities: ["IMAGE", "TEXT"],
+            abortSignal: AbortSignal.timeout(timeoutMs),
+          },
+        });
+        const parts = (res.candidates?.[0]?.content?.parts ?? []) as {
+          inlineData?: { data?: string };
+        }[];
+        const data = parts.find((p) => p.inlineData?.data)?.inlineData?.data;
+        if (!data) throw new TransportError(502, "no image in response");
+        return {
+          png: Buffer.from(data, "base64"),
+          inputTokens: res.usageMetadata?.promptTokenCount,
+          outputTokens: res.usageMetadata?.candidatesTokenCount,
+        };
+      } catch (e) {
+        if (e instanceof TransportError) throw e;
+        if (e instanceof ApiError)
+          throw new TransportError(e.status, `gemini api error ${e.status}`);
+        throw new TransportError(0, e instanceof Error ? e.name : "network error");
+      }
+    },
     async generate({ model, system, input, jsonSchema, json = true, timeoutMs, media }) {
       try {
         const res = await ai.models.generateContent({

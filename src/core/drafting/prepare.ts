@@ -435,3 +435,95 @@ async function countHeld(db: Db, profile: Profile, localDate: string): Promise<n
     localDate,
   ).length;
 }
+
+/**
+ * On demand (D-024): a draft for ONE verified occasion the owner picked, whatever its date. Returns the existing post
+ * when there already is one (never a duplicate). Unverified occasions never produce drafts (FR2, AC4).
+ */
+export async function draftOccasionOnDemand(
+  deps: DraftDeps,
+  profileId: string,
+  occasionId: string,
+): Promise<
+  { postId: string; created: boolean } | { error: "not_found" | "not_verified" | "no_template" }
+> {
+  const { db } = deps;
+  const [{ data: profile }, { data: o }] = await Promise.all([
+    db.from("profiles").select("*").eq("id", profileId).maybeSingle(),
+    db.from("occasions").select("*").eq("id", occasionId).maybeSingle(),
+  ]);
+  if (!profile || !o) return { error: "not_found" };
+  if (o.status !== "verified") return { error: "not_verified" };
+  const { data: existing } = await db
+    .from("posts")
+    .select("id, status")
+    .eq("profile_id", profileId)
+    .eq("occasion_id", occasionId)
+    .maybeSingle();
+  if (existing && existing.status !== "skipped") return { postId: existing.id, created: false };
+  if (existing) {
+    await db.from("posts").update({ status: "draft" }).eq("id", existing.id); // the owner asked for it again
+    return { postId: existing.id, created: false };
+  }
+  const [{ data: templateRows }, { data: photoRows }] = await Promise.all([
+    db
+      .from("templates")
+      .select("id, version, spec, active, background_ai_generated")
+      .eq("active", true),
+    db
+      .from("photos")
+      .select("id, tags, quality, created_at")
+      .eq("profile_id", profileId)
+      .eq("status", "approved"),
+  ]);
+  const template = chooseTemplate(templateRows ?? [], o, `${profileId}:${o.id}`);
+  if (!template) return { error: "no_template" };
+  const preferred = (photoRows ?? []).find((p) => p.id === profile.profile_photo_id);
+  const photo =
+    preferred ??
+    choosePhoto(
+      (photoRows ?? []).map((p) => ({
+        id: p.id,
+        tags: (p.tags ?? {}) as Record<string, unknown>,
+        quality: p.quality,
+        created_at: p.created_at,
+      })),
+      o.category,
+      new Map(),
+    );
+  const text = await composeText(deps, profile, o);
+  const day = deps.clock ? deps.clock() : new Date();
+  const local = o.observed_on;
+  const electionMode = Boolean(
+    profile.election_mode_from &&
+    profile.election_mode_to &&
+    profile.election_mode_from <= local &&
+    local <= profile.election_mode_to,
+  );
+  void day;
+  const postId = await createPost(deps, profile, o, {
+    rank: 1,
+    text,
+    template,
+    photoId: photo?.id ?? null,
+    label: electionMode && template.backgroundAiGenerated,
+    aiMeta: {
+      on_demand: true,
+      caption_variant: text.variantId,
+      caption_key: text.key,
+      caption_via: text.via,
+      template: { id: template.id, version: template.version },
+      photo_id: photo?.id ?? null,
+    },
+  });
+  if (!postId) {
+    const { data: again } = await db
+      .from("posts")
+      .select("id")
+      .eq("profile_id", profileId)
+      .eq("occasion_id", occasionId)
+      .single();
+    return { postId: again!.id, created: false };
+  }
+  return { postId, created: true };
+}

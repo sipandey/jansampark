@@ -109,7 +109,7 @@ export const templateSchema = z
     tone: z.enum(["celebratory", "solemn", "respectful"]),
     /** Which kinds of post this template may be chosen for (recap covers are never used for occasions). */
     kinds: z
-      .array(z.enum(["occasion", "recap"]))
+      .array(z.enum(["occasion", "recap", "scene"]))
       .min(1)
       .default(["occasion"]),
     backgroundAiGenerated: z.boolean().default(false),

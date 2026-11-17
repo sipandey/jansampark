@@ -25,8 +25,20 @@ export interface TransportResponse {
   inputTokens?: number;
   outputTokens?: number;
 }
+export interface ImageRequest {
+  model: string;
+  prompt: string;
+  timeoutMs: number;
+}
+export interface ImageResponse {
+  png: Buffer;
+  inputTokens?: number;
+  outputTokens?: number;
+}
 export interface AiTransport {
   generate(req: TransportRequest): Promise<TransportResponse>;
+  /** Image generation (D-024): backgrounds and decoration only, never people. Absent on text-only fakes. */
+  generateImage?(req: ImageRequest): Promise<ImageResponse>;
 }
 
 export class TransportError extends Error {
@@ -42,7 +54,17 @@ export type AiResult<T> =
   { ok: true; data: T; model: string } | { ok: false; reason: "budget" | "invalid" | "error" };
 
 export interface TaskSpec<T> {
-  task: "rank" | "caption" | "interpret" | "transcribe" | "tag" | "recap" | "compliance" | "style";
+  task:
+    | "rank"
+    | "caption"
+    | "interpret"
+    | "transcribe"
+    | "tag"
+    | "recap"
+    | "compliance"
+    | "style"
+    | "custom"
+    | "image";
   profileId: string | null;
   tier: Exclude<Tier, "image">;
   system: string;
@@ -56,7 +78,7 @@ export interface TaskSpec<T> {
 export interface AiClientDeps {
   db: Db;
   transport: AiTransport;
-  models: Record<Exclude<Tier, "image">, string>;
+  models: Record<Exclude<Tier, "image">, string> & { image?: string };
   clock?: Clock;
   sleep?: (ms: number) => Promise<void>;
   timeoutMs?: number;
@@ -265,6 +287,61 @@ export class AiClient {
       }
     }
     return { ok: false, reason: "error" };
+  }
+
+  /**
+   * On-demand background art (D-024). Budget-checked and logged like every paid call. The prompt never contains a photo
+   * of a person and always forbids people, faces and text: the leader's real photo is composited by the renderer.
+   */
+  async generateImage(input: {
+    profileId: string;
+    prompt: string;
+  }): Promise<
+    | { ok: true; png: Buffer; model: string }
+    | { ok: false; reason: "budget" | "error" | "unavailable" }
+  > {
+    const model = this.deps.models.image;
+    if (!model || !this.deps.transport.generateImage) return { ok: false, reason: "unavailable" };
+    const spec = { task: "image" as const, profileId: input.profileId, tier: "image" as const };
+    const estimate = estimatePaise("image", estimateTokens(input.prompt) + 50, 1300);
+    const { data: p } = await this.deps.db
+      .from("profiles")
+      .select("ai_budget_paise")
+      .eq("id", input.profileId)
+      .maybeSingle();
+    if ((await this.spentPaise(input.profileId)) + estimate > (p?.ai_budget_paise ?? 0))
+      return { ok: false, reason: "budget" };
+    try {
+      const res = await this.deps.transport.generateImage({
+        model,
+        prompt: input.prompt,
+        timeoutMs: 90_000,
+      });
+      await this.record(
+        spec as unknown as TaskSpec<unknown>,
+        model,
+        estimatePaise(
+          "image",
+          res.inputTokens ?? estimateTokens(input.prompt),
+          res.outputTokens ?? 1300,
+        ),
+        res.inputTokens,
+        res.outputTokens,
+        true,
+      );
+      return { ok: true, png: res.png, model };
+    } catch (e) {
+      await this.record(
+        spec as unknown as TaskSpec<unknown>,
+        model,
+        estimate,
+        undefined,
+        undefined,
+        false,
+      );
+      log.warn("image generation failed", { status: e instanceof TransportError ? e.status : -1 });
+      return { ok: false, reason: "error" };
+    }
   }
 
   /** One retry with jitter on 429/5xx/timeout. */

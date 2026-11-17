@@ -1,3 +1,6 @@
+import { copy } from "@/channels/whatsapp/copy";
+import { sendWa } from "@/channels/whatsapp/send";
+import { buildOnDemandPost } from "@/core/custom";
 import { buildRecap } from "@/core/recaps";
 import { applyRequest, transcribeRequest } from "@/core/requests";
 import { z } from "zod";
@@ -21,6 +24,15 @@ const payloads = {
   compliance_check: z.object({ revisionId: z.string().uuid() }),
   send_brief: z.object({ profileId: z.string().uuid(), date }),
   wa_inbound: z.object({ wamid: z.string().min(1) }),
+  custom_post: z.object({
+    profileId: z.string().uuid(),
+    occasionId: z.string().uuid().nullish(),
+    topic: z.string().max(400).nullish(),
+    scene: z.boolean(),
+    userId: z.string().uuid().nullish(),
+    ref: z.string().min(1).max(200),
+    notify: z.enum(["whatsapp"]).nullish(),
+  }),
   build_recap: z.object({ recapId: z.string().uuid(), notify: z.enum(["whatsapp"]).nullish() }),
   transcribe: z.object({ requestId: z.string().uuid() }),
   apply_request: z.object({ requestId: z.string().uuid() }),
@@ -112,6 +124,43 @@ export const handlers: Record<string, JobHandler> = {
   async apply_request(job, ctx) {
     const { requestId } = payloads.apply_request.parse(job.payload);
     await applyRequest(ctx, requestId);
+  },
+  /** D-024: a post or scene picture on demand (WhatsApp). Failures are explained to the owner, never silent. */
+  async custom_post(job, ctx) {
+    const p = payloads.custom_post.parse(job.payload);
+    const res = await buildOnDemandPost(ctx, {
+      profileId: p.profileId,
+      occasionId: p.occasionId ?? null,
+      topic: p.topic ?? null,
+      scene: p.scene,
+      userId: p.userId ?? null,
+      ref: p.ref,
+      notify: p.notify ?? null,
+    });
+    if (res.ok || p.notify !== "whatsapp" || !ctx.wa) return;
+    const { data: profile } = await ctx.db
+      .from("profiles")
+      .select("id, whatsapp_e164")
+      .eq("id", p.profileId)
+      .single();
+    if (!profile?.whatsapp_e164) return;
+    const body =
+      res.reason === "no_photo"
+        ? copy.noPhotoForScene
+        : res.reason === "budget"
+          ? copy.sceneBudget
+          : res.reason === "image_failed" || res.reason === "no_ai"
+            ? copy.sceneFailed
+            : copy.onDemandFailed;
+    await sendWa(
+      { ...ctx.wa, clock: ctx.clock },
+      {
+        to: profile.whatsapp_e164,
+        profileId: profile.id,
+        purpose: "prompt",
+        payload: { kind: "text", body },
+      },
+    );
   },
   /** M8 (FR10, AI3): pick 3-5 photos + caption + press note, create the recap post. */
   async build_recap(job, ctx) {

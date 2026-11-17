@@ -12,6 +12,7 @@ import { toE164 } from "@/channels/whatsapp/webhook";
 import type { Json } from "@/lib/db/types";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 // GET: subscribe handshake. If hub.mode=subscribe and hub.verify_token matches, echo hub.challenge as text (docs/04).
 export async function GET(request: Request) {

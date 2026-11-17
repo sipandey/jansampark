@@ -74,7 +74,11 @@ export async function createRevision(
       .select("id, version, spec, active, background_ai_generated")
       .eq("id", c.templateId)
       .maybeSingle();
-    if (!t || !t.active || !parseTemplate(t.spec).kinds.includes("occasion")) {
+    if (
+      !t ||
+      !t.active ||
+      !parseTemplate(t.spec).kinds.some((k) => k === "occasion" || k === "scene")
+    ) {
       throw new ConflictError("template_not_allowed", "That template cannot be used");
     }
     templateId = t.id;
@@ -131,7 +135,14 @@ export async function createRevision(
       source: input.source,
       parent_revision_id: base.id,
       created_by: input.userId ?? null,
-      ai_meta: (input.aiMeta ?? {}) as NonNullable<Json>,
+      // D-024: a generated scene stays with the post as long as the template does (a caption edit must not lose it).
+      ai_meta: {
+        ...(templateId === base.template_id &&
+        (base.ai_meta as { background_path?: string } | null)?.background_path
+          ? { background_path: (base.ai_meta as { background_path: string }).background_path }
+          : {}),
+        ...(input.aiMeta ?? {}),
+      } as NonNullable<Json>,
       ...(reuse
         ? {
             poster_paths: base.poster_paths as NonNullable<Json>,

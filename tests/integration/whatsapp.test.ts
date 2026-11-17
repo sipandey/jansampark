@@ -28,6 +28,11 @@ const routeState = vi.hoisted(() => {
     window: true,
   };
 });
+// The webhook runs jobs with after(); outside a real request there is no scope, and the tests run jobs themselves.
+vi.mock("next/server", async (orig) => ({
+  ...(await orig<typeof import("next/server")>()),
+  after: () => {},
+}));
 vi.mock("next/headers", () => ({ cookies: async () => ({ getAll: () => [], set: () => {} }) }));
 vi.mock("@/channels/whatsapp/deps", async (orig) => {
   const mod = await orig<typeof import("@/channels/whatsapp/deps")>();

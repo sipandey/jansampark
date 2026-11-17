@@ -14,7 +14,30 @@ const APPROVE = new Set(["1", "approve", "मंज़ूर", "मंजूर"
 const CHANGE = new Set(["2", "change", "बदलें", "बदलो", "बदलाव"]);
 const SKIP = new Set(["3", "skip", "छोड़ें", "छोड़ो", "छोड़ दें"]);
 
-export type Command = "brief" | "login" | "help" | "shared" | "done" | null;
+const MENU = new Set(["menu", "मेनू", "मेन्यू", "hi", "hello", "hey", "नमस्ते", "नमस्कार", "start"]);
+const PROFILE = new Set([
+  "profile",
+  "प्रोफ़ाइल",
+  "प्रोफाइल",
+  "सेटअप",
+  "setup",
+  "मेरी प्रोफ़ाइल",
+  "मेरी प्रोफाइल",
+]);
+const NEWPOST = new Set([
+  "new post",
+  "नई पोस्ट",
+  "पोस्ट बनाओ",
+  "पोस्ट बनाएं",
+  "पोस्ट बनाएँ",
+  "create",
+  "बनाओ",
+  "newpost",
+]);
+const CANCEL = new Set(["cancel", "रद्द", "रद्द करें", "वापस", "back", "0"]);
+
+export type Command =
+  "brief" | "login" | "help" | "shared" | "done" | "menu" | "profile" | "newpost" | "cancel" | null;
 export type CardChoice = "approve" | "change" | "skip" | null;
 
 export function parseCommand(text: string): Command {
@@ -23,6 +46,10 @@ export function parseCommand(text: string): Command {
   if (HELP.has(t)) return "help";
   if (SHARED.has(t)) return "shared";
   if (DONE.has(t)) return "done";
+  if (MENU.has(t)) return "menu";
+  if (PROFILE.has(t)) return "profile";
+  if (NEWPOST.has(t)) return "newpost";
+  if (CANCEL.has(t)) return "cancel";
   if (BRIEF.has(t)) return "brief";
   return null;
 }
@@ -52,3 +79,11 @@ export function parseButtonId(
 
 export const buttonId = (action: "appr" | "chg" | "skip" | "keep", revisionId: string) =>
   `${action}:${revisionId}`;
+
+/** Menu button ids: `m:brief`, `m:new`, `m:profile`; scene choice `s:scene` / `s:plain`. */
+export function parseMenuButton(
+  id: string,
+): "brief" | "new" | "profile" | "scene" | "plain" | null {
+  const m = /^[ms]:(brief|new|profile|scene|plain)$/.exec(id);
+  return m ? (m[1] as "brief" | "new" | "profile" | "scene" | "plain") : null;
+}

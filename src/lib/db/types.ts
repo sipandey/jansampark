@@ -648,6 +648,7 @@ export type Database = {
           region_ids: string[];
           style_profile: NonNullable<Json>;
           whatsapp_e164: string | null;
+          profile_photo_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -672,6 +673,7 @@ export type Database = {
           region_ids: string[];
           style_profile?: NonNullable<Json>;
           whatsapp_e164?: string | null;
+          profile_photo_id?: string | null;
         };
         Update: {
           active?: boolean;
@@ -695,6 +697,7 @@ export type Database = {
           region_ids?: string[];
           style_profile?: NonNullable<Json>;
           whatsapp_e164?: string | null;
+          profile_photo_id?: string | null;
         };
         Relationships: [
           {

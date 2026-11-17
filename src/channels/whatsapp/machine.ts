@@ -10,7 +10,14 @@ import { log, redactPhone } from "@/lib/log";
 import { createRecap, MIN_RECAP_PHOTOS } from "@/core/recaps";
 import { createChangeRequest as createRequestCore } from "@/core/requests";
 import { sendBriefCards, sendDraftCard, sendFinalPoster } from "./cards";
-import { isRecapCaption, parseButtonId, parseCardChoice, parseCommand } from "./commands";
+import {
+  isRecapCaption,
+  parseButtonId,
+  parseCardChoice,
+  parseCommand,
+  parseMenuButton,
+} from "./commands";
+import { upcomingOccasions } from "@/core/custom/upcoming";
 import { copy } from "./copy";
 import type { WaDeps } from "./deps";
 import { sendWa, type SendPurpose } from "./send";
@@ -103,13 +110,22 @@ export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<voi
   if (ev.type === "button") {
     const parsed = parseButtonId(ev.id);
     if (parsed) return cardAction(deps, contact, ev, parsed.action, parsed.revisionId);
+    const menu = parseMenuButton(ev.id);
+    if (menu === "brief") return runBrief(deps, contact, ev);
+    if (menu === "new") return startNewPost(deps, contact, ev);
+    if (menu === "profile") return startProfile(deps, contact, ev);
+    if (menu === "scene" || menu === "plain")
+      return chooseScene(deps, contact, ev, menu === "scene");
     // quick-reply of the brief_ready template ("आज की पोस्ट देखें")
     if (ev.id === "brief" || parseCommand(ev.title ?? "") === "brief")
       return runBrief(deps, contact, ev);
     return void (await say("help", copy.help));
   }
 
-  if (ev.type === "image") return handleImage(deps, contact, ev);
+  if (ev.type === "image") {
+    if (contact.state === "profile_photo") return handleProfilePhoto(deps, contact, ev);
+    return handleImage(deps, contact, ev);
+  }
 
   if (ev.type === "audio") {
     // AC6: a voice note is a change request for the awaiting / most recent draft; audio is transcribed then deleted.
@@ -124,6 +140,34 @@ export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<voi
 
   // ---- text ----
   const command = parseCommand(ev.text);
+
+  // Guided flows (profile setup, new post). "0" / "रद्द" always leaves them.
+  if (
+    command === "cancel" &&
+    [
+      "profile_menu",
+      "profile_field",
+      "profile_photo",
+      "newpost_pick",
+      "newpost_topic",
+      "awaiting_scene",
+    ].includes(contact.state)
+  ) {
+    await setState(deps, contact.e164, "idle", {});
+    return void (await say("prompt", copy.cancelled));
+  }
+  if (contact.state === "profile_menu") return profileMenuChoice(deps, contact, ev);
+  if (contact.state === "profile_field") return profileFieldValue(deps, contact, ev);
+  if (contact.state === "newpost_pick") return newPostPick(deps, contact, ev);
+  if (contact.state === "newpost_topic") return newPostTopic(deps, contact, ev);
+  if (contact.state === "awaiting_scene") {
+    const n = ev.text.trim();
+    if (n === "1" || n === "2") return chooseScene(deps, contact, ev, n === "1");
+    return void (await say("prompt", copy.chooseNumber));
+  }
+  if (command === "menu") return sendMenu(deps, contact, ev);
+  if (command === "profile") return startProfile(deps, contact, ev);
+  if (command === "newpost") return startNewPost(deps, contact, ev);
 
   if (contact.state === "collecting_recap") {
     if (command === "done") return finalizeRecap(deps, contact, true);
@@ -551,4 +595,259 @@ export async function finalizeIdleRecaps(deps: WaDeps): Promise<number> {
     .lt("state_expires_at", deps.clock().toISOString());
   for (const c of data ?? []) await finalizeRecap(deps, c);
   return data?.length ?? 0;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// D-024: richer WhatsApp: main menu, profile setup, posts and pictures on demand.
+
+const FLOW_MINUTES = 30;
+const DEVANAGARI = /[\u0900-\u097F]/;
+const clean = (t: string) =>
+  t
+    .normalize("NFC")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const sayTo = (deps: WaDeps, contact: Contact, to: string, purpose: SendPurpose, body: string) =>
+  sendWa(deps, { to, profileId: contact.profile_id, purpose, payload: { kind: "text", body } });
+
+async function sendMenu(deps: WaDeps, contact: Contact, ev: InboundEvent) {
+  const { data: p } = await deps.db
+    .from("profiles")
+    .select("name_hi")
+    .eq("id", contact.profile_id!)
+    .single();
+  await setState(deps, contact.e164, "idle", {});
+  await sendWa(deps, {
+    to: ev.from,
+    profileId: contact.profile_id,
+    purpose: "prompt",
+    payload: {
+      kind: "buttons",
+      body: copy.menuBody(p?.name_hi ?? ""),
+      buttons: [
+        { id: "m:brief", title: copy.menuButtons.brief },
+        { id: "m:new", title: copy.menuButtons.new },
+        { id: "m:profile", title: copy.menuButtons.profile },
+      ],
+    },
+  });
+}
+
+async function startProfile(deps: WaDeps, contact: Contact, ev: InboundEvent) {
+  const { data: p } = await deps.db
+    .from("profiles")
+    .select("*")
+    .eq("id", contact.profile_id!)
+    .single();
+  if (!p) return;
+  let photo: string = copy.noProfilePhoto;
+  if (p.profile_photo_id) {
+    const { data: ph } = await deps.db
+      .from("photos")
+      .select("status")
+      .eq("id", p.profile_photo_id)
+      .maybeSingle();
+    photo = ph?.status === "approved" ? copy.profilePhotoOk : copy.profilePhotoPending;
+  }
+  await setState(deps, contact.e164, "profile_menu", {}, FLOW_MINUTES);
+  await sayTo(
+    deps,
+    contact,
+    ev.from,
+    "prompt",
+    copy.profileMenu({
+      name: p.name_hi || p.name_en || "—",
+      designation: p.designation_hi || p.designation_en || "—",
+      constituency: p.constituency_hi || p.constituency_en || "—",
+      lang: p.primary_lang === "en" ? "English" : "हिंदी",
+      photo,
+    }),
+  );
+}
+
+const FIELDS = {
+  "1": "name",
+  "2": "designation",
+  "3": "constituency",
+  "4": "lang",
+  "5": "photo",
+} as const;
+
+async function profileMenuChoice(
+  deps: WaDeps,
+  contact: Contact,
+  ev: Extract<InboundEvent, { type: "text" }>,
+) {
+  const field = FIELDS[ev.text.trim() as keyof typeof FIELDS];
+  if (!field) return void (await sayTo(deps, contact, ev.from, "prompt", copy.chooseNumber));
+  await setState(
+    deps,
+    contact.e164,
+    field === "photo" ? "profile_photo" : "profile_field",
+    { field },
+    FLOW_MINUTES,
+  );
+  await sayTo(deps, contact, ev.from, "prompt", copy.askField[field]);
+}
+
+async function profileFieldValue(
+  deps: WaDeps,
+  contact: Contact,
+  ev: Extract<InboundEvent, { type: "text" }>,
+) {
+  const field = ((contact.state_context ?? {}) as { field?: keyof typeof copy.askField }).field;
+  const profileId = contact.profile_id!;
+  if (field === "lang") {
+    const n = ev.text.trim();
+    const lang = n === "1" ? "hi" : n === "2" ? "en" : null;
+    if (!lang) return void (await sayTo(deps, contact, ev.from, "prompt", copy.langInvalid));
+    const { data: p } = await deps.db
+      .from("profiles")
+      .select("caption_langs")
+      .eq("id", profileId)
+      .single();
+    const langs: ("hi" | "en")[] = [...new Set<"hi" | "en">([lang, ...(p?.caption_langs ?? [])])];
+    await deps.db
+      .from("profiles")
+      .update({ primary_lang: lang, caption_langs: langs })
+      .eq("id", profileId);
+  } else if (field === "name" || field === "designation" || field === "constituency") {
+    const v = clean(ev.text);
+    if ([...v].length < 2 || [...v].length > 80 || /https?:\/\//i.test(v))
+      return void (await sayTo(deps, contact, ev.from, "prompt", copy.fieldInvalid));
+    const hi = DEVANAGARI.test(v);
+    const patch =
+      field === "name"
+        ? hi
+          ? { name_hi: v }
+          : { name_en: v }
+        : field === "designation"
+          ? hi
+            ? { designation_hi: v }
+            : { designation_en: v }
+          : hi
+            ? { constituency_hi: v }
+            : { constituency_en: v };
+    await deps.db.from("profiles").update(patch).eq("id", profileId);
+  } else {
+    return void (await sayTo(deps, contact, ev.from, "help", copy.help));
+  }
+  await sayTo(deps, contact, ev.from, "prompt", copy.fieldSaved);
+  await startProfile(deps, { ...contact, state: "idle" }, ev);
+}
+
+async function handleProfilePhoto(
+  deps: WaDeps,
+  contact: Contact,
+  ev: Extract<InboundEvent, { type: "image" }>,
+) {
+  let stored: Awaited<ReturnType<typeof storePhoto>>;
+  try {
+    stored = await storePhoto(deps, contact, ev.mediaId);
+  } catch {
+    return void (await sayTo(deps, contact, ev.from, "error", copy.photoFailed));
+  }
+  if (stored === "too_big")
+    return void (await sayTo(deps, contact, ev.from, "prompt", copy.photoTooBig));
+  if (!stored) return void (await sayTo(deps, contact, ev.from, "error", copy.photoFailed));
+  // The photo stays `pending` until approved in the app (AC8); the profile just remembers which one is "me".
+  await deps.db
+    .from("profiles")
+    .update({ profile_photo_id: stored.id })
+    .eq("id", contact.profile_id!);
+  await setState(deps, contact.e164, "idle", {});
+  await sayTo(deps, contact, ev.from, "photo_received", copy.profilePhotoSaved);
+  await sendLogin(deps, contact, ev);
+}
+
+async function startNewPost(deps: WaDeps, contact: Contact, ev: InboundEvent) {
+  const list = await upcomingOccasions(deps.db, contact.profile_id!, istDate(deps.clock()));
+  if (!list.length) {
+    await setState(deps, contact.e164, "newpost_topic", {}, FLOW_MINUTES);
+    await sayTo(deps, contact, ev.from, "prompt", copy.newPostNone);
+    return void (await sayTo(deps, contact, ev.from, "prompt", copy.askTopic));
+  }
+  await setState(
+    deps,
+    contact.e164,
+    "newpost_pick",
+    { occasions: list.map((o) => o.id) },
+    FLOW_MINUTES,
+  );
+  const lines = list.map(
+    (o, i) => `${i + 1}. ${o.name_hi} (${o.observed_on.slice(8)}/${o.observed_on.slice(5, 7)})`,
+  );
+  await sayTo(deps, contact, ev.from, "prompt", copy.newPostIntro(lines));
+}
+
+async function newPostPick(
+  deps: WaDeps,
+  contact: Contact,
+  ev: Extract<InboundEvent, { type: "text" }>,
+) {
+  const ids = ((contact.state_context ?? {}) as { occasions?: string[] }).occasions ?? [];
+  const n = Number(ev.text.trim());
+  if (!Number.isInteger(n) || n < 1 || n > ids.length + 1)
+    return void (await sayTo(deps, contact, ev.from, "prompt", copy.chooseNumber));
+  if (n === ids.length + 1) {
+    await setState(deps, contact.e164, "newpost_topic", {}, FLOW_MINUTES);
+    return void (await sayTo(deps, contact, ev.from, "prompt", copy.askTopic));
+  }
+  await askScene(deps, contact, ev, { occasionId: ids[n - 1]! });
+}
+
+async function newPostTopic(
+  deps: WaDeps,
+  contact: Contact,
+  ev: Extract<InboundEvent, { type: "text" }>,
+) {
+  const topic = clean(ev.text);
+  if ([...topic].length < 3 || [...topic].length > 400)
+    return void (await sayTo(deps, contact, ev.from, "prompt", copy.topicTooLong));
+  await askScene(deps, contact, ev, { topic });
+}
+
+async function askScene(
+  deps: WaDeps,
+  contact: Contact,
+  ev: InboundEvent,
+  what: { occasionId?: string; topic?: string },
+) {
+  await setState(deps, contact.e164, "awaiting_scene", what, FLOW_MINUTES);
+  await sendWa(deps, {
+    to: ev.from,
+    profileId: contact.profile_id,
+    purpose: "prompt",
+    payload: {
+      kind: "buttons",
+      body: `${copy.askScene}\n(1 = ${copy.sceneButtons.scene}, 2 = ${copy.sceneButtons.plain})`,
+      buttons: [
+        { id: "s:scene", title: copy.sceneButtons.scene },
+        { id: "s:plain", title: copy.sceneButtons.plain },
+      ],
+    },
+  });
+}
+
+async function chooseScene(deps: WaDeps, contact: Contact, ev: InboundEvent, scene: boolean) {
+  const what = (contact.state_context ?? {}) as { occasionId?: string; topic?: string };
+  if (contact.state !== "awaiting_scene" || (!what.occasionId && !what.topic))
+    return void (await sayTo(deps, contact, ev.from, "help", copy.help));
+  await setState(deps, contact.e164, "idle", {});
+  await deps.enqueue({
+    type: "custom_post",
+    key: `custom:${ev.wamid}`,
+    payload: {
+      profileId: contact.profile_id,
+      occasionId: what.occasionId ?? null,
+      topic: what.topic ?? null,
+      scene,
+      userId: contact.user_id,
+      ref: ev.wamid,
+      notify: "whatsapp",
+    },
+  });
+  await sayTo(deps, contact, ev.from, "working", copy.generating);
 }

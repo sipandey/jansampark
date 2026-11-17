@@ -80,7 +80,11 @@ export async function renderRevision(
         : compose(profile.designation_en, profile.constituency_en),
   };
 
+  // D-024: a generated scene lives in the private assets bucket; its path is part of the render inputs.
+  const backgroundPath =
+    (rev.ai_meta as { background_path?: string } | null)?.background_path ?? null;
   const hash = renderInputsHash({
+    backgroundPath,
     templateId: rev.template_id,
     templateVersion: rev.template_version,
     photoId: rev.photo_id,
@@ -141,6 +145,16 @@ export async function renderRevision(
     photo = Buffer.from(await file.arrayBuffer());
   }
 
+  let backgroundOverride: Buffer | null = null;
+  if (backgroundPath) {
+    if (!backgroundPath.startsWith(`generated/${post.profile_id}/`))
+      throw new RenderError("background_not_allowed", "Background does not belong to this profile");
+    const { data: file } = await db.storage.from("assets").download(backgroundPath);
+    if (!file)
+      throw new RenderError("background_missing", "Generated background could not be read");
+    backgroundOverride = Buffer.from(await file.arrayBuffer());
+  }
+
   try {
     const paths: PosterPaths = {};
     const truncated: string[] = [];
@@ -153,6 +167,7 @@ export async function renderRevision(
         lang,
         flags: { electionAiLabel: rev.label_ai_generated },
         assetsDir: opts.assetsDir,
+        backgroundOverride,
       });
       truncated.push(...out.truncated.map((t) => `${format}:${t}`));
       const base = `${post.profile_id}/${revisionId}/${format}`;

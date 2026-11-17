@@ -39,3 +39,9 @@ have to re-derive it from scratch by reading git history.
 **Decision:** the webhook POST runs `wa_in:` jobs via `after()` once it has answered 200, like request and recap jobs. The tick stays the safety net.
 **Why:** on Vercel Hobby the cron is daily, so a queued `wa_inbound` job waited for the next tick and the owner got no reply (found on the first deployed test).
 **Rejected:** relying on an external pinger alone (replies would lag up to a minute).
+
+### 2026-11-17 — Scene pictures composite the real photo; the image model never receives it
+
+**Decision:** on-demand AI pictures are generated from a text-only prompt (no people, faces, text) and the leader's approved photo is composited by the renderer. See D-024 in docs/12-decisions.md. The owner asked to send the photo to the model with a "do not alter" instruction; not built.
+**Why:** CLAUDE.md hard rule: never alter a real person's face; a prompt cannot guarantee that, compositing can.
+**Rejected:** photo-to-model editing (face drift / deepfake risk in election use).

@@ -11,6 +11,7 @@ export type JobType =
   | "apply_request"
   | "transcribe"
   | "build_recap"
+  | "custom_post"
   | "tag_photo"
   | "refresh_style";
 

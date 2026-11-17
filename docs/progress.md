@@ -2,6 +2,22 @@
 
 Latest first.
 
+## M10 — Rich WhatsApp (D-024)
+
+**Status:** built and tested with fakes; a live image generation and a live WhatsApp round trip are still to be done by the human.
+
+### Done
+- Console sign-in: the home page now links to Staff sign-in (`/login`, emailed code); the org admin account for the owner of this project was created (Demo Consultancy).
+- WhatsApp: menu with buttons, profile setup (name, designation, constituency, language, profile photo), "नई पोस्ट" (calendar occasions or a typed topic, plain template or AI scene), cancel with 0.
+- Scene pictures: `ai.generateImage`, `scene-custom-01` template, generated backgrounds in the assets bucket, renderer override, election label, budget gate.
+- Migration 0013 (`profiles.profile_photo_id`), applied to the hosted project.
+- Tests: 9 integration tests (`tests/integration/m10.test.ts`).
+
+### Open questions / 👤
+- 👤 Run `pnpm tsx scripts/live/image-smoke.ts` once (a few rupees) to confirm the image model id and response format; then try "नई पोस्ट" on WhatsApp.
+- 👤 Staff email sign-in: the default Supabase email template must contain the code (`{{ .Token }}`) for the code flow; edit it in Authentication > Email Templates if the email only has a link.
+- Image pricing in `src/ai/pricing.ts` is a placeholder estimate.
+
 ## M9 — Hardening and demo
 
 **Status:** code and docs done; the deployed-app acceptance needs the human steps below (👤).

@@ -13,6 +13,8 @@ export interface RenderInputs {
   designation: string;
   lang: "hi" | "en";
   aiLabel: boolean;
+  /** D-024: generated background in the assets bucket; omitted from the hash when absent (keeps old hashes valid). */
+  backgroundPath?: string | null;
 }
 
 /**
@@ -31,6 +33,7 @@ export function renderInputsHash(i: RenderInputs): string {
     d: i.designation,
     l: i.lang,
     ai: i.aiLabel,
+    ...(i.backgroundPath ? { bg: i.backgroundPath } : {}),
   });
   return createHash("sha256").update(canonical).digest("hex");
 }
