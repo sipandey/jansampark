@@ -45,3 +45,12 @@ OFL fonts does.
 **D-010 · 2026-11-17 · No identification of people by AI.**
 Photo tagging describes attire, setting, mood and quality only. The model is never asked who is in a
 photo; photos are trusted because an editor or the owner approved them for that profile.
+
+**D-011 · 2026-11-17 · TypeScript pinned to 6.x, not 7.**
+`typescript-eslint` (pulled in by `eslint-config-next`) refuses to load on TypeScript 7.0, so `pnpm lint`
+fails. Pin `typescript@^6` until typescript-eslint supports 7.
+
+**D-012 · 2026-11-17 · Supabase CLI as a dev dependency; pnpm build scripts allowlisted.**
+`supabase` is installed through pnpm (pinned via the lockfile) so `pnpm db:*` works without a global
+install. pnpm 12 blocks dependency build scripts by default; `pnpm-workspace.yaml` `allowBuilds`
+approves only esbuild, protobufjs, sharp and supabase.

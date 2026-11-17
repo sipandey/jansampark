@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+:root {
+  --accent: #c2410c; /* deep saffron */
+}
+
+body {
+  font-family: "Noto Sans Devanagari", "Mukta", system-ui, sans-serif;
+}
