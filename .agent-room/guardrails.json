@@ -15,8 +15,8 @@
     "changes to authentication or authorization logic"
   ],
   "scopeGuidance": {
-    "maxFilesPerChange": 20,
-    "maxLinesPerChange": 500
+    "maxFilesPerChange": 60,
+    "maxLinesPerChange": 5000
   },
   "forbiddenActions": [
     {
