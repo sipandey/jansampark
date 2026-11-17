@@ -11,6 +11,7 @@ export const envSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().default("http://127.0.0.1:54321"),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: optional,
   SUPABASE_SERVICE_ROLE_KEY: optional,
+  SUPABASE_DB_PASSWORD: optional,
 
   GEMINI_API_KEY: optional,
   GEMINI_MODEL_TEXT: z.string().min(1).default("gemini-3.8-flash"),

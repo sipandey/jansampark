@@ -26,8 +26,10 @@
 ### Open questions / 👤 needs the human
 - Docker not installed: per D-013, dev uses the hosted Supabase project (reachable; auth health 200 with the
   publishable key in `.env.local`). `pnpm db:start` stays unverified.
-- 👤 For M1 I need either `SUPABASE_ACCESS_TOKEN` + the database password (to `link`/`db push` migrations and
-  generate types) or Docker, plus `SUPABASE_SERVICE_ROLE_KEY` (secret key) in `.env.local` for jobs/webhooks.
+- Supabase hosted project: secret key and DB password are in `.env.local` (gitignored). Verified: REST with the
+  secret key returns 200; direct Postgres connection works (`supabase migration list --db-url`, no migrations
+  yet). Migrations will be pushed with `--db-url`; no access token needed. Type generation may still need
+  `SUPABASE_ACCESS_TOKEN` or Docker (checked in M1).
 - 👤 CI has not run on GitHub (no remote yet). Add a remote and push to confirm "CI green".
 - 👤 Playwright browsers not installed locally; run `pnpm exec playwright install chromium` before
   `pnpm test:e2e`.
