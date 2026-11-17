@@ -100,7 +100,7 @@ Scheduling: `daily_plan` and `send_brief` are enqueued by `tick` itself (it chec
 | Var | Purpose |
 |-----|---------|
 | `NEXT_PUBLIC_APP_URL` | Public base URL |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase client |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase client |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only, used by jobs and webhooks |
 | `GEMINI_API_KEY` | Gemini |
 | `GEMINI_MODEL_TEXT` | default `gemini-3.8-flash` |

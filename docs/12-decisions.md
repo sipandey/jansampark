@@ -54,3 +54,12 @@ fails. Pin `typescript@^6` until typescript-eslint supports 7.
 `supabase` is installed through pnpm (pinned via the lockfile) so `pnpm db:*` works without a global
 install. pnpm 12 blocks dependency build scripts by default; `pnpm-workspace.yaml` `allowBuilds`
 approves only esbuild, protobufjs, sharp and supabase.
+
+**D-013 · 2026-11-17 · Develop against the hosted Supabase project; Docker optional.**
+Context: Docker is not installed. Decision: use the hosted project (`wikohlgogtekxnhzjtvv`) for development;
+apply migrations with `supabase link` + `supabase db push`, generate types with
+`supabase gen types typescript --project-id`. The new-style publishable key replaces the legacy anon key
+(`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Consequences: no local reset, so destructive resets and RLS
+tests that need a throwaway DB (M1) should use a separate staging project or local Docker later; the hosted
+project must not hold real citizen or pilot data until that is decided. `db:start`/`db:reset` remain for
+anyone with Docker.

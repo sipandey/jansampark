@@ -24,8 +24,10 @@
 - Installed pnpm globally with `npm i -g pnpm` (it was not on the machine).
 
 ### Open questions / 👤 needs the human
-- 👤 **Docker is not installed**, so `pnpm db:start` could not be verified. Install Docker Desktop (or
-  OrbStack/Colima), then run `pnpm db:start`. This is the one M0 acceptance check still open.
+- Docker not installed: per D-013, dev uses the hosted Supabase project (reachable; auth health 200 with the
+  publishable key in `.env.local`). `pnpm db:start` stays unverified.
+- 👤 For M1 I need either `SUPABASE_ACCESS_TOKEN` + the database password (to `link`/`db push` migrations and
+  generate types) or Docker, plus `SUPABASE_SERVICE_ROLE_KEY` (secret key) in `.env.local` for jobs/webhooks.
 - 👤 CI has not run on GitHub (no remote yet). Add a remote and push to confirm "CI green".
 - 👤 Playwright browsers not installed locally; run `pnpm exec playwright install chromium` before
   `pnpm test:e2e`.
