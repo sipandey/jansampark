@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "republic-day-en-1",
+      "headline": "Happy Republic Day",
+      "caption": "Warm wishes on Republic Day. Today reminds us of the values and duties enshrined in our Constitution.\n\n— {name}"
+    },
+    {
+      "id": "republic-day-en-2",
+      "headline": "Republic Day Greetings",
+      "caption": "Heartfelt greetings to everyone on Republic Day. Let us resolve to uphold the ideals of equality and justice in our Constitution.\n\n— {name}"
+    },
+    {
+      "id": "republic-day-en-3",
+      "headline": "Jai Hind",
+      "caption": "Best wishes to all fellow citizens on Republic Day. May our nation's unity and integrity always remain strong.\n\n— {name}"
+    }
+  ]
+}

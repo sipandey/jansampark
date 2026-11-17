@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "womens-day-en-1",
+      "headline": "Happy Women's Day",
+      "caption": "Warm wishes to all women on International Women's Day. Your courage and contribution are the foundation of society's progress.\n\n— {name}"
+    },
+    {
+      "id": "womens-day-en-2",
+      "headline": "Saluting Women",
+      "caption": "On Women's Day, respect to every woman who works to move her family and community forward.\n\n— {name}"
+    },
+    {
+      "id": "womens-day-en-3",
+      "headline": "Respect and Equality",
+      "caption": "Greetings on International Women's Day. Let us commit to equal opportunity and respect for women in every field.\n\n— {name}"
+    }
+  ]
+}

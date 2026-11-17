@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "condolence-en-1",
+      "headline": "Humble Tributes",
+      "caption": "{occasion}. May the departed soul find peace, and may the bereaved family be given the strength to bear this loss.\n\n— {name}"
+    },
+    {
+      "id": "condolence-en-2",
+      "headline": "Heartfelt Condolences",
+      "caption": "{occasion}. In this hour of grief, we stand with the bereaved family.\n\n— {name}"
+    },
+    {
+      "id": "condolence-en-3",
+      "headline": "Deepest Sympathy",
+      "caption": "{occasion}. Our deepest condolences to the family. May the departed soul rest in peace.\n\n— {name}"
+    }
+  ]
+}

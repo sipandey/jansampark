@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "hindi-diwas-en-1",
+      "headline": "Happy Hindi Diwas",
+      "caption": "Warm wishes on Hindi Diwas. Let us take pride in our language and use it in our everyday work.\n\n— {name}"
+    },
+    {
+      "id": "hindi-diwas-en-2",
+      "headline": "Proud of Hindi",
+      "caption": "Greetings to all language lovers on Hindi Diwas. Our language is our identity and the strength of our communication.\n\n— {name}"
+    },
+    {
+      "id": "hindi-diwas-en-3",
+      "headline": "Our Language, Our Identity",
+      "caption": "Best wishes on Hindi Diwas. Everyone's contribution to spreading Hindi is appreciated.\n\n— {name}"
+    }
+  ]
+}

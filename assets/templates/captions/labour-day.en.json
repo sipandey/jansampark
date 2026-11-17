@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "labour-day-en-1",
+      "headline": "Happy Labour Day",
+      "caption": "On Labour Day, respect and best wishes to all workers. The nation moves forward because of your hard work.\n\n— {name}"
+    },
+    {
+      "id": "labour-day-en-2",
+      "headline": "Salute to Hard Work",
+      "caption": "Honouring every working person on Labour Day. Our towns and villages are built by your effort.\n\n— {name}"
+    },
+    {
+      "id": "labour-day-en-3",
+      "headline": "Respect for Workers",
+      "caption": "Greetings on Labour Day, with wishes for dignity, safety and a better life for all workers.\n\n— {name}"
+    }
+  ]
+}

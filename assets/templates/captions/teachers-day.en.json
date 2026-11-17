@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "teachers-day-en-1",
+      "headline": "Happy Teachers' Day",
+      "caption": "On Teachers' Day, respectful greetings to all teachers. Your guidance is the greatest treasure in our lives.\n\n— {name}"
+    },
+    {
+      "id": "teachers-day-en-2",
+      "headline": "Respect to Our Teachers",
+      "caption": "Best wishes on Teachers' Day, the birth anniversary of Dr. Sarvepalli Radhakrishnan. Gratitude to all teachers.\n\n— {name}"
+    },
+    {
+      "id": "teachers-day-en-3",
+      "headline": "Honouring Teachers",
+      "caption": "On Teachers' Day, thanks to everyone who lights the lamp of knowledge and brightens our society.\n\n— {name}"
+    }
+  ]
+}

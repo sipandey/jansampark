@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "rashtriya-ekta-diwas-en-1",
+      "headline": "Rashtriya Ekta Diwas",
+      "caption": "Paying respects to Sardar Vallabhbhai Patel on his birth anniversary, Rashtriya Ekta Diwas. Let us resolve to keep our nation united.\n\n— {name}"
+    },
+    {
+      "id": "rashtriya-ekta-diwas-en-2",
+      "headline": "Tributes to Sardar Patel",
+      "caption": "On Rashtriya Ekta Diwas, humble tributes to Sardar Patel. His contribution inspires us to keep the country together.\n\n— {name}"
+    },
+    {
+      "id": "rashtriya-ekta-diwas-en-3",
+      "headline": "Resolve for Unity",
+      "caption": "Greetings on Rashtriya Ekta Diwas. Let us move the country forward in brotherhood and unity.\n\n— {name}"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "christmas-en-1",
+      "headline": "Merry Christmas",
+      "caption": "Warm wishes this Christmas. May this festival of love, peace and harmony bring happiness into everyone's life.\n\n— {name}"
+    },
+    {
+      "id": "christmas-en-2",
+      "headline": "Christmas Greetings",
+      "caption": "Heartfelt greetings to all on Christmas. May it bring joy and peace to your family.\n\n— {name}"
+    },
+    {
+      "id": "christmas-en-3",
+      "headline": "A Festival of Love and Peace",
+      "caption": "Best wishes on Christmas. Let us strengthen mutual love and brotherhood.\n\n— {name}"
+    }
+  ]
+}

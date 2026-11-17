@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "congratulation-en-1",
+      "headline": "Heartfelt Congratulations",
+      "caption": "{occasion}. Warm congratulations and many good wishes for the future.\n\n— {name}"
+    },
+    {
+      "id": "congratulation-en-2",
+      "headline": "Many Congratulations",
+      "caption": "{occasion}. This success is the fruit of your hard work. Keep moving ahead.\n\n— {name}"
+    },
+    {
+      "id": "congratulation-en-3",
+      "headline": "A Proud Moment",
+      "caption": "{occasion}. The whole area is proud of this achievement. Congratulations.\n\n— {name}"
+    }
+  ]
+}

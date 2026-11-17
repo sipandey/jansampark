@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "constitution-day-en-1",
+      "headline": "Happy Constitution Day",
+      "caption": "Greetings to all citizens on Constitution Day. Let us resolve to follow the values of our Constitution.\n\n— {name}"
+    },
+    {
+      "id": "constitution-day-en-2",
+      "headline": "Respect for the Constitution",
+      "caption": "On Constitution Day, we express gratitude to our Constitution and those who framed it.\n\n— {name}"
+    },
+    {
+      "id": "constitution-day-en-3",
+      "headline": "Rights and Duties",
+      "caption": "Best wishes on Constitution Day. Along with our rights, let us also fulfil our duties.\n\n— {name}"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "commemoration-en-1",
+      "headline": "Humble Tributes",
+      "caption": "On {occasion}, we pay our respects to them. Their thoughts and ideals will always inspire us.\n\n— {name}"
+    },
+    {
+      "id": "commemoration-en-2",
+      "headline": "Salutations",
+      "caption": "On {occasion}, we bow to them with respect. Their contribution will always be remembered.\n\n— {name}"
+    },
+    {
+      "id": "commemoration-en-3",
+      "headline": "Respectful Remembrance",
+      "caption": "Remembering their ideals on {occasion}, we offer our tributes.\n\n— {name}"
+    }
+  ]
+}

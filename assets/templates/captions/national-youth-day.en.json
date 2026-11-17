@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "national-youth-day-en-1",
+      "headline": "Happy National Youth Day",
+      "caption": "Warm wishes on National Youth Day, the birth anniversary of Swami Vivekananda. The energy and resolve of our youth light up the nation's future.\n\n— {name}"
+    },
+    {
+      "id": "national-youth-day-en-2",
+      "headline": "Salute to Youth Power",
+      "caption": "Greetings to all young friends on National Youth Day. May you turn your dreams into reality with hard work and dedication.\n\n— {name}"
+    },
+    {
+      "id": "national-youth-day-en-3",
+      "headline": "Wishes to Our Youth",
+      "caption": "Remembering Swami Vivekananda on his birth anniversary. Best wishes to everyone on National Youth Day.\n\n— {name}"
+    }
+  ]
+}

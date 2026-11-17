@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "parakram-diwas-en-1",
+      "headline": "Humble Tributes on Parakram Diwas",
+      "caption": "Paying respects to Netaji Subhas Chandra Bose on his birth anniversary. His courage and patriotism will always inspire us.\n\n— {name}"
+    },
+    {
+      "id": "parakram-diwas-en-2",
+      "headline": "Salutations to Netaji",
+      "caption": "On Parakram Diwas, we remember Netaji Subhas Chandra Bose with deep respect. His ideals remain a source of inspiration.\n\n— {name}"
+    },
+    {
+      "id": "parakram-diwas-en-3",
+      "headline": "Honouring Courage",
+      "caption": "Remembering Netaji's fearless spirit and love for the nation on Parakram Diwas. Respectful tributes.\n\n— {name}"
+    }
+  ]
+}

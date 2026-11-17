@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "ambedkar-jayanti-en-1",
+      "headline": "Tributes on Ambedkar Jayanti",
+      "caption": "Paying respects to Dr. B. R. Ambedkar on his birth anniversary. His contribution to the making of the Constitution will always be remembered.\n\n— {name}"
+    },
+    {
+      "id": "ambedkar-jayanti-en-2",
+      "headline": "Salutations to Babasaheb",
+      "caption": "On Ambedkar Jayanti, we remember his ideas of equality and justice with deep respect.\n\n— {name}"
+    },
+    {
+      "id": "ambedkar-jayanti-en-3",
+      "headline": "Ideals of Equality and Justice",
+      "caption": "Greetings on Ambedkar Jayanti. Let us resolve to build a just society by following the path he showed.\n\n— {name}"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "local-en-1",
+      "headline": "Warm Wishes",
+      "caption": "On the occasion of {occasion}, warm wishes to everyone in our area. May this event succeed with everyone's participation.\n\n— {name}"
+    },
+    {
+      "id": "local-en-2",
+      "headline": "Congratulations to All",
+      "caption": "Greetings on {occasion}. May the identity and traditions of our area live on.\n\n— {name}"
+    },
+    {
+      "id": "local-en-3",
+      "headline": "Celebrate Together",
+      "caption": "Best wishes on {occasion}. Let us join in with enthusiasm and brotherhood.\n\n— {name}"
+    }
+  ]
+}

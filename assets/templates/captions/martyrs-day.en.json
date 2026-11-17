@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "martyrs-day-en-1",
+      "headline": "Humble Tributes to Martyrs",
+      "caption": "On Martyrs' Day, humble tributes to all the brave who sacrificed their lives for the nation. Their sacrifice will always inspire us.\n\n— {name}"
+    },
+    {
+      "id": "martyrs-day-en-2",
+      "headline": "Salutations",
+      "caption": "On Martyrs' Day, we bow in respect to everyone who dedicated their life to the country.\n\n— {name}"
+    },
+    {
+      "id": "martyrs-day-en-3",
+      "headline": "Remembering Their Sacrifice",
+      "caption": "We remember their sacrifice and pay our respects on Martyrs' Day.\n\n— {name}"
+    }
+  ]
+}

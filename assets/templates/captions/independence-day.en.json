@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "independence-day-en-1",
+      "headline": "Happy Independence Day",
+      "caption": "Warm wishes on Independence Day. Respectful salutations to all who struggled for our freedom.\n\n— {name}"
+    },
+    {
+      "id": "independence-day-en-2",
+      "headline": "Celebrating Freedom",
+      "caption": "Heartfelt greetings on Independence Day. Let us resolve to work together for the unity and progress of our nation.\n\n— {name}"
+    },
+    {
+      "id": "independence-day-en-3",
+      "headline": "Jai Hind",
+      "caption": "Best wishes to all fellow citizens on Independence Day. May our tricolour always fly high.\n\n— {name}"
+    }
+  ]
+}

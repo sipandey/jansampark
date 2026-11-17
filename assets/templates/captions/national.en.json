@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "national-en-1",
+      "headline": "Warm Wishes",
+      "caption": "Warm wishes to all citizens on {occasion}. Let us work together for the progress and unity of the country.\n\n— {name}"
+    },
+    {
+      "id": "national-en-2",
+      "headline": "Greetings and Best Wishes",
+      "caption": "Greetings on {occasion}. Together, let us make our society stronger.\n\n— {name}"
+    },
+    {
+      "id": "national-en-3",
+      "headline": "For the Nation",
+      "caption": "Best wishes to everyone on {occasion}. Jai Hind.\n\n— {name}"
+    }
+  ]
+}

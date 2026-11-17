@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "congratulation-hi-1",
+      "headline": "हार्दिक बधाई",
+      "caption": "{occasion}। आपको हार्दिक बधाई और भविष्य के लिए अनेक शुभकामनाएं।\n\n— {name}"
+    },
+    {
+      "id": "congratulation-hi-2",
+      "headline": "बहुत-बहुत बधाई",
+      "caption": "{occasion}। यह सफलता आपकी मेहनत का फल है। आगे भी ऐसे ही बढ़ते रहें।\n\n— {name}"
+    },
+    {
+      "id": "congratulation-hi-3",
+      "headline": "गर्व का क्षण",
+      "caption": "{occasion}। इस उपलब्धि पर पूरे क्षेत्र को गर्व है। हार्दिक बधाई।\n\n— {name}"
+    }
+  ]
+}

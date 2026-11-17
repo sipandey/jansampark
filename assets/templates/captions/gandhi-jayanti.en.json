@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "gandhi-jayanti-en-1",
+      "headline": "Tributes on Gandhi Jayanti",
+      "caption": "Paying respects to Mahatma Gandhi on his birth anniversary. His message of truth and non-violence remains relevant today.\n\n— {name}"
+    },
+    {
+      "id": "gandhi-jayanti-en-2",
+      "headline": "Salutations to Bapu",
+      "caption": "On Gandhi Jayanti, we bow to Bapu with respect. Let us draw inspiration from his ideals.\n\n— {name}"
+    },
+    {
+      "id": "gandhi-jayanti-en-3",
+      "headline": "Truth and Non-violence",
+      "caption": "Greetings on Gandhi Jayanti. Let us adopt the message of simplicity, truth and harmony in our lives.\n\n— {name}"
+    }
+  ]
+}

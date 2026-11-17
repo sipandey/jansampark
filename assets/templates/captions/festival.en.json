@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "festival-en-1",
+      "headline": "Warm Wishes",
+      "caption": "On the auspicious occasion of {occasion}, warm wishes to all of you. May this festival bring happiness, peace and prosperity to your life.\n\n— {name}"
+    },
+    {
+      "id": "festival-en-2",
+      "headline": "Greetings to You and Your Family",
+      "caption": "Heartfelt greetings on {occasion}. May joy always stay in your home.\n\n— {name}"
+    },
+    {
+      "id": "festival-en-3",
+      "headline": "Joy and Harmony",
+      "caption": "Best wishes on {occasion}. Celebrate with love and brotherhood.\n\n— {name}"
+    }
+  ]
+}

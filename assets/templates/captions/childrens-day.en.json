@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "childrens-day-en-1",
+      "headline": "Happy Children's Day",
+      "caption": "Lots of love and best wishes to all children on Children's Day. You are the future of the country.\n\n— {name}"
+    },
+    {
+      "id": "childrens-day-en-2",
+      "headline": "Children Are Our Future",
+      "caption": "Greetings on Children's Day. Let us resolve to give every child education, safety and a happy childhood.\n\n— {name}"
+    },
+    {
+      "id": "childrens-day-en-3",
+      "headline": "A Smiling Childhood",
+      "caption": "Best wishes to all children on Children's Day. Study well, play, and keep moving forward.\n\n— {name}"
+    }
+  ]
+}

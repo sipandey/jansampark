@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "yoga-day-en-1",
+      "headline": "Happy Yoga Day",
+      "caption": "Warm wishes on International Yoga Day. Embrace yoga, stay healthy and energetic.\n\n— {name}"
+    },
+    {
+      "id": "yoga-day-en-2",
+      "headline": "Healthy Body, Healthy Mind",
+      "caption": "On Yoga Day, an appeal to everyone to set aside a little time for yoga each day. Stay well, stay happy.\n\n— {name}"
+    },
+    {
+      "id": "yoga-day-en-3",
+      "headline": "Yoga for Wellness",
+      "caption": "Greetings on International Yoga Day. Let us make yoga part of our daily routine.\n\n— {name}"
+    }
+  ]
+}
