@@ -43,3 +43,13 @@ export async function requireProfileRole(
   if (!data || (roles.length > 0 && !roles.includes(data))) throw forbidden();
   return data;
 }
+
+export type OrgRole = Database["public"]["Enums"]["member_role"];
+
+/** Org-level staff guard (calendar admin etc.): the caller must hold one of `roles` in any org. */
+export async function requireOrgRole(ctx: AuthContext, ...roles: OrgRole[]): Promise<OrgRole[]> {
+  const { data } = await ctx.client.from("org_members").select("role").eq("user_id", ctx.user.id);
+  const held = (data ?? []).map((r) => r.role);
+  if (!held.some((r) => roles.includes(r))) throw forbidden();
+  return held;
+}

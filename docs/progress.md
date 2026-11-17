@@ -2,6 +2,45 @@
 
 Latest first.
 
+## M2 — Calendar
+
+**Status:** done; acceptance checks pass (unit + hosted-DB integration).
+
+### Done
+- Core (`src/core/calendar`): pure matching (`match.ts`: D..D+2 window, same-day-only condolence/
+  congratulation, category + state/region scope, include/exclude overrides, audit fields), status machine
+  (`status.ts`), CSV parser/validator (`csv.ts`), idempotent import planner with conflict → held (`import.ts`),
+  DB service (`service.ts`), `findCandidates` for M4, fixed-date national observances (`national.ts`).
+- API: `GET/POST /api/occasions`, `PATCH /api/occasions/[id]`, `POST .../verify|hold|retire`,
+  `GET/PUT /api/profiles/[id]/occasion-overrides`.
+- Console: `/console/calendar` (held queue, upcoming, verify/hold/retire, add source). Basic table; the full
+  console layout and the side panel from the wireframes come in M7.
+- Importer: `pnpm calendar:import <file.csv> [--dry-run]` and `--national <year>` (drafts, no source URL).
+- Migration 0008 (applied to the hosted project): held needs a reason, verified is stamped, posts guard blocks
+  drafts for unverified occasions. Demo seed now adds 5 pilot-candidate regions and 32 fixed-date national
+  observances (2026 and 2027) as `verified`, demo only.
+- `src/lib/clock.ts`: injectable clock and IST date helpers (boundary-tested).
+- Tests: 14 new unit tests for matching, status, CSV, import, IST dates plus 13 integration tests (API roles,
+  conflict import → both held → nothing matches, DB guard, overrides, two-district matching).
+
+### Acceptance (docs/10)
+- Matching unit tests (scope, categories, overrides, D..D+2): pass.
+- AC4 first half (conflict → held → no drafts): pass, at the matcher and the database level.
+
+### Deviations
+- D-016 (extra guards, global calendar, skipped drafts must be revived in M4).
+
+### Open questions / 👤
+- 👤 **Provide the pilot districts and a verified festival CSV** (format in docs/09). Lunar festival dates are
+  deliberately not seeded (D-008). Until then only the 16 fixed national days exist.
+- 👤 The 5 seeded regions are placeholders; confirm them or give official LGD codes.
+- 👤 The demo national observances are marked verified without a source URL. Real data should be imported as
+  drafts (`pnpm calendar:import --national 2027`) and verified by a human with a source link.
+
+### Next
+M3 — Rendering (Sharp + Devanagari fonts). 👤 needs font files (Noto Sans Devanagari, Mukta, Noto Sans; OFL)
+and template artwork decisions, see docs/07-poster-rendering.md.
+
 ## M1 — Data model, auth, RLS
 
 **Status:** done; acceptance checks pass against the hosted dev project (D-013).

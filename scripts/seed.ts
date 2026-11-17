@@ -2,6 +2,8 @@
 // 1 editor, 1 support user, 1 org admin, and owner users. Uses the service role against .env.local's project.
 // Demo data only: names are fictional. Staff sign in with email OTP; owners via device link.
 import { existsSync } from "node:fs";
+import { importCandidates } from "../src/core/calendar/service";
+import { nationalCandidates } from "../src/core/calendar/national";
 import { ensureOwnerUser } from "../src/core/device-links";
 import { createServiceClient } from "../src/lib/db/service";
 
@@ -9,8 +11,17 @@ if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const db = createServiceClient();
 
+// Pilot-region seed for the human to confirm; ids may be replaced by official LGD codes (docs/09).
 const REGIONS = [
   { id: "IN-UP-LKO", name_hi: "लखनऊ", name_en: "Lucknow", state_code: "UP" },
+  {
+    id: "IN-UP-GBN",
+    name_hi: "नोएडा (गौतम बुद्ध नगर)",
+    name_en: "Noida (Gautam Buddh Nagar)",
+    state_code: "UP",
+  },
+  { id: "IN-HR-GGN", name_hi: "गुरुग्राम", name_en: "Gurugram", state_code: "HR" },
+  { id: "IN-DL-NDL", name_hi: "नई दिल्ली", name_en: "New Delhi", state_code: "DL" },
   { id: "IN-MH-PUN", name_hi: "पुणे", name_en: "Pune", state_code: "MH" },
 ];
 
@@ -68,10 +79,31 @@ async function main() {
     org = data;
   }
 
+  const adminIds: Record<string, string> = {};
   for (const s of STAFF) {
     const id = await userId(s.email);
+    adminIds[s.role] = id;
     await db.from("org_members").upsert({ org_id: org.id, user_id: id, role: s.role });
   }
+
+  // Fixed-date national observances for this and next year. Demo-only shortcut: marked verified by the
+  // seed admin so the fictional org has drafts to show. Real data goes through `pnpm calendar:import`
+  // as drafts, verified by a human with a source URL (docs/09). Lunar festivals are never seeded.
+  const year = new Date().getUTCFullYear();
+  const candidates = [...nationalCandidates(year), ...nationalCandidates(year + 1)];
+  await importCandidates(db, candidates);
+  await db
+    .from("occasions")
+    .update({
+      status: "verified",
+      verified_by: adminIds.org_admin!,
+      verified_at: new Date().toISOString(),
+    })
+    .in(
+      "slug",
+      candidates.map((c) => c.slug),
+    )
+    .eq("status", "draft");
 
   for (const p of PROFILES) {
     let { data: profile } = await db

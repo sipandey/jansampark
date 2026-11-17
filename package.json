@@ -23,7 +23,8 @@
     "wa:simulate": "tsx scripts/wa-simulate.ts",
     "db:push": "tsx scripts/db.ts push",
     "db:migrations": "tsx scripts/db.ts migrations",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "calendar:import": "tsx scripts/import-occasions.ts"
   },
   "dependencies": {
     "@google/genai": "^3.3.0",

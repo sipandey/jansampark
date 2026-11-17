@@ -82,3 +82,17 @@ malformed tokens all return the same generic 410 page. The session is created by
 magic-link token (`verifyOtp`), so the browser gets a normal Supabase session. Outside production
 `POST /api/device-links` returns the link (WhatsApp send is stubbed until M6); in production it returns only
 `{ sent: true }`.
+
+**D-016 · 2026-11-17 · Calendar guard rails beyond docs/09.**
+(1) The database refuses a post for an occasion that is not `verified` (draft/approved/shared/published
+transitions), and refuses `held` without a reason, so FR2/AC4 hold even if app code regresses (migration 0008).
+(2) A conflict (same slug and year, different date) holds **both** rows, not only the new one, and `verify`
+refuses while another live (non-retired) row for that slug and year has a different date: the human retires
+the wrong one first. A retired date is never resurrected by a re-import. (3) Editing the date **or scope** of a
+verified occasion re-holds it (docs/09 says date only; scope changes who gets a greeting). (4) Unshared drafts
+(`draft` and `approved`, not `shared`) of an occasion that is held, retired or materially changed are set to
+`skipped` with a `compliance_events` note; M4's `prepare_drafts` must revive those posts after re-verification,
+because the one-post-per-occasion index forbids creating a second. (5) Empty scope arrays are rejected (null
+means everywhere; `[]` would silently match nothing). (6) The calendar is global, not per org: any org's
+`org_admin` or `support` user can verify; editors may only create local/condolence/congratulation drafts.
+Revisit when a second consultancy joins.
