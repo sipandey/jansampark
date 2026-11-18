@@ -93,7 +93,7 @@ type Notice =
   | { kind: "revision"; revisionId: string; summary: string };
 
 /** Tell the person who asked: WhatsApp (text / card / buttons) or, when they likely left the app, a count-only push. */
-async function notify(
+async function notifyInner(
   ctx: JobContext,
   req: {
     id: string;
@@ -165,6 +165,17 @@ async function notify(
       tag: `request-${req.id}`,
     });
   }
+}
+
+/** Tell the person who asked, in their profile's language. */
+async function notify(...args: Parameters<typeof notifyInner>): Promise<void> {
+  const [ctx, req] = args;
+  const { data: post } = await ctx.db
+    .from("posts")
+    .select("profile_id")
+    .eq("id", req.post_id)
+    .maybeSingle();
+  return withProfileLang(ctx.db, post?.profile_id, () => notifyInner(...args));
 }
 
 async function sendCurrentCard(
