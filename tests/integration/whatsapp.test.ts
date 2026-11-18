@@ -809,7 +809,9 @@ describe.skipIf(!live)("WhatsApp channel (hosted dev project, fake Graph API)", 
       await send("text_brief", {}, stranger);
       await send("text_brief", {}, stranger);
       await send("button_approve", { rev: p1.revisionId }, stranger);
-      expect(texts()).toEqual([copy.notRegistered]);
+      expect(texts()).toHaveLength(1);
+      expect(texts()[0]).toContain(copy.notRegistered); // Hindi first, then English
+      expect(texts()[0]).toContain("not registered");
       expect(fake.sent).toHaveLength(1);
       expect(
         (await w.admin.from("wa_contacts").select("profile_id").eq("e164", `+${stranger}`).single())

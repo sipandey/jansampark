@@ -5,6 +5,7 @@ import {
 } from "@/ai/tasks/interpret";
 import { buttonId } from "@/channels/whatsapp/commands";
 import { copy } from "@/channels/whatsapp/copy";
+import { pick, withProfileLang } from "@/channels/whatsapp/lang";
 import { sendDraftCard } from "@/channels/whatsapp/cards";
 import { sendWa } from "@/channels/whatsapp/send";
 import { sendPushToUsers } from "@/channels/push";
@@ -181,11 +182,17 @@ async function sendCurrentCard(
     .single();
   if (!rev || rev.render_status !== "done") return;
   const { data: occ } = post.occasion_id
-    ? await ctx.db.from("occasions").select("name_hi").eq("id", post.occasion_id).single()
+    ? await ctx.db.from("occasions").select("name_hi, name_en").eq("id", post.occasion_id).single()
     : { data: null };
   await sendDraftCard(
     { ...wa, clock: ctx.clock },
-    { to, profileId, localDate: post.local_date, occasionName: occ?.name_hi ?? "", revision: rev },
+    {
+      to,
+      profileId,
+      localDate: post.local_date,
+      occasionName: pick(occ?.name_hi ?? "", occ?.name_en),
+      revision: rev,
+    },
   );
 }
 

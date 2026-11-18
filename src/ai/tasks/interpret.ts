@@ -28,7 +28,7 @@ export type InterpretAction = InterpretOutput["actions"][number];
 
 const SYSTEM = `You help an Indian public representative change a social-media post draft. You receive the current headline and
 caption, a request in Hindi, English or Hinglish, the representative's style profile, the allowed templates and the approved
-photos (with descriptive tags). Reply with JSON: a list of actions and a one-line Hindi summary of what you changed.
+photos (with descriptive tags). Reply with JSON: a list of actions and a one-line summary of what you changed, in the language of the current caption (Hindi or English).
 Allowed actions: rewrite_caption (new headline of at most 40 characters and new caption of at most 600 characters, same
 language as the current caption), swap_photo (an approvedPhotoId from the list), swap_template (an id from the allowed
 templates), skip_post (only if the person clearly asks to drop the post), clarify (a short question when the request is

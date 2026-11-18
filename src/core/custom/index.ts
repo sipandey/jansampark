@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { customWithAi, CUSTOM_PROMPT_VERSION } from "@/ai/tasks/custom";
 import { sendDraftCard } from "@/channels/whatsapp/cards";
 import { copy } from "@/channels/whatsapp/copy";
+import { pick } from "@/channels/whatsapp/lang";
 import { sendWa } from "@/channels/whatsapp/send";
 import { draftOccasionOnDemand } from "@/core/drafting/prepare";
 import { choosePhoto } from "@/core/drafting/photos";
@@ -308,14 +309,14 @@ export async function notifyReady(
     .eq("id", postId)
     .single();
   const { data: occ } = post?.occasion_id
-    ? await db.from("occasions").select("name_hi").eq("id", post.occasion_id).single()
+    ? await db.from("occasions").select("name_hi, name_en").eq("id", post.occasion_id).single()
     : { data: null };
   if (rev && rev.render_status === "done" && post)
     await sendDraftCard(wa, {
       to: profile.whatsapp_e164,
       profileId,
       localDate: post.local_date,
-      occasionName: occ?.name_hi ?? "",
+      occasionName: pick(occ?.name_hi ?? "", occ?.name_en),
       revision: rev,
     });
   else

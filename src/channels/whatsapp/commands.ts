@@ -5,11 +5,31 @@ const norm = (s: string) => {
   return t.replace(/[.!?।,\s]+$/g, "") || t; // a lone "?" stays "?"
 };
 
-const BRIEF = new Set(["brief", "आज", "आज की पोस्ट", "आज की पोस्ट देखें", "1"]);
+const BRIEF = new Set([
+  "brief",
+  "today",
+  "todays posts",
+  "today's posts",
+  "show today",
+  "posts",
+  "आज",
+  "आज की पोस्ट",
+  "आज की पोस्ट देखें",
+  "1",
+]);
 const LOGIN = new Set(["login", "लॉगिन", "लॉग इन", "लोगिन"]);
-const HELP = new Set(["help", "मदद", "सहायता", "?"]);
-const SHARED = new Set(["shared", "भेज दिया", "शेयर कर दिया", "भेज दी", "शेयर हो गया"]);
-const DONE = new Set(["done", "हो गया", "बस", "खत्म", "ख़त्म"]);
+const HELP = new Set(["help", "commands", "what can you do", "मदद", "सहायता", "?"]);
+const SHARED = new Set([
+  "shared",
+  "sent",
+  "i shared it",
+  "posted",
+  "भेज दिया",
+  "शेयर कर दिया",
+  "भेज दी",
+  "शेयर हो गया",
+]);
+const DONE = new Set(["done", "finished", "that's all", "हो गया", "बस", "खत्म", "ख़त्म"]);
 const APPROVE = new Set(["1", "approve", "मंज़ूर", "मंजूर", "ok", "ओके"]);
 const CHANGE = new Set(["2", "change", "बदलें", "बदलो", "बदलाव"]);
 const SKIP = new Set(["3", "skip", "छोड़ें", "छोड़ो", "छोड़ दें"]);
@@ -17,6 +37,8 @@ const SKIP = new Set(["3", "skip", "छोड़ें", "छोड़ो", "छ
 const MENU = new Set(["menu", "मेनू", "मेन्यू", "hi", "hello", "hey", "नमस्ते", "नमस्कार", "start"]);
 const PROFILE = new Set([
   "profile",
+  "my profile",
+  "edit profile",
   "प्रोफ़ाइल",
   "प्रोफाइल",
   "सेटअप",
@@ -26,6 +48,9 @@ const PROFILE = new Set([
 ]);
 const NEWPOST = new Set([
   "new post",
+  "create post",
+  "make a post",
+  "create a post",
   "नई पोस्ट",
   "पोस्ट बनाओ",
   "पोस्ट बनाएं",

@@ -1,4 +1,5 @@
 import { copy } from "@/channels/whatsapp/copy";
+import { profileLang, runWithLang, withProfileLang } from "@/channels/whatsapp/lang";
 import { sendWa } from "@/channels/whatsapp/send";
 import { buildOnDemandPost } from "@/core/custom";
 import { buildRecap } from "@/core/recaps";
@@ -83,7 +84,9 @@ export const handlers: Record<string, JobHandler> = {
       .single();
     if (ctx.wa && profile) {
       try {
-        await notifyBriefWhatsApp({ ...ctx.wa, clock: ctx.clock }, profile, date, count);
+        await withProfileLang(ctx.db, profileId, () =>
+          notifyBriefWhatsApp({ ...ctx.wa!, clock: ctx.clock }, profile, date, count),
+        );
       } catch (e) {
         log.warn("whatsapp brief failed; continuing with web push", {
           err: e instanceof Error ? e.message.slice(0, 100) : "error",
@@ -128,15 +131,18 @@ export const handlers: Record<string, JobHandler> = {
   /** D-024: a post or scene picture on demand (WhatsApp). Failures are explained to the owner, never silent. */
   async custom_post(job, ctx) {
     const p = payloads.custom_post.parse(job.payload);
-    const res = await buildOnDemandPost(ctx, {
-      profileId: p.profileId,
-      occasionId: p.occasionId ?? null,
-      topic: p.topic ?? null,
-      scene: p.scene,
-      userId: p.userId ?? null,
-      ref: p.ref,
-      notify: p.notify ?? null,
-    });
+    const lang = await profileLang(ctx.db, p.profileId);
+    const res = await runWithLang(lang, () =>
+      buildOnDemandPost(ctx, {
+        profileId: p.profileId,
+        occasionId: p.occasionId ?? null,
+        topic: p.topic ?? null,
+        scene: p.scene,
+        userId: p.userId ?? null,
+        ref: p.ref,
+        notify: p.notify ?? null,
+      }),
+    );
     if (res.ok || p.notify !== "whatsapp" || !ctx.wa) return;
     const { data: profile } = await ctx.db
       .from("profiles")
@@ -144,14 +150,15 @@ export const handlers: Record<string, JobHandler> = {
       .eq("id", p.profileId)
       .single();
     if (!profile?.whatsapp_e164) return;
-    const body =
+    const body = runWithLang(lang, () =>
       res.reason === "no_photo"
         ? copy.noPhotoForScene
         : res.reason === "budget"
           ? copy.sceneBudget
           : res.reason === "image_failed" || res.reason === "no_ai"
             ? copy.sceneFailed
-            : copy.onDemandFailed;
+            : copy.onDemandFailed,
+    );
     await sendWa(
       { ...ctx.wa, clock: ctx.clock },
       {
@@ -165,7 +172,12 @@ export const handlers: Record<string, JobHandler> = {
   /** M8 (FR10, AI3): pick 3-5 photos + caption + press note, create the recap post. */
   async build_recap(job, ctx) {
     const { recapId, notify } = payloads.build_recap.parse(job.payload);
-    await buildRecap(ctx, recapId, notify ?? null);
+    const { data: r } = await ctx.db
+      .from("recaps")
+      .select("profile_id")
+      .eq("id", recapId)
+      .maybeSingle();
+    await withProfileLang(ctx.db, r?.profile_id, () => buildRecap(ctx, recapId, notify ?? null));
   },
   /** AI4: tag a photo for matching (FR9). */
   async tag_photo(job, ctx) {

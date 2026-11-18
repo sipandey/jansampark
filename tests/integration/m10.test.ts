@@ -394,6 +394,85 @@ describe.skipIf(!live)("D-024: on-demand posts, scene pictures, WhatsApp profile
     }, 180_000);
   });
 
+  describe("English support", () => {
+    it("an English profile is answered in English (menu, profile, help, new post), English commands work, and switching language switches the replies", async () => {
+      await w.admin
+        .from("profiles")
+        .update({
+          primary_lang: "en",
+          name_en: "Rajesh Kumar",
+          designation_en: "MLA",
+          caption_langs: ["hi", "en"],
+        })
+        .eq("id", w.A1);
+      try {
+        fake.reset();
+        await say("menu");
+        const menu = fake.sent.at(-1) as {
+          interactive: {
+            body: { text: string };
+            action: { buttons: { reply: { title: string } }[] };
+          };
+        };
+        expect(menu.interactive.body.text).toContain("Hello Rajesh Kumar");
+        expect(menu.interactive.action.buttons.map((b) => b.reply.title)).toEqual([
+          "Today's posts",
+          "Create new post",
+          "My profile",
+        ]);
+        expect(menu.interactive.action.buttons.every((b) => [...b.reply.title].length <= 20)).toBe(
+          true,
+        );
+
+        fake.reset();
+        await say("help");
+        expect(texts()[0]).toContain("Jansampark – you can write:");
+        await say("my profile");
+        expect(texts().at(-1)).toContain("Designation: MLA");
+        await say("0");
+        expect(texts().at(-1)).toBe("Okay, cancelled.");
+
+        // the calendar list uses English occasion names
+        fake.reset();
+        await say("new post");
+        expect(texts()[0]).toContain("Which occasion should the post be for?");
+        expect(texts()[0]).toContain("Test day");
+        await say("0");
+
+        // switching to Hindi from the profile menu: the confirmation already arrives in Hindi
+        await say("profile");
+        await say("4");
+        fake.reset();
+        await say("1");
+        expect(texts()[0]).toBe("✅ सहेज लिया।");
+        expect(texts().at(-1)).toContain("आपकी प्रोफ़ाइल");
+        expect((await profile()).primary_lang).toBe("hi");
+        await say("0");
+
+        // an unregistered number gets both languages
+        fake.reset();
+        const other = `+916${String(Math.floor(Math.random() * 1e9)).padStart(9, "0")}`;
+        await handleInbound(
+          createWaDeps(w.admin, {
+            client: new WaClient(fake, "PHONE_ID"),
+            allowed: [other.slice(1)],
+            production: false,
+            briefTemplate: null,
+            loginTemplate: null,
+            appUrl: "http://x",
+          }),
+          ev({ type: "text" }, { text: "hi", from: other }),
+        );
+        await w.admin.from("wa_contacts").delete().eq("e164", other);
+        await w.admin.from("wa_messages").delete().eq("e164", other);
+        expect(texts()[0]).toContain("रजिस्टर नहीं");
+        expect(texts()[0]).toContain("not registered");
+      } finally {
+        await w.admin.from("profiles").update({ primary_lang: "hi" }).eq("id", w.A1);
+      }
+    }, 120_000);
+  });
+
   describe("WhatsApp: menu, profile setup, new post", () => {
     it("menu shows three buttons; profile setup edits name, designation and language directly", async () => {
       fake.reset();

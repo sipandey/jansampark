@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { createWaDeps } from "@/channels/whatsapp/deps";
 import { copy } from "@/channels/whatsapp/copy";
+import { profileLang, runWithLang } from "@/channels/whatsapp/lang";
 import { sendWa } from "@/channels/whatsapp/send";
 import { createDeviceLink } from "@/core/device-links";
 import { requireProfileRole, requireUser } from "@/lib/auth/session";
@@ -50,7 +51,12 @@ export async function POST(request: Request) {
               lang: wa.loginTemplate.lang,
               bodyParams: [url],
             }
-          : { kind: "text", body: copy.loginLink(url, cfg.DEVICE_LINK_TTL_MIN) },
+          : {
+              kind: "text",
+              body: runWithLang(await profileLang(db, profile.id), () =>
+                copy.loginLink(url, cfg.DEVICE_LINK_TTL_MIN),
+              ),
+            },
       });
       result = sent.sent ? { sent: true } : { sent: false, reason: sent.reason };
     }

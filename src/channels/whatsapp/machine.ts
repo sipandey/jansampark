@@ -19,6 +19,7 @@ import {
 } from "./commands";
 import { upcomingOccasions } from "@/core/custom/upcoming";
 import { copy } from "./copy";
+import { currentLang, pick, profileLang, runWithLang } from "./lang";
 import type { WaDeps } from "./deps";
 import { sendWa, type SendPurpose } from "./send";
 import type { InboundEvent } from "./types";
@@ -66,6 +67,18 @@ async function resolveContact(deps: WaDeps, ev: InboundEvent): Promise<Contact> 
 }
 
 export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<void> {
+  // The owner is answered in their profile's language (hi or en); unknown numbers get both.
+  const { data: p } = await deps.db
+    .from("profiles")
+    .select("primary_lang")
+    .eq("whatsapp_e164", ev.from)
+    .eq("active", true)
+    .limit(1)
+    .maybeSingle();
+  return runWithLang(p?.primary_lang === "en" ? "en" : "hi", () => handleInboundInner(deps, ev));
+}
+
+async function handleInboundInner(deps: WaDeps, ev: InboundEvent): Promise<void> {
   let contact = await resolveContact(deps, ev);
   const who = redactPhone(ev.from);
   const say = (purpose: SendPurpose, body: string, profileId = contact.profile_id) =>
@@ -77,7 +90,11 @@ export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<voi
     const ctx = (contact.state_context ?? {}) as { notice_date?: string };
     if (ctx.notice_date !== today) {
       await setState(deps, contact.e164, "idle", { notice_date: today });
-      await say("prompt", copy.notRegistered, null);
+      await say(
+        "prompt",
+        `${copy.notRegistered}\n${runWithLang("en", () => copy.notRegistered)}`,
+        null,
+      );
     }
     log.info("whatsapp message from an unregistered number", { from: who });
     return;
@@ -291,14 +308,18 @@ async function cardAction(
         .eq("id", post.current_revision_id)
         .single();
       const { data: occ } = post.occasion_id
-        ? await deps.db.from("occasions").select("name_hi").eq("id", post.occasion_id).single()
+        ? await deps.db
+            .from("occasions")
+            .select("name_hi, name_en")
+            .eq("id", post.occasion_id)
+            .single()
         : { data: null };
       if (cur && cur.render_status === "done")
         await sendDraftCard(deps, {
           to: ev.from,
           profileId: post.profile_id,
           localDate: post.local_date,
-          occasionName: occ?.name_hi ?? "",
+          occasionName: pick(occ?.name_hi ?? "", occ?.name_en),
           revision: cur,
         });
     }
@@ -593,7 +614,8 @@ export async function finalizeIdleRecaps(deps: WaDeps): Promise<number> {
     .select("*")
     .eq("state", "collecting_recap")
     .lt("state_expires_at", deps.clock().toISOString());
-  for (const c of data ?? []) await finalizeRecap(deps, c);
+  for (const c of data ?? [])
+    await runWithLang(await profileLang(deps.db, c.profile_id), () => finalizeRecap(deps, c));
   return data?.length ?? 0;
 }
 
@@ -615,7 +637,7 @@ const sayTo = (deps: WaDeps, contact: Contact, to: string, purpose: SendPurpose,
 async function sendMenu(deps: WaDeps, contact: Contact, ev: InboundEvent) {
   const { data: p } = await deps.db
     .from("profiles")
-    .select("name_hi")
+    .select("name_hi, name_en")
     .eq("id", contact.profile_id!)
     .single();
   await setState(deps, contact.e164, "idle", {});
@@ -625,7 +647,7 @@ async function sendMenu(deps: WaDeps, contact: Contact, ev: InboundEvent) {
     purpose: "prompt",
     payload: {
       kind: "buttons",
-      body: copy.menuBody(p?.name_hi ?? ""),
+      body: copy.menuBody(pick(p?.name_hi ?? "", p?.name_en)),
       buttons: [
         { id: "m:brief", title: copy.menuButtons.brief },
         { id: "m:new", title: copy.menuButtons.new },
@@ -658,9 +680,15 @@ async function startProfile(deps: WaDeps, contact: Contact, ev: InboundEvent) {
     ev.from,
     "prompt",
     copy.profileMenu({
-      name: p.name_hi || p.name_en || "—",
-      designation: p.designation_hi || p.designation_en || "—",
-      constituency: p.constituency_hi || p.constituency_en || "—",
+      name: pick(p.name_hi || p.name_en || "—", p.name_en || p.name_hi || "—"),
+      designation: pick(
+        p.designation_hi || p.designation_en || "—",
+        p.designation_en || p.designation_hi || "—",
+      ),
+      constituency: pick(
+        p.constituency_hi || p.constituency_en || "—",
+        p.constituency_en || p.constituency_hi || "—",
+      ),
       lang: p.primary_lang === "en" ? "English" : "हिंदी",
       photo,
     }),
@@ -734,8 +762,12 @@ async function profileFieldValue(
   } else {
     return void (await sayTo(deps, contact, ev.from, "help", copy.help));
   }
-  await sayTo(deps, contact, ev.from, "prompt", copy.fieldSaved);
-  await startProfile(deps, { ...contact, state: "idle" }, ev);
+  const newLang =
+    field === "lang" ? ((ev.text.trim() === "2" ? "en" : "hi") as "hi" | "en") : currentLang();
+  await runWithLang(newLang, async () => {
+    await sayTo(deps, contact, ev.from, "prompt", copy.fieldSaved);
+    await startProfile(deps, { ...contact, state: "idle" }, ev);
+  });
 }
 
 async function handleProfilePhoto(
@@ -777,7 +809,8 @@ async function startNewPost(deps: WaDeps, contact: Contact, ev: InboundEvent) {
     FLOW_MINUTES,
   );
   const lines = list.map(
-    (o, i) => `${i + 1}. ${o.name_hi} (${o.observed_on.slice(8)}/${o.observed_on.slice(5, 7)})`,
+    (o, i) =>
+      `${i + 1}. ${pick(o.name_hi, o.name_en)} (${o.observed_on.slice(8)}/${o.observed_on.slice(5, 7)})`,
   );
   await sayTo(deps, contact, ev.from, "prompt", copy.newPostIntro(lines));
 }

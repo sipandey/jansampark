@@ -5,6 +5,7 @@ import type { Json } from "@/lib/db/types";
 import { truncate, BODY_MAX } from "./client";
 import { buttonId } from "./commands";
 import { copy } from "./copy";
+import { pick } from "./lang";
 import type { WaDeps } from "./deps";
 import { sendWa, type SendResult } from "./send";
 
@@ -172,7 +173,7 @@ export async function sendBriefCards(
       to: t.to,
       profileId: t.profileId,
       localDate: t.date,
-      occasionName: item.occasion?.name_hi ?? "",
+      occasionName: pick(item.occasion?.name_hi ?? "", item.occasion?.name_en),
       revision: rev,
     });
     if (res.sent) cards++;

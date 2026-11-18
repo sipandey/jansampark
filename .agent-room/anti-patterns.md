@@ -35,3 +35,6 @@ Append a new entry every time:
 
 ## PostgREST embed `posts!inner(...)` from `revisions` is ambiguous
 `revisions` and `posts` reference each other (post_id and current_revision_id), so an embedded select fails with "more than one relationship". Query the two tables separately. Also: WhatsApp test events must use the +E.164 `from` the profile row stores, not the digits-only allowlist form.
+
+## Prettier reformats multi-line `new Set([...])`, so string-replace patches silently miss
+Again hit in commands.ts: a Python `.replace()` on `const PROFILE = new Set(["profile", ` matched nothing after Prettier had split the array over lines. Assert the pattern is present (`assert old in s`) before replacing, and re-run the affected tests.
