@@ -41,12 +41,12 @@ const hi = {
     lang: string;
     photo: string;
   }) =>
-    `आपकी प्रोफ़ाइल:\n• नाम: ${v.name}\n• पद: ${v.designation}\n• क्षेत्र: ${v.constituency}\n• भाषा: ${v.lang}\n• प्रोफ़ाइल फ़ोटो: ${v.photo}\n\nक्या बदलना है? नंबर भेजें:\n1 नाम\n2 पद (जैसे विधायक)\n3 क्षेत्र\n4 भाषा\n5 प्रोफ़ाइल फ़ोटो\n0 वापस`,
+    `आपकी प्रोफ़ाइल:\n• नाम: ${v.name}\n• पद: ${v.designation}\n• क्षेत्र: ${v.constituency}\n• पोस्ट की भाषा: ${v.lang}\n• प्रोफ़ाइल फ़ोटो: ${v.photo}\n\nक्या बदलना है? नंबर भेजें:\n1 नाम\n2 पद (जैसे विधायक)\n3 क्षेत्र\n4 पोस्ट की भाषा\n5 प्रोफ़ाइल फ़ोटो\n0 वापस`,
   askField: {
     name: "अपना नाम लिखें (पोस्टर पर यही दिखेगा)।",
     designation: "अपना पद लिखें (जैसे: विधायक, सांसद, पार्षद)।",
     constituency: "अपना क्षेत्र / वार्ड लिखें (जैसे: लखनऊ मध्य)।",
-    lang: "भाषा चुनें: 1 हिंदी, 2 English",
+    lang: "पोस्ट किस भाषा में बनें? 1 हिंदी, 2 English",
     photo: "अपनी एक साफ़ फ़ोटो भेजें (चेहरा साफ़ दिखे, सामने से)।",
   },
   fieldSaved: "✅ सहेज लिया।",
@@ -83,7 +83,7 @@ const hi = {
     '• "मेनू" – मुख्य मेनू',
     '• "आज" – आज की पोस्ट देखें',
     '• "नई पोस्ट" – किसी भी मौके या विषय की पोस्ट / AI तस्वीर बनवाएं',
-    '• "प्रोफ़ाइल" – नाम, पद, क्षेत्र, भाषा और प्रोफ़ाइल फ़ोटो बदलें',
+    '• "प्रोफ़ाइल" – नाम, पद, क्षेत्र, पोस्ट की भाषा और प्रोफ़ाइल फ़ोटो बदलें',
     '• "लॉगिन" – ऐप का लॉगिन लिंक पाएं',
     '• "भेज दिया" – पोस्ट शेयर हो गई',
     "• फ़ोटो भेजें – ऑफ़िस की मंज़ूरी के बाद इस्तेमाल होगी",
@@ -135,12 +135,12 @@ const en: Copy = {
   menuBody: (name) => `Hello ${name} 🙏 What would you like to do?`,
   menuButtons: { brief: "Today's posts", new: "Create new post", profile: "My profile" },
   profileMenu: (v) =>
-    `Your profile:\n• Name: ${v.name}\n• Designation: ${v.designation}\n• Area: ${v.constituency}\n• Language: ${v.lang}\n• Profile photo: ${v.photo}\n\nWhat do you want to change? Send a number:\n1 Name\n2 Designation (e.g. MLA)\n3 Area\n4 Language\n5 Profile photo\n0 Back`,
+    `Your profile:\n• Name: ${v.name}\n• Designation: ${v.designation}\n• Area: ${v.constituency}\n• Post language: ${v.lang}\n• Profile photo: ${v.photo}\n\nWhat do you want to change? Send a number:\n1 Name\n2 Designation (e.g. MLA)\n3 Area\n4 Post language\n5 Profile photo\n0 Back`,
   askField: {
     name: "Type your name (it will appear on the poster).",
     designation: "Type your designation (e.g. MLA, MP, Councillor).",
     constituency: "Type your constituency / ward (e.g. Lucknow Central).",
-    lang: "Choose a language: 1 हिंदी, 2 English",
+    lang: "Which language should posts be in? 1 हिंदी, 2 English",
     photo: "Send one clear photo of yourself (face clearly visible, front-facing).",
   },
   fieldSaved: "✅ Saved.",
@@ -183,7 +183,7 @@ const en: Copy = {
     '• "menu" – main menu',
     '• "today" – see today\'s posts',
     '• "new post" – a post or AI picture for any occasion or topic',
-    '• "profile" – change name, designation, area, language and profile photo',
+    '• "profile" – change name, designation, area, post language and profile photo',
     '• "login" – get the app login link',
     '• "sent" – the post has been shared',
     "• send a photo – used once your office approves it",

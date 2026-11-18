@@ -19,7 +19,7 @@ import {
 } from "./commands";
 import { upcomingOccasions } from "@/core/custom/upcoming";
 import { copy } from "./copy";
-import { currentLang, pick, profileLang, runWithLang } from "./lang";
+import { currentLang, detectLang, pick, profileLang, runWithLang } from "./lang";
 import type { WaDeps } from "./deps";
 import { sendWa, type SendPurpose } from "./send";
 import type { InboundEvent } from "./types";
@@ -67,7 +67,8 @@ async function resolveContact(deps: WaDeps, ev: InboundEvent): Promise<Contact> 
 }
 
 export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<void> {
-  // The owner is answered in their profile's language (hi or en); unknown numbers get both.
+  // Replies follow the language the owner writes in (Hindi or English commands both work); posts follow the profile's
+  // language setting. The chat language is remembered in the conversation state for buttons and digits (D-025).
   const { data: p } = await deps.db
     .from("profiles")
     .select("primary_lang")
@@ -75,7 +76,29 @@ export async function handleInbound(deps: WaDeps, ev: InboundEvent): Promise<voi
     .eq("active", true)
     .limit(1)
     .maybeSingle();
-  return runWithLang(p?.primary_lang === "en" ? "en" : "hi", () => handleInboundInner(deps, ev));
+  const { data: c } = await deps.db
+    .from("wa_contacts")
+    .select("state_context")
+    .eq("e164", ev.from)
+    .maybeSingle();
+  const ctx = (c?.state_context ?? {}) as Record<string, unknown>;
+  const said = detectLang(
+    ev.type === "text"
+      ? ev.text
+      : ev.type === "button"
+        ? ev.title
+        : ev.type === "image"
+          ? ev.caption
+          : null,
+  );
+  const stored = ctx.ui_lang === "en" || ctx.ui_lang === "hi" ? ctx.ui_lang : null;
+  const lang: "hi" | "en" = said ?? stored ?? (p?.primary_lang === "en" ? "en" : "hi");
+  if (c && p && said && said !== stored)
+    await deps.db
+      .from("wa_contacts")
+      .update({ state_context: nj({ ...ctx, ui_lang: said }) })
+      .eq("e164", ev.from);
+  return runWithLang(lang, () => handleInboundInner(deps, ev));
 }
 
 async function handleInboundInner(deps: WaDeps, ev: InboundEvent): Promise<void> {
@@ -92,7 +115,7 @@ async function handleInboundInner(deps: WaDeps, ev: InboundEvent): Promise<void>
       await setState(deps, contact.e164, "idle", { notice_date: today });
       await say(
         "prompt",
-        `${copy.notRegistered}\n${runWithLang("en", () => copy.notRegistered)}`,
+        `${runWithLang("hi", () => copy.notRegistered)}\n${runWithLang("en", () => copy.notRegistered)}`,
         null,
       );
     }
@@ -173,6 +196,12 @@ async function handleInboundInner(deps: WaDeps, ev: InboundEvent): Promise<void>
     await setState(deps, contact.e164, "idle", {});
     return void (await say("prompt", copy.cancelled));
   }
+  // In the number-menu states an explicit command ("menu", "profile", "new post") leaves the flow and runs.
+  if (["profile_menu", "newpost_pick", "awaiting_scene"].includes(contact.state)) {
+    if (command === "menu") return sendMenu(deps, contact, ev);
+    if (command === "profile") return startProfile(deps, contact, ev);
+    if (command === "newpost") return startNewPost(deps, contact, ev);
+  }
   if (contact.state === "profile_menu") return profileMenuChoice(deps, contact, ev);
   if (contact.state === "profile_field") return profileFieldValue(deps, contact, ev);
   if (contact.state === "newpost_pick") return newPostPick(deps, contact, ev);
@@ -238,7 +267,7 @@ async function setState(
     .from("wa_contacts")
     .update({
       state,
-      state_context: nj(context),
+      state_context: nj({ ...context, ui_lang: currentLang() }), // the chat language survives every state change
       state_expires_at: minutes
         ? new Date(deps.clock().getTime() + minutes * 60_000).toISOString()
         : null,
@@ -762,12 +791,8 @@ async function profileFieldValue(
   } else {
     return void (await sayTo(deps, contact, ev.from, "help", copy.help));
   }
-  const newLang =
-    field === "lang" ? ((ev.text.trim() === "2" ? "en" : "hi") as "hi" | "en") : currentLang();
-  await runWithLang(newLang, async () => {
-    await sayTo(deps, contact, ev.from, "prompt", copy.fieldSaved);
-    await startProfile(deps, { ...contact, state: "idle" }, ev);
-  });
+  await sayTo(deps, contact, ev.from, "prompt", copy.fieldSaved);
+  await startProfile(deps, { ...contact, state: "idle" }, ev);
 }
 
 async function handleProfilePhoto(

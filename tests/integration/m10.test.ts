@@ -394,18 +394,22 @@ describe.skipIf(!live)("D-024: on-demand posts, scene pictures, WhatsApp profile
     }, 180_000);
   });
 
-  describe("English support", () => {
-    it("an English profile is answered in English (menu, profile, help, new post), English commands work, and switching language switches the replies", async () => {
+  describe("English and Hindi commands (D-025)", () => {
+    it("replies follow the language the owner writes in (digits and buttons keep it) while posts follow the profile's post language", async () => {
       await w.admin
         .from("profiles")
         .update({
-          primary_lang: "en",
+          primary_lang: "hi",
           name_en: "Rajesh Kumar",
           designation_en: "MLA",
           caption_langs: ["hi", "en"],
         })
         .eq("id", w.A1);
+      await w.admin
+        .from("wa_contacts")
+        .upsert({ e164: PHONE, profile_id: w.A1, state: "idle", state_context: {} });
       try {
+        // English commands, Hindi post language: the chat is English
         fake.reset();
         await say("menu");
         const menu = fake.sent.at(-1) as {
@@ -428,26 +432,38 @@ describe.skipIf(!live)("D-024: on-demand posts, scene pictures, WhatsApp profile
         await say("help");
         expect(texts()[0]).toContain("Jansampark – you can write:");
         await say("my profile");
-        expect(texts().at(-1)).toContain("Designation: MLA");
+        expect(texts().at(-1)).toContain("Post language: हिंदी");
+        await say("3"); // a bare digit stays in English
+        expect(texts().at(-1)).toBe("Type your constituency / ward (e.g. Lucknow Central).");
         await say("0");
         expect(texts().at(-1)).toBe("Okay, cancelled.");
 
-        // the calendar list uses English occasion names
         fake.reset();
         await say("new post");
         expect(texts()[0]).toContain("Which occasion should the post be for?");
         expect(texts()[0]).toContain("Test day");
         await say("0");
 
-        // switching to Hindi from the profile menu: the confirmation already arrives in Hindi
-        await say("profile");
-        await say("4");
+        // the same owner, now typing Hindi: replies switch to Hindi even though the post language is unchanged
         fake.reset();
-        await say("1");
-        expect(texts()[0]).toBe("✅ सहेज लिया।");
-        expect(texts().at(-1)).toContain("आपकी प्रोफ़ाइल");
-        expect((await profile()).primary_lang).toBe("hi");
+        await say("मेनू");
+        const hiMenu = fake.sent.at(-1) as { interactive: { body: { text: string } } };
+        expect(hiMenu.interactive.body.text).toContain("नमस्ते");
+        await say("प्रोफ़ाइल");
+        await say("4");
+        expect(texts().at(-1)).toContain("पोस्ट किस भाषा में बनें");
+        await say("2"); // English posts; the chat stays Hindi
+        expect(texts().at(-2)).toBe("✅ सहेज लिया।");
+        expect(await profile()).toMatchObject({ primary_lang: "en" });
         await say("0");
+
+        // a button tap follows its own title's language
+        fake.reset();
+        await handleInbound(
+          waDeps(),
+          ev({ type: "button" }, { id: "m:profile", title: "My profile" }),
+        );
+        expect(texts()[0]).toContain("Your profile:");
 
         // an unregistered number gets both languages
         fake.reset();
@@ -516,7 +532,7 @@ describe.skipIf(!live)("D-024: on-demand posts, scene pictures, WhatsApp profile
       await say("प्रोफ़ाइल");
       await say("1");
       fake.reset();
-      await say("x");
+      await say("!");
       expect(texts()).toEqual([copy.fieldInvalid]);
       await say("0");
       expect((await profile()).name_hi).toBe("सुरेश यादव");
@@ -560,7 +576,10 @@ describe.skipIf(!live)("D-024: on-demand posts, scene pictures, WhatsApp profile
       const choice = fake.sent.at(-1) as { type: string };
       expect(choice.type).toBe("interactive");
       fake.reset();
-      await handleInbound(waDeps(), ev({ type: "button" }, { id: "s:plain", title: "x" }));
+      await handleInbound(
+        waDeps(),
+        ev({ type: "button" }, { id: "s:plain", title: "सामान्य टेम्पलेट" }),
+      );
       expect(texts()).toEqual([copy.generating]);
       const queued = (await jobs("custom:")).filter(
         (j) => (j.payload as { profileId: string }).profileId === w.A1,
