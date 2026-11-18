@@ -65,3 +65,12 @@ remove its folder from the `photos`, `posters` buckets.
 `pnpm db:seed` then `pnpm db:demo` creates two fictional profiles with three ready drafts each for today plus history.
 It writes global demo occasions dated today, which collide with the integration tests' "today" occasions: run it on the
 demo project only, or delete the `demo-*` occasions before `pnpm test`.
+
+## 11. Minute tick on Vercel Hobby (pg_cron)
+Hobby only runs a Vercel cron once a day, so the Supabase database calls the tick every minute: extensions `pg_cron` and
+`pg_net`, the bearer secret in Supabase Vault (`jansampark_cron_secret`), and the cron job `jansampark-tick`
+(`select net.http_get(url := 'https://<app>/api/jobs/tick', headers := ..., timeout_milliseconds := 55000)`).
+- Check: `select status_code, created from net._http_response order by created desc limit 5;` (expect 200 every minute).
+- Stop: `select cron.unschedule('jansampark-tick');`
+- After rotating `CRON_SECRET` (§6), update the vault secret: `select vault.update_secret(id, '<new>') from vault.secrets where name = 'jansampark_cron_secret';`
+- On Vercel Pro, drop this job and set `vercel.json` back to `* * * * *`.
