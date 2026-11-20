@@ -3,30 +3,40 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
+import { CheckCircleIcon, HourglassIcon, ShareIcon } from "./icons";
 
-// Low-fidelity design system from the wireframes: greyscale + one saffron accent, 48 px minimum targets,
-// icons always with text labels.
+// Stitch design system: navy primary, amber accent, 52 px targets, icons always with text labels.
 
 export { btn, btnPrimary, btnSecondary } from "./styles";
 
+// Stitch status pills: always icon + text, never colour alone.
 const STATUS_STYLE: Record<string, string> = {
-  draft: "bg-neutral-200 text-neutral-800",
-  approved: "bg-emerald-100 text-emerald-900",
-  shared: "bg-emerald-600 text-white",
-  skipped: "bg-neutral-100 text-neutral-500 line-through",
-  published: "bg-emerald-600 text-white",
+  draft: "border-amber-300 bg-amber-50 text-amber-900",
+  approved: "border-green-300 bg-green-50 text-green-800",
+  shared: "border-blue-200 bg-blue-50 text-blue-800",
+  skipped: "border-slate-300 bg-slate-100 text-slate-500 line-through",
+  published: "border-blue-200 bg-blue-50 text-blue-800",
+};
+const STATUS_ICON: Record<string, () => React.JSX.Element> = {
+  draft: () => <HourglassIcon size={14} />,
+  approved: () => <CheckCircleIcon size={14} />,
+  shared: () => <ShareIcon size={14} />,
+  skipped: () => <HourglassIcon size={14} />,
+  published: () => <ShareIcon size={14} />,
 };
 
 export function StatusChip({ status }: { status: string }) {
   const { t } = useT();
+  const Icon = STATUS_ICON[status] ?? STATUS_ICON.draft!;
   return (
     <span
       data-testid="status-chip"
       className={cn(
-        "inline-block rounded-full px-3 py-1 text-sm font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold",
         STATUS_STYLE[status] ?? STATUS_STYLE.draft,
       )}
     >
+      <Icon />
       {t(`status.${status}` as MessageKey)}
     </span>
   );
@@ -44,7 +54,7 @@ export function useToast() {
     <div
       role="status"
       data-testid="toast"
-      className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md rounded-xl bg-neutral-900 px-4 py-3 text-center text-base text-white shadow-lg"
+      className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md rounded-xl bg-slate-900 px-4 py-3 text-center text-base text-white shadow-lg"
     >
       {msg}
     </div>

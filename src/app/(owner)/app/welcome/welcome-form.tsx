@@ -2,10 +2,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { btnPrimary } from "@/components/ui/styles";
+import { Note, ScreenHeader } from "@/components/ui/screen";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
-const field = "h-12 w-full rounded-lg border border-neutral-300 px-3 text-lg";
+const field =
+  "min-h-[52px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base focus:border-[var(--accent)] focus:outline-none";
 
 export default function WelcomeForm({ regions }: { regions: { id: string; name: string }[] }) {
   const { t } = useT();
@@ -43,7 +45,7 @@ export default function WelcomeForm({ regions }: { regions: { id: string; name: 
   }
 
   const input = (k: keyof typeof v, label: string, lang: "hi" | "en", required = false) => (
-    <label className="flex flex-col gap-1 text-sm text-neutral-700">
+    <label className="flex flex-col gap-1 text-sm font-semibold text-slate-700">
       {label}
       <input
         id={`welcome-${k}`}
@@ -58,64 +60,83 @@ export default function WelcomeForm({ regions }: { regions: { id: string; name: 
   );
 
   return (
-    <main className="px-4 pb-16 pt-8">
-      <h1 className="text-2xl font-bold text-[var(--accent)]">{t("welcome.title")}</h1>
-      <p className="mt-2 text-neutral-700">{t("welcome.lede")}</p>
-      <form onSubmit={submit} className="mt-6 flex flex-col gap-4" data-testid="welcome-form">
-        {input("name_hi", t("profile.nameHi"), "hi", true)}
-        {input("name_en", t("profile.nameEn"), "en", true)}
-        {input("designation_hi", t("profile.designationHi"), "hi")}
-        {input("designation_en", t("profile.designationEn"), "en")}
-        {input("constituency_hi", t("profile.areaHi"), "hi")}
-        {input("constituency_en", t("profile.areaEn"), "en")}
-        <label className="flex flex-col gap-1 text-sm text-neutral-700">
-          {t("welcome.region")}
-          <select
-            id="welcome-region"
-            className={field}
-            value={v.region_id}
-            onChange={(e) => setV({ ...v, region_id: e.target.value })}
+    <main className="pb-16">
+      <ScreenHeader
+        kicker={t("welcome.step", { n: 1 })}
+        title={t("welcome.basics")}
+        help={t("welcome.lede")}
+      />
+      <div className="px-4 pt-5">
+        <div className="rounded-2xl border-2 border-slate-300 bg-slate-50 p-5 text-center">
+          <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold">
+            {t("welcome.badge")}
+          </span>
+          <h1 className="mt-3 text-2xl font-bold">{t("welcome.hero")}</h1>
+          <p className="mt-1 text-base text-slate-700">{t("welcome.heroBody")}</p>
+        </div>
+        <p className="mt-4 text-slate-700">
+          {t("welcome.title")}. {t("welcome.lede")}
+        </p>
+        <form onSubmit={submit} className="mt-5 flex flex-col gap-4" data-testid="welcome-form">
+          {input("name_hi", t("profile.nameHi"), "hi", true)}
+          {input("name_en", t("profile.nameEn"), "en", true)}
+          {input("designation_hi", t("profile.designationHi"), "hi")}
+          {input("designation_en", t("profile.designationEn"), "en")}
+          {input("constituency_hi", t("profile.areaHi"), "hi")}
+          {input("constituency_en", t("profile.areaEn"), "en")}
+          <label className="flex flex-col gap-1 text-sm font-semibold text-slate-700">
+            {t("welcome.region")}
+            <select
+              id="welcome-region"
+              className={field}
+              value={v.region_id}
+              onChange={(e) => setV({ ...v, region_id: e.target.value })}
+            >
+              {regions.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
+            </select>
+            <span className="text-neutral-600">{t("welcome.regionHint")}</span>
+          </label>
+          <fieldset>
+            <legend className="text-base font-semibold">{t("profile.postLang")}</legend>
+            <div className="mt-2 grid grid-cols-2 overflow-hidden rounded-xl border-2 border-slate-500">
+              {(["hi", "en"] as const).map((l) => (
+                <button
+                  type="button"
+                  key={l}
+                  aria-pressed={v.primary_lang === l}
+                  className={cn(
+                    "min-h-12 px-6 text-base font-medium",
+                    v.primary_lang === l ? "bg-[var(--accent)] text-white" : "bg-white",
+                  )}
+                  onClick={() => setV({ ...v, primary_lang: l })}
+                >
+                  {l === "hi" ? "हिंदी" : "English"}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <Note>{t("welcome.privacy")}</Note>
+          <Note tone="warn" title={t("welcome.safeTitle")}>
+            {t("welcome.safe")}
+          </Note>
+          {error && (
+            <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-900">
+              {t("welcome.error")}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={!ready || busy}
+            className={cn(btnPrimary, "min-h-14 text-lg")}
           >
-            {regions.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-          <span className="text-neutral-600">{t("welcome.regionHint")}</span>
-        </label>
-        <fieldset>
-          <legend className="text-base font-semibold">{t("profile.postLang")}</legend>
-          <div className="mt-2 inline-flex overflow-hidden rounded-xl border border-neutral-400">
-            {(["hi", "en"] as const).map((l) => (
-              <button
-                type="button"
-                key={l}
-                aria-pressed={v.primary_lang === l}
-                className={cn(
-                  "min-h-12 px-6 text-base font-medium",
-                  v.primary_lang === l ? "bg-[var(--accent)] text-white" : "bg-white",
-                )}
-                onClick={() => setV({ ...v, primary_lang: l })}
-              >
-                {l === "hi" ? "हिंदी" : "English"}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        {error && (
-          <p role="alert" className="rounded-lg bg-neutral-100 p-3">
-            {t("welcome.error")}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={!ready || busy}
-          className={cn(btnPrimary, "min-h-14 text-lg")}
-        >
-          {busy ? t("profile.saving") : t("welcome.submit")}
-        </button>
-      </form>
+            {busy ? t("profile.saving") : t("welcome.submit")}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }

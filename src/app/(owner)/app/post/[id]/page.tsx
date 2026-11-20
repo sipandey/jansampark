@@ -9,7 +9,7 @@ import PostView from "./post-view";
 
 export const dynamic = "force-dynamic";
 
-// Screens 3-5 — Post detail, approved state, change sheet.
+// Stitch 06/09/11 — review, approved + download, saved post with versions and activity.
 export default async function PostPage({
   params,
   searchParams,
@@ -35,6 +35,32 @@ export default async function PostPage({
       ])
     : [null, null];
   const { data: canApprove } = await ctx.db.rpc("can_approve", { p_profile: post.profile_id });
+  // Stitch 11: earlier versions and a plain activity log (created / approved / downloaded / shared). RLS-scoped reads;
+  // these are display-only, so a failed read just hides the section. No engagement numbers are invented.
+  const [revs, approvals, exportsLog] = await Promise.all([
+    ctx.db
+      .from("revisions")
+      .select("id, n, created_at, source")
+      .eq("post_id", post.id)
+      .order("n", { ascending: false }),
+    ctx.db.from("approvals").select("created_at").eq("revision_id", current.id).limit(1),
+    ctx.db
+      .from("export_events")
+      .select("kind, created_at")
+      .eq("post_id", post.id)
+      .eq("ok", true)
+      .in("kind", ["download", "share_sheet", "user_marked_shared"])
+      .order("created_at", { ascending: true }),
+  ]);
+  const activity: { kind: "created" | "approved" | "downloaded" | "shared"; at: string }[] = [
+    { kind: "created", at: (revs.data ?? []).at(-1)?.created_at ?? new Date().toISOString() },
+    ...(approvals.data ?? []).map((a) => ({ kind: "approved" as const, at: a.created_at })),
+    ...(exportsLog.data ?? []).map((e) => ({
+      kind: e.kind === "download" ? ("downloaded" as const) : ("shared" as const),
+      at: e.created_at,
+    })),
+  ];
+  const versions = (revs.data ?? []).map((r) => ({ id: r.id, n: r.n, at: r.created_at }));
   const role = ctx.profiles.find((p) => p.id === post.profile_id)?.role;
 
   return (
@@ -60,6 +86,8 @@ export default async function PostPage({
         canApprove={Boolean(canApprove)}
         canEdit={role === "owner" || role === "editor"}
         savedToast={saved === "1"}
+        versions={versions}
+        activity={activity}
       />
     </I18nProvider>
   );

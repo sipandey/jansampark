@@ -253,6 +253,27 @@ test.describe("owner PWA (mobile emulation, production build)", () => {
     ).toHaveLength(1);
   });
 
+  test("Stitch 06/09: review shows the checklist and the no-publish note; approving shows the download steps and a user-reported share is recorded (D-007)", async ({
+    page,
+  }) => {
+    const world = await makeWorld("stitch09");
+    await signInOwner(page, world);
+    await page.goto(`/app/post/${world.postId}`);
+    await expect(page.getByRole("heading", { name: "पोस्टर की समीक्षा करें" })).toBeVisible();
+    await expect(page.getByText(/जांच सूची/)).toBeVisible();
+    await expect(page.getByText(/अपने आप फेसबुक या WhatsApp पर पोस्ट नहीं होती/)).toBeVisible();
+    await expect(page.getByTestId("reported-share")).toHaveCount(0); // nothing to report before approval
+
+    await page.getByTestId("approve").click();
+    await expect(page.getByTestId("approved-strip")).toBeVisible();
+    await expect(page.getByText(/सोशल मीडिया पर कैसे लगाएं/)).toBeVisible();
+    await page.getByTestId("mark-shared").click();
+    await expect(page.getByTestId("status-chip")).toHaveText(/शेयर हुआ/);
+    const ev = (await db().from("export_events").select("kind, ok").eq("post_id", world.postId))
+      .data!;
+    expect(ev).toEqual([{ kind: "user_marked_shared", ok: true }]);
+  });
+
   test("AC3: a cancelled share keeps the post approved; a retried or duplicate export is one post with one event per attempt", async ({
     page,
   }) => {
@@ -388,7 +409,7 @@ test.describe("owner PWA (mobile emulation, production build)", () => {
     await expect(page.getByTestId("history")).toContainText("संविधान दिवस");
     await page.getByRole("link", { name: /^मंज़ूर$/ }).click();
     await page.waitForURL(/status=approved/);
-    await expect(page.getByText(/अभी कुछ नहीं है/)).toBeVisible();
+    await expect(page.getByTestId("history-empty")).toContainText(/अभी कोई पुरानी पोस्ट नहीं है/);
 
     await page.goto("/app/setup");
     await expect(page.getByText(/होम स्क्रीन पर जनसंपर्क जोड़ें/)).toBeVisible();

@@ -50,7 +50,7 @@ export default async function PhotosPage({
           </Link>
         </div>
         {welcome && (
-          <p className="mt-4 rounded-xl bg-orange-50 p-4 text-base" role="status">
+          <p className="mt-4 rounded-xl bg-slate-100 p-4 text-base" role="status">
             {t("photos.welcome")}
           </p>
         )}

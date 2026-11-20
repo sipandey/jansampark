@@ -24,6 +24,13 @@ export default async function NewPostPage({
     <I18nProvider locale={locale}>
       <NewPostForm
         profileId={ctx.profile.id}
+        profileName={locale === "hi" ? ctx.profile.name_hi : ctx.profile.name_en}
+        profileSub={[
+          locale === "hi" ? ctx.profile.designation_hi : ctx.profile.designation_en,
+          locale === "hi" ? ctx.profile.constituency_hi : ctx.profile.constituency_en,
+        ]
+          .filter(Boolean)
+          .join(", ")}
         occasions={list.map((o) => ({
           id: o.id,
           name: locale === "hi" ? o.name_hi : o.name_en,

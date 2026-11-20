@@ -22,7 +22,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-300 bg-white pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white shadow-lg pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto flex max-w-md">
         {NAV.map((n) => {
@@ -34,7 +34,7 @@ export function BottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm",
-                  active ? "font-bold text-[var(--accent)]" : "text-neutral-600",
+                  active ? "font-bold text-[var(--accent)]" : "text-slate-500",
                 )}
               >
                 <n.Icon />
@@ -60,7 +60,7 @@ export function ProfileSwitcher({
   const { t } = useT();
   return (
     <label className="sticky top-0 z-30 flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm">
-      <span className="text-neutral-600">{t("profile.switch")}</span>
+      <span className="text-slate-500">{t("profile.switch")}</span>
       <select
         className="h-12 flex-1 rounded-lg border border-neutral-300 bg-white px-2 text-base"
         value={current}
