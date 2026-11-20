@@ -61,3 +61,4 @@ have to re-derive it from scratch by reading git history.
 **Rejected:** Supabase third-party auth with Clerk tokens (every uuid user column and RLS policy would change); deleting the WhatsApp code.
 
 <!-- no-log: routine config change, Stitch MCP added at local scope outside the repo, no decision or anti-pattern worth recording -->
+<!-- no-log: ignored .claude/launch.json (local preview config) so it stops tripping the close-the-loop check -->

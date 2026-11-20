@@ -14,3 +14,6 @@ playwright-report/
 test-results/
 .vercel
 .env*
+
+# local preview-server config for the desktop app browser pane
+.claude/launch.json
