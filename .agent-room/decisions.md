@@ -53,3 +53,9 @@ have to re-derive it from scratch by reading git history.
 **Rejected:** a third-party multi-provider wrapper (another dependency between us and each API's features, e.g. Claude refusal fallbacks); OpenAI-compatible shims for Claude.
 
 <!-- no-log: routine change, no decision or anti-pattern worth recording -->
+
+### 2026-11-20 — Web-app-first pivot; Clerk in front of Supabase Auth
+
+**Decision:** WhatsApp is hidden from the product (code dormant, off without WA env); the owner web app gets parity (new post, photo upload, profile editing). Sign-in moves to Clerk with a server-side bridge to a Supabase user per Clerk user, so the schema and RLS stay unchanged.
+**Why:** Meta's WhatsApp policy risk for political users; the owner chose to focus on the web app and Clerk login.
+**Rejected:** Supabase third-party auth with Clerk tokens (every uuid user column and RLS policy would change); deleting the WhatsApp code.
