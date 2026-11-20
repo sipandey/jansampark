@@ -41,3 +41,6 @@ Again hit in commands.ts: a Python `.replace()` on `const PROFILE = new Set(["pr
 
 ## Importing plain constants from a "use client" module into a server component
 `btnPrimary` / `btnSecondary` lived in `src/components/ui/index.tsx` ("use client"). A server component that imports a non-component value from a client module gets a client reference, not the string, so `cn(btnPrimary, ...)` silently dropped the classes and server-rendered buttons (Today, Photos "Event recap") looked like plain text. Keep shared class strings and other constants in a plain module (`src/components/ui/styles.ts`); only components cross the client boundary.
+
+## A provider in the root layout puts its browser bundle on every page
+Wrapping the root layout in `<ClerkProvider>` added ~45 KB of JS to every owner screen and broke the 170 KB budget test. Mount providers only on the routes that render their UI (`components/clerk-shell.tsx`); server-side `auth()` works without the provider.

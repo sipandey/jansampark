@@ -2,6 +2,25 @@
 
 Latest first.
 
+## M11 — Web-app-first pivot and Clerk sign-in (D-027)
+
+**Status:** deployed to https://jansampark-ai.vercel.app with a Clerk development instance. The full sign-in round trip has not yet been done by a real person (👤 below).
+
+### Done
+- Landing page with value, how it works, pricing and sign-up; Clerk sign-in / sign-up pages.
+- `/auth/bridge`: Clerk user -> Supabase user (`clerk_identities`, migration 0014), Supabase session via one-time token; global sign-out.
+- Self-serve start: `/app/welcome` creates the person's own office and profile.
+- Owner app parity: new post (calendar occasion or own topic, plain or AI scene), photo upload and profile-photo choice, editable profile, upcoming occasions on an empty day, better History, icon tab bar, single-language labels.
+- Console: "Owner access" by email replaces the WhatsApp step and the WhatsApp login-link button.
+- WhatsApp switched off in production (WA_* env removed from Vercel; the webhook answers 401). Code and tests kept.
+- Tests: vitest 362 passed; Playwright 18 passed (run with Clerk off). Owner app first-load JS 160 KB.
+
+### Open questions / 👤
+- 👤 Sign in at /sign-in with the org-admin email (lands in the console) and sign up with a second email (lands on the welcome form) to confirm the bridge on the deployed app.
+- 👤 Choose sign-in methods in the Clerk dashboard (email code, Google, phone). Phone sign-in needs Clerk's SMS for India.
+- 👤 Production: a custom domain, then the Clerk production instance (`clerk deploy`).
+- Owner agent: billing (Razorpay / UPI AutoPay) and plan limits; analytics; landing copy review.
+
 ## M10 — Rich WhatsApp (D-024)
 
 **Status:** built and tested with fakes; a live image generation and a live WhatsApp round trip are still to be done by the human.
