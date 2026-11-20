@@ -40,7 +40,7 @@ describe("exports and sharing (AC3, D-007)", () => {
 describe("owner UI helpers", () => {
   it("interpolates variables in both languages", () => {
     expect(t("brief.ready", "hi", { n: 3 })).toContain("3");
-    expect(t("brief.ready", "en", { n: 3 })).toBe("3 posts ready");
+    expect(t("brief.ready", "en", { n: 3 })).toBe("Posts ready today: 3");
     expect(t("setup.notifBody", "en", { time: "06:30" })).toBe(
       "Get your posts at 06:30 every morning.",
     );
