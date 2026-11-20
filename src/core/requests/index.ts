@@ -277,6 +277,7 @@ export async function transcribeRequest(
   });
   if (!res.ok) {
     if (res.reason === "error") throw new Error("transcription failed; will retry"); // transient: the job retries with backoff
+    // "unavailable": the configured AI provider has no speech input (Claude) - the owner is asked to type instead.
     return fail(res.reason, { kind: "transcript" });
   }
   await db

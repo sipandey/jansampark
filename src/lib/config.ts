@@ -13,6 +13,19 @@ export const envSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: optional,
   SUPABASE_DB_PASSWORD: optional,
 
+  // LLM provider (D-026): switch by env only. Text tasks use LLM_PROVIDER; voice and scene pictures may use another
+  // provider (Claude has neither). Model ids override the provider defaults in src/ai/providers/index.ts.
+  LLM_PROVIDER: z.enum(["gemini", "openai", "anthropic"]).default("gemini"),
+  LLM_TRANSCRIBE_PROVIDER: optional.pipe(z.enum(["gemini", "openai", "anthropic"]).optional()),
+  LLM_IMAGE_PROVIDER: optional.pipe(z.enum(["gemini", "openai", "anthropic"]).optional()),
+  LLM_MODEL_TEXT: optional,
+  LLM_MODEL_TEXT_LITE: optional,
+  LLM_MODEL_TRANSCRIBE: optional,
+  LLM_MODEL_IMAGE: optional,
+  OPENAI_API_KEY: optional,
+  OPENAI_BASE_URL: optional,
+  ANTHROPIC_API_KEY: optional,
+
   GEMINI_API_KEY: optional,
   GEMINI_MODEL_TEXT: z.string().min(1).default("gemini-3.8-flash"),
   GEMINI_MODEL_TEXT_LITE: z.string().min(1).default("gemini-3.1-flash-lite"),

@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   TransportError,
   type AiTransport,
+  type TranscribeRequest,
   type TransportRequest,
   type TransportResponse,
 } from "@/ai/client";
@@ -18,6 +19,20 @@ export class FakeTransport implements AiTransport {
   enqueue(...replies: FakeReply[]) {
     this.queue.push(...replies);
     return this;
+  }
+
+  provider = "fake";
+
+  /** Like Gemini: transcription is a plain-text generate call with the audio as media. */
+  async transcribe(req: TranscribeRequest): Promise<TransportResponse> {
+    return this.generate({
+      model: req.model,
+      system: req.system,
+      input: "Transcribe this audio.",
+      json: false,
+      timeoutMs: req.timeoutMs,
+      media: [req.audio],
+    });
   }
 
   async generate(req: TransportRequest): Promise<TransportResponse> {

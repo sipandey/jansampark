@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Db } from "@/lib/db/service";
 import { istDate, systemClock, type Clock } from "@/lib/clock";
 import { log } from "@/lib/log";
-import { estimatePaise, estimateTokens, type Tier } from "./pricing";
+import { estimatePaise as basePrice, estimateTokens, type Rate, type Tier } from "./pricing";
 
 // The only door to Gemini (docs/06, CLAUDE.md rule 6): checks the profile's monthly budget BEFORE a paid
 // call, validates structured output with Zod (one retry, then caller falls back), retries 429/5xx once,
@@ -35,8 +35,21 @@ export interface ImageResponse {
   inputTokens?: number;
   outputTokens?: number;
 }
+export interface TranscribeRequest {
+  model: string;
+  system: string;
+  audio: { mime: string; base64: string };
+  timeoutMs: number;
+}
 export interface AiTransport {
+  /** Provider name for logs and pricing ("gemini" | "openai" | "anthropic" | "fake"). */
+  provider?: string;
   generate(req: TransportRequest): Promise<TransportResponse>;
+  /**
+   * Speech to text. Absent = the provider has no audio input (Claude): voice requests then ask the owner to type.
+   * Gemini implements it with `generate` + audio media; OpenAI with its transcription endpoint.
+   */
+  transcribe?(req: TranscribeRequest): Promise<TransportResponse>;
   /** Image generation (D-024): backgrounds and decoration only, never people. Absent on text-only fakes. */
   generateImage?(req: ImageRequest): Promise<ImageResponse>;
 }
@@ -78,7 +91,13 @@ export interface TaskSpec<T> {
 export interface AiClientDeps {
   db: Db;
   transport: AiTransport;
-  models: Record<Exclude<Tier, "image">, string> & { image?: string };
+  models: Record<Exclude<Tier, "image">, string> & {
+    image?: string;
+    /** A second model that can also transcribe (Gemini lite); omitted for providers where only one can. */
+    transcribeFallback?: string;
+  };
+  /** Per-tier price table for budget estimates (defaults to the Gemini placeholders in pricing.ts). */
+  rates?: Partial<Record<Tier, Rate>>;
   clock?: Clock;
   sleep?: (ms: number) => Promise<void>;
   timeoutMs?: number;
@@ -104,6 +123,11 @@ export class AiClient {
     this.sleep = deps.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
 
+  /** Estimated cost in paise with this client's provider rates. */
+  private price(tier: Tier, inputTokens: number, outputTokens: number): number {
+    return basePrice(tier, inputTokens, outputTokens, this.deps.rates?.[tier]);
+  }
+
   /** Month-to-date estimated spend for a profile, in paise. */
   async spentPaise(profileId: string): Promise<number> {
     const { data } = await this.deps.db
@@ -117,7 +141,7 @@ export class AiClient {
   async runTask<T>(spec: TaskSpec<T>): Promise<AiResult<T>> {
     const model = this.deps.models[spec.tier];
     const inputText = JSON.stringify(spec.input);
-    const estimate = estimatePaise(
+    const estimate = this.price(
       spec.tier,
       estimateTokens(spec.system + inputText) + (spec.media?.length ?? 0) * 1000, // rough: one downscaled image
       spec.maxOutputTokens ?? 800,
@@ -188,7 +212,7 @@ export class AiClient {
         });
         return { ok: false, reason: "error" };
       }
-      const cost = estimatePaise(
+      const cost = this.price(
         tier,
         res.inputTokens ?? estimateTokens(spec.system + prompt),
         res.outputTokens ?? estimateTokens(res.text),
@@ -223,14 +247,16 @@ export class AiClient {
     audio: { mime: string; base64: string };
     durationHintSeconds?: number;
   }): Promise<
-    { ok: true; text: string; model: string } | { ok: false; reason: "budget" | "error" | "empty" }
+    | { ok: true; text: string; model: string }
+    | { ok: false; reason: "budget" | "error" | "empty" | "unavailable" }
   > {
+    if (!this.deps.transport.transcribe) return { ok: false, reason: "unavailable" };
     const spec = {
       task: "transcribe" as const,
       profileId: input.profileId,
       tier: "transcribe" as const,
     };
-    const estimate = estimatePaise(
+    const estimate = this.price(
       "transcribe",
       Math.ceil((input.durationHintSeconds ?? 60) * 32) + 50,
       200,
@@ -248,23 +274,23 @@ export class AiClient {
     const tries: { model: string; tier: "transcribe" | "lite" }[] = [
       { model: this.deps.models.transcribe, tier: "transcribe" },
     ];
-    if (this.deps.models.lite !== this.deps.models.transcribe)
-      tries.push({ model: this.deps.models.lite, tier: "lite" });
+    const fb = this.deps.models.transcribeFallback;
+    if (fb && fb !== this.deps.models.transcribe) tries.push({ model: fb, tier: "lite" });
     for (const t of tries) {
       try {
-        const res = await this.call({
-          model: t.model,
-          system,
-          input: "Transcribe this audio.",
-          json: false,
-          timeoutMs: 60_000,
-          media: [input.audio],
-        });
+        const res = await this.withRetry(() =>
+          this.deps.transport.transcribe!({
+            model: t.model,
+            system,
+            audio: input.audio,
+            timeoutMs: 60_000,
+          }),
+        );
         const text = res.text.replace(/\s+/g, " ").trim();
         await this.record(
           spec as TaskSpec<unknown>,
           t.model,
-          estimatePaise(t.tier, res.inputTokens ?? 100, res.outputTokens ?? estimateTokens(text)),
+          this.price(t.tier, res.inputTokens ?? 100, res.outputTokens ?? estimateTokens(text)),
           res.inputTokens,
           res.outputTokens,
           text.length > 0,
@@ -303,7 +329,7 @@ export class AiClient {
     const model = this.deps.models.image;
     if (!model || !this.deps.transport.generateImage) return { ok: false, reason: "unavailable" };
     const spec = { task: "image" as const, profileId: input.profileId, tier: "image" as const };
-    const estimate = estimatePaise("image", estimateTokens(input.prompt) + 50, 1300);
+    const estimate = this.price("image", estimateTokens(input.prompt) + 50, 1300);
     const { data: p } = await this.deps.db
       .from("profiles")
       .select("ai_budget_paise")
@@ -320,7 +346,7 @@ export class AiClient {
       await this.record(
         spec as unknown as TaskSpec<unknown>,
         model,
-        estimatePaise(
+        this.price(
           "image",
           res.inputTokens ?? estimateTokens(input.prompt),
           res.outputTokens ?? 1300,
@@ -345,14 +371,18 @@ export class AiClient {
   }
 
   /** One retry with jitter on 429/5xx/timeout. */
-  private async call(req: TransportRequest): Promise<TransportResponse> {
+  private call(req: TransportRequest): Promise<TransportResponse> {
+    return this.withRetry(() => this.deps.transport.generate(req));
+  }
+
+  private async withRetry<T>(fn: () => Promise<T>): Promise<T> {
     try {
-      return await this.deps.transport.generate(req);
+      return await fn();
     } catch (e) {
       const status = e instanceof TransportError ? e.status : -1;
       if (status === 429 || status >= 500 || status === 0) {
         await this.sleep(jitter());
-        return this.deps.transport.generate(req);
+        return fn();
       }
       throw e;
     }

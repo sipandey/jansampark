@@ -74,3 +74,13 @@ Hobby only runs a Vercel cron once a day, so the Supabase database calls the tic
 - Stop: `select cron.unschedule('jansampark-tick');`
 - After rotating `CRON_SECRET` (§6), update the vault secret: `select vault.update_secret(id, '<new>') from vault.secrets where name = 'jansampark_cron_secret';`
 - On Vercel Pro, drop this job and set `vercel.json` back to `* * * * *`.
+
+## 12. Switching the AI provider
+Set in `.env.local` (dev) or Vercel env (production), then redeploy:
+- Gemini (default): `LLM_PROVIDER=gemini`, `GEMINI_API_KEY`.
+- OpenAI: `LLM_PROVIDER=openai`, `OPENAI_API_KEY` (optional `OPENAI_BASE_URL` for compatible servers).
+- Claude: `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`. Claude has no voice input or image generation: add
+  `LLM_TRANSCRIBE_PROVIDER=gemini` (or `openai`) and `LLM_IMAGE_PROVIDER=gemini` (or `openai`) with that provider's key.
+- Optional model overrides: `LLM_MODEL_TEXT`, `LLM_MODEL_TEXT_LITE`, `LLM_MODEL_TRANSCRIBE`, `LLM_MODEL_IMAGE`.
+Check with `pnpm tsx scripts/live/ai-smoke.ts` (text), `scripts/live/transcribe-smoke.ts <clip>` and `scripts/live/image-smoke.ts`.
+Usage of every provider lands in `ai_usage` with the model id; budget estimates use `PROVIDER_RATES` (placeholders, 👤 check).

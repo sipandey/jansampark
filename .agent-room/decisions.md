@@ -45,3 +45,9 @@ have to re-derive it from scratch by reading git history.
 **Decision:** on-demand AI pictures are generated from a text-only prompt (no people, faces, text) and the leader's approved photo is composited by the renderer. See D-024 in docs/12-decisions.md. The owner asked to send the photo to the model with a "do not alter" instruction; not built.
 **Why:** CLAUDE.md hard rule: never alter a real person's face; a prompt cannot guarantee that, compositing can.
 **Rejected:** photo-to-model editing (face drift / deepfake risk in election use).
+
+### 2026-11-20 — One AiTransport, three official SDKs, provider chosen by env
+
+**Decision:** Gemini, OpenAI and Claude sit behind `AiTransport` (`src/ai/providers/*`), chosen by `LLM_PROVIDER` with optional per-capability providers for voice and images. See D-026.
+**Why:** the owner wants to compare providers without code changes; budgets, validation and fallbacks stay in one place (`AiClient`).
+**Rejected:** a third-party multi-provider wrapper (another dependency between us and each API's features, e.g. Claude refusal fallbacks); OpenAI-compatible shims for Claude.
