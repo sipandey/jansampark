@@ -425,7 +425,7 @@ test.describe("owner PWA (mobile emulation, production build)", () => {
       name: "Jansampark",
       start_url: "/app",
       display: "standalone",
-      theme_color: "#c2410c",
+      theme_color: "#0f172a",
     });
     expect(manifest.icons.map((i: { purpose: string }) => i.purpose)).toContain("maskable");
     const sw = await request.get("/sw.js");

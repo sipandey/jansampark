@@ -374,7 +374,7 @@ export default function PostView(p: Props) {
             <div className="mt-3 flex justify-end">
               <Link
                 href={`/app/post/${p.postId}/edit`}
-                data-testid="edit-caption"
+                data-testid="edit-caption-link"
                 className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-slate-100 px-4 text-sm font-bold"
               >
                 {t("review.editCaption")}
