@@ -21,6 +21,12 @@ Append a new entry every time:
 
 <!-- Entries go below this line, newest first. -->
 
+### 2026-11-20 — Renaming a duplicate `data-testid` via a multi-line replace matched nothing
+
+**What happened:** the new "edit caption" link reused `data-testid="edit-caption"`, which the change sheet already uses; the AC2 e2e failed with a strict-mode violation. My rename script matched a two-line string that Prettier had already re-wrapped, so it did nothing and exited 0.
+**Root cause:** same as the earlier scripted-replace entries: no assertion that the pattern existed, and no grep afterwards.
+**Avoid:** when adding a testid, grep the repo for it first; after any scripted edit, grep for the expected result. Also: when a visual restyle changes a constant (theme colour), grep tests for the old value.
+
 ### 2026-11-17 — Scripted text patches silently not applied after Prettier
 
 **What happened:** twice (`claim_jobs` key prefix, and a test refactor) a `python str.replace` edit matched nothing because Prettier had already re-wrapped the target lines; the script still exited 0. The missing `p_key_prefix` made every "isolated" job test claim other files' jobs.
