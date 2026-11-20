@@ -1,3 +1,5 @@
+import { ownerEmails } from "@/core/profiles/owner";
+import { createServiceClient } from "@/lib/db/service";
 import { notFound } from "next/navigation";
 import { Wizard } from "@/components/console/wizard";
 import { samplesOf } from "@/core/profiles/style";
@@ -58,7 +60,7 @@ export default async function OnboardingPage({
           election_mode_from: p.election_mode_from ?? "",
           election_mode_to: p.election_mode_to ?? "",
         },
-        whatsapp_e164: p.whatsapp_e164 ?? "",
+        owner_email: (await ownerEmails(createServiceClient(), p.id))[0] ?? "",
         sampleCount: samplesOf(p.style_profile).length,
         approvedPhotos: approved ?? 0,
         pendingPhotos: pending ?? 0,

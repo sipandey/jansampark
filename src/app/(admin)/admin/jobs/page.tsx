@@ -1,3 +1,4 @@
+import { clerkEnabled, ensureBridged } from "@/lib/auth/clerk";
 import { redirect } from "next/navigation";
 import { createCookieClient } from "@/lib/db/server";
 import { createServiceClient } from "@/lib/db/service";
@@ -9,7 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminJobsPage() {
   const db = await createCookieClient();
   const { data: auth } = await db.auth.getUser();
-  if (!auth.user) redirect("/login");
+  await ensureBridged(Boolean(auth.user));
+  if (!auth.user) redirect(clerkEnabled() ? "/sign-in" : "/login");
   const { data: roles } = await db.from("org_members").select("role").eq("user_id", auth.user.id);
   if (!(roles ?? []).some((r) => r.role === "org_admin" || r.role === "support")) {
     return <main className="p-8 text-lg">No access.</main>;

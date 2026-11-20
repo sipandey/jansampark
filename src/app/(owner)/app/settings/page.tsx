@@ -4,6 +4,9 @@ import { I18nProvider } from "@/lib/i18n/client";
 import { getT } from "@/lib/i18n/server";
 import { loadOwnerContext } from "../context";
 import ProfileForm from "./profile-form";
+import { AccountButton } from "./account-button";
+import { ClerkShell } from "@/components/clerk-shell";
+import { clerkEnabled } from "@/lib/auth/clerk";
 import SettingsPanel from "./settings-panel";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +60,17 @@ export default async function SettingsPage() {
         )}
         <hr className="my-8 border-neutral-200" />
         <h2 className="text-xl font-bold">{t("settings.title")}</h2>
+        {clerkEnabled() && (
+          <section className="mb-6 flex items-center gap-3 rounded-xl border border-neutral-300 p-3">
+            <ClerkShell>
+              <AccountButton />
+            </ClerkShell>
+            <div>
+              <p className="font-semibold">{t("account.title")}</p>
+              <p className="text-sm text-neutral-600">{t("account.hint")}</p>
+            </div>
+          </section>
+        )}
         <SettingsPanel
           locale={locale}
           devices={(devices ?? []).map((d) => ({ id: d.id, label: d.device_label ?? "—" }))}

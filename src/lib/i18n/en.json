@@ -215,5 +215,14 @@
   "photos.uploadFailed": "The photo could not be uploaded.",
   "photos.makeProfile": "Make profile photo",
   "photos.isProfile": "Profile photo",
-  "photos.hint": "Clear, front-facing photos work best. They are used on posters only after you approve them."
+  "photos.hint": "Clear, front-facing photos work best. They are used on posters only after you approve them.",
+  "welcome.title": "Welcome! Set up your profile",
+  "welcome.lede": "This appears with your name on every poster. You can change it later in the Profile tab.",
+  "welcome.region": "Your district / area",
+  "welcome.regionHint": "Festivals and local occasions for this area will come to your posts.",
+  "welcome.submit": "Create profile",
+  "welcome.error": "The profile could not be created. Please try again.",
+  "photos.welcome": "Now add one clear photo of yourself and approve it. Your posts are made with this photo.",
+  "account.title": "Account",
+  "account.hint": "Sign out and account settings"
 }

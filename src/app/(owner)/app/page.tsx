@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { buildBrief } from "@/core/brief";
 import { upcomingOccasions } from "@/core/custom/upcoming";
 import { PlusIcon } from "@/components/ui/icons";
@@ -20,6 +21,7 @@ export const dynamic = "force-dynamic";
 export default async function TodayPage() {
   const ctx = await loadOwnerContext();
   const { locale, t } = await getT();
+  if (ctx && !ctx.profiles.length) redirect("/app/welcome"); // self-serve: first set up the profile
   if (!ctx?.profile) return <main className="p-6 text-lg">{t("brief.empty")}</main>;
   const { profile } = ctx;
   const date = istDate(new Date());

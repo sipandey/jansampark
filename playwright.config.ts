@@ -29,5 +29,8 @@ export default defineConfig({
     url: `http://localhost:${PORT}/offline`,
     reuseExistingServer: false,
     timeout: 60_000,
+    // The browser suites sign in with Supabase sessions directly (device links, staff passwords): run without Clerk
+    // (D-027). Clerk itself is covered by its own manual check; an empty secret switches it off at runtime.
+    env: { CLERK_SECRET_KEY: "" },
   },
 });

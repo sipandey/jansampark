@@ -3,6 +3,12 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      clerk_identities: {
+        Row: { clerk_user_id: string; user_id: string; created_at: string };
+        Insert: { clerk_user_id: string; user_id: string; created_at?: string };
+        Update: { clerk_user_id?: string; user_id?: string; created_at?: string };
+        Relationships: [];
+      };
       ai_usage: {
         Row: {
           created_at: string;
@@ -1081,6 +1087,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      auth_user_id_by_email: { Args: { p_email: string }; Returns: string };
       can_approve: { Args: { p_profile: string }; Returns: boolean };
       can_approve_as: { Args: { p_profile: string; p_user: string }; Returns: boolean };
       claim_jobs: {

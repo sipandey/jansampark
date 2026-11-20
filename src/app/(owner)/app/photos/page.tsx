@@ -11,7 +11,12 @@ export const dynamic = "force-dynamic";
 
 // Photos: the owner adds photos from the phone, approves or retires them, picks the profile photo, starts a recap.
 // Uploaded photos stay pending until approved (AC8); only approved photos ever reach a poster.
-export default async function PhotosPage() {
+export default async function PhotosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ welcome?: string }>;
+}) {
+  const { welcome } = await searchParams;
   const ctx = await loadOwnerContext();
   const { locale, t } = await getT();
   if (!ctx?.profile) return <main className="p-6 text-lg">{t("photos.empty")}</main>;
@@ -44,6 +49,11 @@ export default async function PhotosPage() {
             {t("brief.recap")}
           </Link>
         </div>
+        {welcome && (
+          <p className="mt-4 rounded-xl bg-orange-50 p-4 text-base" role="status">
+            {t("photos.welcome")}
+          </p>
+        )}
         <PhotoGrid
           profileId={ctx.profile.id}
           profilePhotoId={prof?.profile_photo_id ?? null}

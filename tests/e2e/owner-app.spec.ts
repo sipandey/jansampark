@@ -396,7 +396,7 @@ test.describe("owner PWA (mobile emulation, production build)", () => {
     await expect(page.getByRole("link", { name: /अभी नहीं|आगे बढ़ें/ })).toBeVisible();
 
     await page.goto("/app/settings");
-    await page.getByRole("button", { name: "English" }).click();
+    await page.getByTestId("app-language").getByRole("button", { name: "English" }).click();
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
 
     const manifest = await (await request.get("/manifest.webmanifest")).json();

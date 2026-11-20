@@ -43,33 +43,41 @@ export function RunPlanButton({ profileIds }: { profileIds: string[] }) {
   );
 }
 
-/** Profile header action (wireframe 12): send the owner a one-time login link on WhatsApp. */
-export function SendLoginButton({ profileId }: { profileId: string }) {
+/** Profile header (D-027): who can sign in as the owner, and a way to give a representative access by email. */
+export function OwnerAccess({ profileId, emails }: { profileId: string; emails: string[] }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   return (
-    <div className="flex flex-col items-end gap-1">
-      <button
-        className={secondaryBtn}
-        data-testid="send-login"
-        onClick={async () => {
-          const res = await api<{ sent: boolean; reason?: string; devLink?: string }>(
-            "POST",
-            "/api/device-links",
-            { profileId },
-          );
-          setMsg(
-            !res.ok || !res.data
-              ? (res.error?.message ?? ct("common.error"))
-              : res.data.sent
-                ? ct("wa.sent")
-                : ct("wa.notSent", { reason: res.data.reason ?? "unknown" }),
-          );
+    <div className="flex flex-col items-end gap-2" data-testid="owner-access">
+      <p className="text-sm text-neutral-700">
+        {ct("owner.title")}: {emails.length ? emails.join(", ") : ct("owner.none")}
+      </p>
+      <form
+        className="flex gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const res = await api("POST", `/api/profiles/${profileId}/owner`, { email });
+          setMsg(res.ok ? ct("owner.saved") : (res.error?.message ?? ct("common.error")));
+          if (res.ok) {
+            setEmail("");
+            router.refresh();
+          }
         }}
       >
-        {ct("profile.loginLink")}
-      </button>
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="name@example.com"
+          className="h-12 rounded-lg border border-neutral-300 px-3"
+          data-testid="owner-email-add"
+        />
+        <button className={secondaryBtn}>{ct("owner.save")}</button>
+      </form>
       {msg && (
-        <p className="max-w-xs text-right text-sm text-neutral-700" data-testid="login-msg">
+        <p className="max-w-xs text-right text-sm text-neutral-700" data-testid="owner-msg">
           {msg}
         </p>
       )}

@@ -17,7 +17,7 @@ export default function SettingsPanel({
   const router = useRouter();
   return (
     <div className="mt-6 flex flex-col gap-6">
-      <section>
+      <section data-testid="app-language">
         <h2 className="text-lg font-bold">{t("settings.language")}</h2>
         <div className="mt-2 inline-flex overflow-hidden rounded-xl border border-neutral-400">
           {(["hi", "en"] as const).map((l) => (

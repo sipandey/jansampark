@@ -23,7 +23,8 @@ export interface WizardProfile {
   onboarding_step: string;
   basics: BasicsValue;
   regions: RegionsValue;
-  whatsapp_e164: string;
+  /** Owner sign-in email (D-027); replaces the WhatsApp number step. */
+  owner_email: string;
   sampleCount: number;
   approvedPhotos: number;
   pendingPhotos: number;
@@ -75,7 +76,7 @@ export function Wizard({
     },
   );
   const [samples, setSamples] = useState("");
-  const [whatsapp, setWhatsapp] = useState(profile?.whatsapp_e164 ?? "");
+  const [ownerEmail, setOwnerEmail] = useState(profile?.owner_email ?? "");
   const [counts, setCounts] = useState({
     approved: profile?.approvedPhotos ?? 0,
     pending: profile?.pendingPhotos ?? 0,
@@ -84,7 +85,6 @@ export function Wizard({
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [loginMsg, setLoginMsg] = useState<string | null>(null);
   const reached = useMemo(() => (profile ? stepIndex(profile.onboarding_step) : -1), [profile]);
   const idx = STEPS.indexOf(step);
 
@@ -161,10 +161,14 @@ export function Wizard({
       return res.ok ? advance("whatsapp") : fail(res.error?.message);
     }
     if (step === "whatsapp") {
-      const res = await api("PATCH", `/api/profiles/${profileId}`, {
-        whatsapp_e164: whatsapp.trim() ? whatsapp.trim() : null,
-        step: "whatsapp",
-      });
+      // Step id kept for saved progress; it now gives the representative sign-in access by email.
+      if (ownerEmail.trim()) {
+        const r = await api("POST", `/api/profiles/${profileId}/owner`, {
+          email: ownerEmail.trim(),
+        });
+        if (!r.ok) return fail(r.error?.message);
+      }
+      const res = await api("PATCH", `/api/profiles/${profileId}`, { step: "whatsapp" });
       return res.ok ? advance("review") : fail(res.error?.message);
     }
     if (step === "review") {
@@ -174,25 +178,6 @@ export function Wizard({
       return;
     }
     void next;
-  }
-
-  async function sendLogin() {
-    if (!profileId) return;
-    setLoginMsg(null);
-    if (whatsapp.trim())
-      await api("PATCH", `/api/profiles/${profileId}`, { whatsapp_e164: whatsapp.trim() });
-    const res = await api<{ sent: boolean; reason?: string; devLink?: string }>(
-      "POST",
-      "/api/device-links",
-      { profileId },
-    );
-    if (!res.ok || !res.data) return setLoginMsg(res.error?.message ?? ct("common.error"));
-    setLoginMsg(
-      res.data.sent
-        ? ct("wa.sent")
-        : ct("wa.notSent", { reason: res.data.reason ?? "unknown" }) +
-            (res.data.devLink ? ` ${ct("wa.devLink", { url: res.data.devLink })}` : ""),
-    );
   }
 
   async function refreshCounts() {
@@ -313,33 +298,17 @@ export function Wizard({
           </Field>
         )}
         {step === "whatsapp" && (
-          <div className="flex flex-col gap-4">
-            <Field label={ct("field.whatsapp")} hint={ct("wa.hint")}>
-              <input
-                className={field}
-                inputMode="tel"
-                placeholder="+919876543210"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                data-testid="whatsapp"
-              />
-            </Field>
-            <div>
-              <button
-                type="button"
-                className={secondaryBtn}
-                onClick={() => void sendLogin()}
-                data-testid="send-login"
-              >
-                {ct("wa.send")}
-              </button>
-              {loginMsg && (
-                <p className="mt-2 text-sm text-neutral-800" data-testid="login-msg">
-                  {loginMsg}
-                </p>
-              )}
-            </div>
-          </div>
+          <Field label={ct("field.ownerEmail")} hint={ct("owner.hint")}>
+            <input
+              className={field}
+              type="email"
+              inputMode="email"
+              placeholder="name@example.com"
+              value={ownerEmail}
+              onChange={(e) => setOwnerEmail(e.target.value)}
+              data-testid="owner-email"
+            />
+          </Field>
         )}
         {step === "review" && (
           <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-base" data-testid="review">
@@ -363,8 +332,8 @@ export function Wizard({
             <dd>{ct("review.photos", { n: counts.approved })}</dd>
             <dt className="text-neutral-600">{ct("step.style")}</dt>
             <dd>{counts.samples}</dd>
-            <dt className="text-neutral-600">{ct("field.whatsapp")}</dt>
-            <dd>{whatsapp || "—"}</dd>
+            <dt className="text-neutral-600">{ct("field.ownerEmail")}</dt>
+            <dd>{ownerEmail || "—"}</dd>
           </dl>
         )}
       </section>

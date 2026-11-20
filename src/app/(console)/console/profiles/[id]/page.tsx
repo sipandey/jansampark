@@ -1,3 +1,4 @@
+import { ownerEmails } from "@/core/profiles/owner";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { buildBrief } from "@/core/brief";
@@ -10,7 +11,7 @@ import {
   ApproveOnBehalf,
   CalendarOverrides,
   MembersPanel,
-  SendLoginButton,
+  OwnerAccess,
   SettingsForm,
 } from "@/components/console/panels";
 import { PhotoLibrary } from "@/components/console/photo-library";
@@ -91,7 +92,7 @@ export default async function ProfilePage({
             {!p.active && <Chip tone="held">inactive</Chip>}
           </div>
         </div>
-        <SendLoginButton profileId={id} />
+        <OwnerAccess profileId={id} emails={await ownerEmails(createServiceClient(), id)} />
       </header>
 
       <nav className="mt-6 flex gap-1 border-b border-neutral-300" aria-label="profile tabs">

@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { createCookieClient } from "@/lib/db/server";
 import type { Database } from "@/lib/db/types";
 import { getLocale } from "@/lib/i18n/server";
+import { ensureBridged } from "@/lib/auth/clerk";
 
 type ProfileRow = Pick<
   Database["public"]["Tables"]["profiles"]["Row"],
@@ -25,6 +26,7 @@ export const PROFILE_COOKIE = "js_profile";
 export async function loadOwnerContext() {
   const db = await createCookieClient();
   const { data } = await db.auth.getUser();
+  await ensureBridged(Boolean(data.user)); // D-027: Clerk sign-in, then a Supabase session for the same person
   if (!data.user) return null;
   const locale = await getLocale();
   const { data: mine } = await db.rpc("my_profiles");

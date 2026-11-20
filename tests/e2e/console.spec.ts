@@ -19,7 +19,7 @@ test.describe("consultant console (desktop emulation, production build)", () => 
     const editor = await makeStaff(orgId, "editor");
     await signInStaff(context, editor);
     const started = Date.now();
-    const phone = `+9198${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+    const ownerEmail = `e2e-owner-${Math.floor(Math.random() * 1e9)}@example.test`;
 
     await page.goto("/console");
     await expect(page.getByTestId("profiles-table")).toBeVisible();
@@ -65,11 +65,9 @@ test.describe("consultant console (desktop emulation, production build)", () => 
       );
     await page.getByTestId("save-continue").click();
 
-    // 5 WhatsApp & login (a number outside the allowlist is never messaged: the guard refuses)
+    // 5 Owner access: the representative's email (D-027: they sign in with Clerk using it)
     await expect(page.getByTestId("step-whatsapp")).toBeVisible();
-    await page.getByTestId("whatsapp").fill(phone);
-    await page.getByTestId("send-login").click();
-    await expect(page.getByTestId("login-msg")).toContainText(/Not sent|Login link sent/);
+    await page.getByTestId("owner-email").fill(ownerEmail);
     await page.getByTestId("save-continue").click();
 
     // 6 Review → Finish
@@ -89,7 +87,6 @@ test.describe("consultant console (desktop emulation, production build)", () => 
       name_en: "Sunita Devi",
       onboarding_step: "done",
       region_ids: ["IN-MH-PUN"],
-      whatsapp_e164: phone,
       brief_time: "07:00:00",
       primary_lang: "hi",
     });
@@ -119,7 +116,18 @@ test.describe("consultant console (desktop emulation, production build)", () => 
 
     // the profile page
     await expect(page.getByRole("heading", { name: /Sunita Devi/ })).toBeVisible();
-    await expect(page.getByTestId("send-login")).toBeVisible();
+    await expect(page.getByTestId("owner-access")).toContainText(ownerEmail);
+    const ownerId = (await admin.rpc("auth_user_id_by_email", { p_email: ownerEmail })).data!;
+    expect(
+      (
+        await admin
+          .from("profile_members")
+          .select("role, can_approve")
+          .eq("profile_id", profileId)
+          .eq("user_id", ownerId)
+      ).data,
+    ).toEqual([{ role: "owner", can_approve: true }]);
+
     await page.getByRole("link", { name: "Photos" }).click();
     await expect(page.getByTestId("photo-card")).toHaveCount(0); // default filter is Pending: both are approved
     await page.getByRole("tab", { name: "Approved" }).click();
@@ -309,7 +317,7 @@ test.describe("consultant console (desktop emulation, production build)", () => 
     await page.getByTestId("member-email").fill(email);
     await page.getByTestId("add-member").click();
     await expect(page.getByTestId("members")).toContainText(email);
-    await expect(page.getByTestId("members")).toContainText("Owner (signs in by WhatsApp link)"); // synthetic address hidden
+    await expect(page.getByTestId("members")).toContainText("Owner (signs in with email)"); // synthetic address hidden
     const { data: users } = await sb.auth.admin.listUsers({ perPage: 1000 });
     const invited = users.users.find((u) => u.email === email);
     if (invited) await sb.auth.admin.deleteUser(invited.id);
