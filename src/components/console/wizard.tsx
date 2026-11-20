@@ -311,7 +311,10 @@ export function Wizard({
           </Field>
         )}
         {step === "review" && (
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-base" data-testid="review">
+          <dl
+            className="grid grid-cols-1 gap-x-8 gap-y-1 text-base sm:grid-cols-2 sm:gap-y-3"
+            data-testid="review"
+          >
             <dt className="text-neutral-600">{ct("field.nameEn")}</dt>
             <dd className="font-semibold">
               {basics.name_en} / {basics.name_hi}

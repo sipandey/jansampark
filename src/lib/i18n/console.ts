@@ -5,6 +5,7 @@ const C = {
   "nav.calendar": "Calendar",
   "nav.jobs": "Jobs",
   "nav.settings": "Settings",
+  "nav.ownerApp": "Owner app",
   "home.title": "Profiles",
   "home.profiles": "Profiles",
   "home.pending": "Pending approvals",

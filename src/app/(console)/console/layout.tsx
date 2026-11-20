@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createCookieClient } from "@/lib/db/server";
+import { createCookieClient, sessionUser } from "@/lib/db/server";
 import { clerkEnabled, ensureBridged } from "@/lib/auth/clerk";
 import { ct } from "@/lib/i18n/console";
 import { SignOutButton } from "./sign-out";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 /** Staff area: email-OTP session, left sidebar (wireframes 11-15). Owners and strangers never see it. */
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const db = await createCookieClient();
-  const { data } = await db.auth.getUser();
+  const { data } = await sessionUser();
   await ensureBridged(Boolean(data.user));
   if (!data.user) redirect(clerkEnabled() ? "/sign-in" : "/login");
   const [{ data: org }, { data: mine }] = await Promise.all([
@@ -28,15 +28,18 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   const showJobs = roles.includes("org_admin") || roles.includes("support");
 
   const link =
-    "flex min-h-12 items-center rounded-lg px-4 text-base font-medium text-neutral-800 hover:bg-neutral-200";
+    "flex min-h-12 shrink-0 items-center whitespace-nowrap rounded-lg px-4 text-base font-medium text-neutral-800 hover:bg-neutral-200";
   return (
     <ClerkShell>
-      <div className="flex min-h-dvh bg-white text-neutral-900">
-        <aside className="flex w-60 shrink-0 flex-col border-r border-neutral-300 bg-neutral-100 p-4">
-          <Link href="/console" className="mb-6 px-2 text-xl font-bold text-[var(--accent)]">
+      <div className="flex min-h-dvh flex-col bg-white text-neutral-900 md:flex-row">
+        <aside className="flex w-full shrink-0 flex-col gap-2 border-b border-neutral-300 bg-neutral-100 p-3 md:w-60 md:border-b-0 md:border-r md:p-4">
+          <Link href="/console" className="px-2 text-xl font-bold text-[var(--accent)] md:mb-6">
             जनसंपर्क
           </Link>
-          <nav aria-label="console" className="flex flex-1 flex-col gap-1">
+          <nav
+            aria-label="console"
+            className="-mx-1 flex flex-1 gap-1 overflow-x-auto md:mx-0 md:flex-col"
+          >
             <Link href="/console" className={link}>
               {ct("nav.profiles")}
             </Link>
@@ -51,10 +54,15 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
             <Link href="/console/settings" className={link}>
               {ct("nav.settings")}
             </Link>
+            {(mine ?? []).length > 0 && (
+              <Link href="/app" className={link}>
+                {ct("nav.ownerApp")}
+              </Link>
+            )}
           </nav>
           <SignOutButton clerk={clerkEnabled()} />
         </aside>
-        <div className="min-w-0 flex-1 overflow-x-auto">{children}</div>
+        <div className="min-w-0 flex-1">{children}</div>
       </div>
     </ClerkShell>
   );

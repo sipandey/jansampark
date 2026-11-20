@@ -50,3 +50,9 @@ Again hit in commands.ts: a Python `.replace()` on `const PROFILE = new Set(["pr
 
 ## A provider in the root layout puts its browser bundle on every page
 Wrapping the root layout in `<ClerkProvider>` added ~45 KB of JS to every owner screen and broke the 170 KB budget test. Mount providers only on the routes that render their UI (`components/clerk-shell.tsx`); server-side `auth()` works without the provider.
+
+## loading.tsx above a page that calls notFound() turns its 404 into a 200
+A loading boundary streams the page, and once streaming has started Next.js can no longer set the status, so `notFound()` renders the 404 UI with HTTP 200 (AC1 tests caught it). Put `loading.tsx` only next to pages that never call `notFound()`, not at a segment root above them.
+
+## Vercel functions in iad1 against a Supabase project in Tokyo
+Every server render made several sequential Supabase calls across the Pacific, so each tap took seconds. Pin the function region next to the database (`vercel.json` `regions`), and dedupe per-request auth calls with React `cache()`.

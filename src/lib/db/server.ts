@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { getConfig } from "@/lib/config";
 import type { Db } from "./service";
 import type { Database } from "./types";
@@ -38,3 +39,9 @@ export function createBearerClient(authorization: string): Db {
     global: { headers: { Authorization: authorization } },
   });
 }
+
+/**
+ * The signed-in Supabase user, verified once per request (React `cache`): layouts and pages ask for it separately,
+ * and each `getUser()` is a network round trip to Supabase Auth.
+ */
+export const sessionUser = cache(async () => (await createCookieClient()).auth.getUser());

@@ -18,7 +18,7 @@ import { PhotoLibrary } from "@/components/console/photo-library";
 import { Chip } from "@/components/console/ui";
 import { addDays, istDate } from "@/lib/clock";
 import { formatDate } from "@/lib/dates";
-import { createCookieClient } from "@/lib/db/server";
+import { createCookieClient, sessionUser } from "@/lib/db/server";
 import { createServiceClient } from "@/lib/db/service";
 import { ct, type ConsoleKey } from "@/lib/i18n/console";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,7 @@ export default async function ProfilePage({
   if (!p) notFound();
   if (p.onboarding_step !== "done") redirect(`/console/profiles/${id}/onboarding`);
   const today = istDate(new Date());
-  const { data: auth } = await db.auth.getUser();
+  const { data: auth } = await sessionUser();
   const user = auth.user;
   if (!user) redirect("/login"); // the layout redirects too, but pages render in parallel with it
   const { data: orgRoles } = await db.from("org_members").select("role").eq("user_id", user.id);
@@ -66,7 +66,7 @@ export default async function ProfilePage({
   const { url, key } = publicSupabase();
 
   return (
-    <main className="p-8">
+    <main className="p-4 md:p-8">
       <header className="flex items-start justify-between gap-6">
         <div className="flex items-center gap-5">
           <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-neutral-200">
@@ -199,7 +199,7 @@ async function TodayTab({ profileId, today }: { profileId: string; today: string
       </p>
     );
   return (
-    <ul className="grid grid-cols-4 gap-5" data-testid="today-grid">
+    <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4" data-testid="today-grid">
       {items.map((i) => {
         const r = i.revision!;
         const pp = r.poster_paths as Record<string, string> | null;
@@ -258,24 +258,31 @@ async function HistoryTab({ profileId }: { profileId: string }) {
   const page = await listHistory(db, profileId, { limit: 50 });
   if (!page.items.length) return <p className="py-12 text-center text-neutral-600">—</p>;
   return (
-    <table className="w-full max-w-4xl border-collapse text-left" data-testid="history-table">
-      <tbody>
-        {page.items.map((i) => (
-          <tr key={i.postId} className="border-b border-neutral-200">
-            <td className="py-3 pr-4 text-sm text-neutral-600">{formatDate(i.localDate, "en")}</td>
-            <td className="py-3 pr-4 font-medium">{i.occasion?.name_en ?? "—"}</td>
-            <td className="py-3 pr-4">
-              <Chip tone={i.status}>{ct(`common.status.${i.status}` as ConsoleKey)}</Chip>
-            </td>
-            <td className="py-3 text-right">
-              <Link className="underline" href={`/console/posts/${i.postId}`}>
-                {ct("table.open")}
-              </Link>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="overflow-x-auto">
+      <table
+        className="min-w-[40rem] w-full max-w-4xl border-collapse text-left"
+        data-testid="history-table"
+      >
+        <tbody>
+          {page.items.map((i) => (
+            <tr key={i.postId} className="border-b border-neutral-200">
+              <td className="py-3 pr-4 text-sm text-neutral-600">
+                {formatDate(i.localDate, "en")}
+              </td>
+              <td className="py-3 pr-4 font-medium">{i.occasion?.name_en ?? "—"}</td>
+              <td className="py-3 pr-4">
+                <Chip tone={i.status}>{ct(`common.status.${i.status}` as ConsoleKey)}</Chip>
+              </td>
+              <td className="py-3 text-right">
+                <Link className="underline" href={`/console/posts/${i.postId}`}>
+                  {ct("table.open")}
+                </Link>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

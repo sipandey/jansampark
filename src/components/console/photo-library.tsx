@@ -108,7 +108,10 @@ export function PhotoLibrary({
       {photos && photos.length === 0 && (
         <p className="py-12 text-center text-neutral-600">{ct("photos.empty")}</p>
       )}
-      <ul className="mt-4 grid grid-cols-4 gap-4" data-testid="photo-grid">
+      <ul
+        className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4"
+        data-testid="photo-grid"
+      >
         {(photos ?? []).map((p) => (
           <li
             key={p.id}

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { sourcesOf, type OccasionRow } from "@/core/calendar/types";
 import { addDays, istDate } from "@/lib/clock";
-import { createCookieClient } from "@/lib/db/server";
+import { createCookieClient, sessionUser } from "@/lib/db/server";
 import { t } from "@/lib/i18n";
 import OccasionActions from "./occasion-actions";
 
@@ -86,7 +86,7 @@ function Table({ rows, canReview }: { rows: OccasionRow[]; canReview: boolean })
 
 export default async function CalendarPage() {
   const db = await createCookieClient();
-  const { data: auth } = await db.auth.getUser();
+  const { data: auth } = await sessionUser();
   if (!auth.user) redirect("/login");
 
   const { data: memberships } = await db

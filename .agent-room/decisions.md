@@ -70,3 +70,5 @@ have to re-derive it from scratch by reading git history.
 **Decision:** navy/amber Stitch tokens replace the saffron wireframe tokens; shared `ScreenHeader`, `ListenPill`, `Note`; the extra screen states from the design (review checklist, download steps, user-reported share, progress/recovery, versions and activity, empty states) are built on existing routes. "मैंने शेयर कर दिया" records `user_marked_shared`, never "published". See D-028.
 **Why:** the owner designed the UX in Stitch and asked for it implemented; all of it is achievable with existing exports, revisions and approvals data.
 **Rejected:** new reason enum for change requests and a brand-colour column (design-only fields, would need a data-model change); admin side-by-side comparison (no product feature behind it).
+
+<!-- no-log: the uncommitted files in this checkout predate this e2e fix turn (not edited by it); the testid pitfall is already logged in anti-patterns.md -->

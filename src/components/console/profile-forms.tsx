@@ -46,7 +46,7 @@ export function BasicsFields({
   const set = <K extends keyof BasicsValue>(k: K, v: BasicsValue[K]) =>
     onChange({ ...value, [k]: v });
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label={ct("field.nameHi")}>
         <input
           className={field}
@@ -176,7 +176,7 @@ export function RegionsFields({
           ))}
         </div>
       </fieldset>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={ct("field.electionFrom")}>
           <input
             className={field}

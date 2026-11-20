@@ -1,6 +1,6 @@
 import { clerkEnabled, ensureBridged } from "@/lib/auth/clerk";
 import { redirect } from "next/navigation";
-import { createCookieClient } from "@/lib/db/server";
+import { createCookieClient, sessionUser } from "@/lib/db/server";
 import { createServiceClient } from "@/lib/db/service";
 import RetryButton from "./retry-button";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // Admin: failed jobs with a retry action (docs/10 M4). Support and org_admin only.
 export default async function AdminJobsPage() {
   const db = await createCookieClient();
-  const { data: auth } = await db.auth.getUser();
+  const { data: auth } = await sessionUser();
   await ensureBridged(Boolean(auth.user));
   if (!auth.user) redirect(clerkEnabled() ? "/sign-in" : "/login");
   const { data: roles } = await db.from("org_members").select("role").eq("user_id", auth.user.id);

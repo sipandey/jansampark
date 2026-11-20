@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
-import { createCookieClient } from "@/lib/db/server";
+import { cache } from "react";
+import { createCookieClient, sessionUser } from "@/lib/db/server";
 import type { Database } from "@/lib/db/types";
 import { getLocale } from "@/lib/i18n/server";
 import { ensureBridged } from "@/lib/auth/clerk";
@@ -20,12 +21,12 @@ type ProfileRow = Pick<
 export const PROFILE_COOKIE = "js_profile";
 
 /**
- * Session + profile for owner screens. Everything is read through the caller's RLS-scoped client, so a profile
+ * Session + profile for owner screens, once per request (React `cache`: the layout and the page share it). Everything is read through the caller's RLS-scoped client, so a profile
  * the user cannot access simply does not exist here (AC1). Returns null when nobody is signed in.
  */
-export async function loadOwnerContext() {
+export const loadOwnerContext = cache(async function loadOwnerContext() {
   const db = await createCookieClient();
-  const { data } = await db.auth.getUser();
+  const { data } = await sessionUser();
   await ensureBridged(Boolean(data.user)); // D-027: Clerk sign-in, then a Supabase session for the same person
   if (!data.user) return null;
   const locale = await getLocale();
@@ -45,4 +46,4 @@ export async function loadOwnerContext() {
     profile = row;
   }
   return { db, user: data.user, locale, profiles, profile };
-}
+});

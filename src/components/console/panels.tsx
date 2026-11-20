@@ -49,12 +49,12 @@ export function OwnerAccess({ profileId, emails }: { profileId: string; emails: 
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   return (
-    <div className="flex flex-col items-end gap-2" data-testid="owner-access">
+    <div className="flex flex-col items-start gap-2 md:items-end" data-testid="owner-access">
       <p className="text-sm text-neutral-700">
         {ct("owner.title")}: {emails.length ? emails.join(", ") : ct("owner.none")}
       </p>
       <form
-        className="flex gap-2"
+        className="flex flex-wrap gap-2"
         onSubmit={async (e) => {
           e.preventDefault();
           const res = await api("POST", `/api/profiles/${profileId}/owner`, { email });
@@ -163,7 +163,7 @@ export function SettingsForm({
       <BasicsFields value={basics} onChange={setBasics} />
       <RegionsFields value={regions} regions={regionOptions} onChange={setRegions} />
       {canAdmin && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex min-h-12 items-center gap-3 text-base font-semibold">
             <input
               type="checkbox"
@@ -259,7 +259,7 @@ export function MembersPanel({
       </ul>
       {canAdmin ? (
         <form
-          className="mt-6 grid grid-cols-4 items-end gap-3"
+          className="mt-6 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4"
           onSubmit={async (e) => {
             e.preventDefault();
             const res = await api("POST", `/api/profiles/${profileId}/members`, {
@@ -337,47 +337,51 @@ export function CalendarOverrides({
   if (!rows.length) return <p className="text-neutral-600">{ct("cal.empty")}</p>;
   return (
     <div className="max-w-4xl">
-      <table className="w-full border-collapse text-left text-base">
-        <tbody>
-          {rows.map((r) => (
-            <tr
-              key={r.id}
-              className={cn(
-                "border-b border-neutral-200",
-                r.value === "exclude" && "text-neutral-500",
-              )}
-            >
-              <td className="py-3 pr-4">
-                <p className="font-medium">{r.name}</p>
-                <p className="text-sm text-neutral-600">
-                  {r.date} · {r.category}
-                </p>
-              </td>
-              <td className="py-3 pr-4 text-sm">
-                {r.matches ? ct("cal.matches") : ct("cal.noMatch")}
-              </td>
-              <td className="py-3">
-                <select
-                  className={field}
-                  value={r.value}
-                  aria-label={r.name}
-                  onChange={(e) =>
-                    setRows((cur) =>
-                      cur.map((x) =>
-                        x.id === r.id ? { ...x, value: e.target.value as OverrideRow["value"] } : x,
-                      ),
-                    )
-                  }
-                >
-                  <option value="auto">{ct("cal.auto")}</option>
-                  <option value="include">{ct("cal.include")}</option>
-                  <option value="exclude">{ct("cal.exclude")}</option>
-                </select>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="overflow-x-auto">
+        <table className="min-w-[40rem] w-full border-collapse text-left text-base">
+          <tbody>
+            {rows.map((r) => (
+              <tr
+                key={r.id}
+                className={cn(
+                  "border-b border-neutral-200",
+                  r.value === "exclude" && "text-neutral-500",
+                )}
+              >
+                <td className="py-3 pr-4">
+                  <p className="font-medium">{r.name}</p>
+                  <p className="text-sm text-neutral-600">
+                    {r.date} · {r.category}
+                  </p>
+                </td>
+                <td className="py-3 pr-4 text-sm">
+                  {r.matches ? ct("cal.matches") : ct("cal.noMatch")}
+                </td>
+                <td className="py-3">
+                  <select
+                    className={field}
+                    value={r.value}
+                    aria-label={r.name}
+                    onChange={(e) =>
+                      setRows((cur) =>
+                        cur.map((x) =>
+                          x.id === r.id
+                            ? { ...x, value: e.target.value as OverrideRow["value"] }
+                            : x,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="auto">{ct("cal.auto")}</option>
+                    <option value="include">{ct("cal.include")}</option>
+                    <option value="exclude">{ct("cal.exclude")}</option>
+                  </select>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="mt-4 flex items-center gap-4">
         <button
           className={primaryBtn}

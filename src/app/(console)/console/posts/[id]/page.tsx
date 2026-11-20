@@ -42,11 +42,11 @@ export default async function ConsolePostPage({ params }: { params: Promise<{ id
   const nOf = new Map(revisions.map((r) => [r.id, r.n]));
 
   return (
-    <main className="p-8">
+    <main className="p-4 md:p-8">
       <Link href={`/console/profiles/${post.profile_id}`} className="text-base underline">
         {ct("post.back")}
       </Link>
-      <div className="mt-4 grid grid-cols-[22rem_1fr] gap-8">
+      <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-[22rem_1fr]">
         <div>
           <div className="aspect-square overflow-hidden rounded-xl border border-neutral-300 bg-neutral-200">
             {poster && (
