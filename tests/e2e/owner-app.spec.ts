@@ -386,7 +386,7 @@ test.describe("owner PWA (mobile emulation, production build)", () => {
 
     await page.getByRole("link", { name: /इतिहास/ }).click();
     await expect(page.getByTestId("history")).toContainText("संविधान दिवस");
-    await page.getByRole("link", { name: /मंज़ूर \(Approved\)/ }).click();
+    await page.getByRole("link", { name: /^मंज़ूर$/ }).click();
     await page.waitForURL(/status=approved/);
     await expect(page.getByText(/अभी कुछ नहीं है/)).toBeVisible();
 

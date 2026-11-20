@@ -51,3 +51,5 @@ have to re-derive it from scratch by reading git history.
 **Decision:** Gemini, OpenAI and Claude sit behind `AiTransport` (`src/ai/providers/*`), chosen by `LLM_PROVIDER` with optional per-capability providers for voice and images. See D-026.
 **Why:** the owner wants to compare providers without code changes; budgets, validation and fallbacks stay in one place (`AiClient`).
 **Rejected:** a third-party multi-provider wrapper (another dependency between us and each API's features, e.g. Claude refusal fallbacks); OpenAI-compatible shims for Claude.
+
+<!-- no-log: routine change, no decision or anti-pattern worth recording -->

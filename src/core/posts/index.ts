@@ -10,6 +10,9 @@ export interface HistoryItem {
   localDate: string;
   occasion: { name_hi: string; name_en: string } | null;
   revisionId: string | null;
+  /** Title for posts without an occasion (topic posts, recaps). */
+  headline: string | null;
+  captionStart: string | null;
   posterPaths: Record<string, string> | null;
 }
 
@@ -53,7 +56,7 @@ export async function listHistory(
       ? db.from("occasions").select("id, name_hi, name_en").in("id", occIds)
       : Promise.resolve({ data: [] }),
     revIds.length
-      ? db.from("revisions").select("id, poster_paths").in("id", revIds)
+      ? db.from("revisions").select("id, poster_paths, headline, caption").in("id", revIds)
       : Promise.resolve({ data: [] }),
   ]);
   const occ = new Map((occs ?? []).map((o) => [o.id, o]));
@@ -66,6 +69,11 @@ export async function listHistory(
       localDate: p.local_date,
       occasion: p.occasion_id ? (occ.get(p.occasion_id) ?? null) : null,
       revisionId: p.current_revision_id,
+      headline: (p.current_revision_id ? rev.get(p.current_revision_id)?.headline : null) ?? null,
+      captionStart:
+        (p.current_revision_id ? rev.get(p.current_revision_id)?.caption : null)
+          ?.split("\n")[0]
+          ?.slice(0, 90) ?? null,
       posterPaths:
         (p.current_revision_id
           ? (rev.get(p.current_revision_id)?.poster_paths as Record<string, string> | null)

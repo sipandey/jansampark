@@ -2,21 +2,23 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { ClockIcon, HomeIcon, ImageIcon, UserIcon } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n";
 
-const NAV: { href: string; key: MessageKey; icon: string }[] = [
-  { href: "/app", key: "nav.today", icon: "🏠" },
-  { href: "/app/history", key: "nav.history", icon: "🕘" },
-  { href: "/app/photos", key: "nav.photos", icon: "🖼️" },
-  { href: "/app/settings", key: "nav.settings", icon: "⚙️" },
+const NAV: { href: string; key: MessageKey; Icon: () => React.JSX.Element }[] = [
+  { href: "/app", key: "nav.today", Icon: HomeIcon },
+  { href: "/app/history", key: "nav.history", Icon: ClockIcon },
+  { href: "/app/photos", key: "nav.photos", Icon: ImageIcon },
+  { href: "/app/settings", key: "nav.profile", Icon: UserIcon },
 ];
 
 /** Bottom navigation on the main screens only; the post screens have their own sticky action bar. */
 export function BottomNav() {
   const path = usePathname();
   const { t } = useT();
-  if (path.startsWith("/app/post/") || path.startsWith("/app/setup")) return null;
+  if (path.startsWith("/app/post/") || path.startsWith("/app/setup") || path.startsWith("/app/new"))
+    return null;
   return (
     <nav
       aria-label="main"
@@ -35,7 +37,7 @@ export function BottomNav() {
                   active ? "font-bold text-[var(--accent)]" : "text-neutral-600",
                 )}
               >
-                <span aria-hidden="true">{n.icon}</span>
+                <n.Icon />
                 {t(n.key)}
               </Link>
             </li>

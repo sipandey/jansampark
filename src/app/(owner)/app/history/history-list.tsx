@@ -4,12 +4,15 @@ import { useState } from "react";
 import { btnSecondary, StatusChip } from "@/components/ui";
 import { formatDate } from "@/lib/dates";
 import { useT } from "@/lib/i18n/client";
+import { ImageIcon } from "@/components/ui/icons";
 
 interface Item {
   postId: string;
   status: string;
   localDate: string;
   occasion: { name_hi: string; name_en: string } | null;
+  headline?: string | null;
+  captionStart?: string | null;
   thumbUrl: string | null;
 }
 
@@ -64,7 +67,8 @@ export default function HistoryList({
                   href={`/app/post/${r.postId}`}
                   className="flex min-h-16 items-center gap-3 rounded-xl border border-neutral-300 p-2 active:bg-neutral-50"
                 >
-                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-neutral-200">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-200 text-neutral-400">
+                    {!r.thumbUrl && <ImageIcon />}
                     {r.thumbUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -79,8 +83,13 @@ export default function HistoryList({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-base font-semibold">
-                      {locale === "hi" ? (r.occasion?.name_hi ?? "") : (r.occasion?.name_en ?? "")}
+                      {(locale === "hi" ? r.occasion?.name_hi : r.occasion?.name_en) ||
+                        r.headline ||
+                        t("history.untitled")}
                     </p>
+                    {r.captionStart && (
+                      <p className="truncate text-sm text-neutral-700">{r.captionStart}</p>
+                    )}
                     <p className="text-sm text-neutral-600">
                       {formatDate(date, locale, { day: "numeric", month: "short" })}
                     </p>

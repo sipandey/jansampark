@@ -1,27 +1,64 @@
+import { signedUrl } from "@/core/storage";
+import { createServiceClient } from "@/lib/db/service";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getT } from "@/lib/i18n/server";
 import { loadOwnerContext } from "../context";
+import ProfileForm from "./profile-form";
 import SettingsPanel from "./settings-panel";
 
 export const dynamic = "force-dynamic";
 
-// Settings: language, brief time (read-only, set by the office), notification devices, install/notification setup.
+// Profile & settings: what appears on the posters (editable by the owner), then app language, devices and setup.
 export default async function SettingsPage() {
   const ctx = await loadOwnerContext();
   const { locale, t } = await getT();
   if (!ctx) return null;
-  const { data: devices } = await ctx.db
-    .from("push_subscriptions")
-    .select("id, device_label, created_at")
-    .eq("user_id", ctx.user.id)
-    .order("created_at");
+  const svc = createServiceClient();
+  const [{ data: devices }, { data: p }] = await Promise.all([
+    ctx.db
+      .from("push_subscriptions")
+      .select("id, device_label, created_at")
+      .eq("user_id", ctx.user.id)
+      .order("created_at"),
+    ctx.profile
+      ? ctx.db.from("profiles").select("*").eq("id", ctx.profile.id).single()
+      : Promise.resolve({ data: null }),
+  ]);
+  const { data: photo } = p?.profile_photo_id
+    ? await svc
+        .from("photos")
+        .select("storage_path, status")
+        .eq("id", p.profile_photo_id)
+        .maybeSingle()
+    : { data: null };
+  const photoUrl = photo ? await signedUrl(svc, "photos", photo.storage_path) : null;
   return (
     <I18nProvider locale={locale}>
-      <main className="px-4 pt-6">
-        <h1 className="text-2xl font-bold text-[var(--accent)]">{t("settings.title")}</h1>
+      <main className="px-4 pb-24 pt-6">
+        <h1 className="text-2xl font-bold text-[var(--accent)]">{t("profile.title")}</h1>
+        {p && (
+          <section className="mt-5">
+            <ProfileForm
+              profile={{
+                id: p.id,
+                name_hi: p.name_hi,
+                name_en: p.name_en,
+                designation_hi: p.designation_hi ?? "",
+                designation_en: p.designation_en ?? "",
+                constituency_hi: p.constituency_hi ?? "",
+                constituency_en: p.constituency_en ?? "",
+                primary_lang: p.primary_lang === "en" ? "en" : "hi",
+                brief_time: p.brief_time.slice(0, 5),
+                photoUrl,
+                photoPending: photo?.status === "pending",
+              }}
+            />
+          </section>
+        )}
+        <hr className="my-8 border-neutral-200" />
+        <h2 className="text-xl font-bold">{t("settings.title")}</h2>
         <SettingsPanel
           locale={locale}
-          briefTime={ctx.profile?.brief_time.slice(0, 5) ?? ""}
           devices={(devices ?? []).map((d) => ({ id: d.id, label: d.device_label ?? "—" }))}
         />
       </main>

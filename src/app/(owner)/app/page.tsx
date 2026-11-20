@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { buildBrief } from "@/core/brief";
+import { upcomingOccasions } from "@/core/custom/upcoming";
+import { PlusIcon } from "@/components/ui/icons";
+import { btnPrimary, btnSecondary } from "@/components/ui/styles";
+import { cn } from "@/lib/utils";
 import { signedUrls } from "@/core/storage";
 import { InstallBanner } from "@/components/pwa/banners";
 import { StatusChip } from "@/components/ui";
@@ -20,6 +24,10 @@ export default async function TodayPage() {
   const { profile } = ctx;
   const date = istDate(new Date());
   const items = await buildBrief(ctx.db, profile.id, date);
+  // The empty day is not a dead end: show what is coming and let the owner make a post now.
+  const upcoming = items.length
+    ? []
+    : (await upcomingOccasions(createServiceClient(), profile.id, date)).slice(0, 3);
   const thumbs = await signedUrls(
     createServiceClient(),
     "posters",
@@ -62,9 +70,34 @@ export default async function TodayPage() {
             {t("brief.ready", { n: items.length })}
           </p>
         ) : (
-          <div className="px-4 py-10 text-center" data-testid="brief-empty">
+          <div className="px-4 py-6" data-testid="brief-empty">
             <p className="text-xl font-semibold">{t("brief.empty")}</p>
-            <p className="mt-2 text-neutral-600">{t("brief.emptyHint")}</p>
+            <p className="mt-1 text-neutral-600">{t("brief.emptyHint")}</p>
+            {upcoming.length > 0 && (
+              <section className="mt-5">
+                <h2 className="text-base font-semibold text-neutral-700">{t("brief.upcoming")}</h2>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {upcoming.map((o) => (
+                    <li key={o.id}>
+                      <Link
+                        href={`/app/new?occasion=${o.id}`}
+                        className="flex min-h-14 items-center gap-3 rounded-xl border border-neutral-300 px-4 active:bg-neutral-50"
+                      >
+                        <span className="flex-1 font-medium">
+                          {locale === "hi" ? o.name_hi : o.name_en}
+                        </span>
+                        <span className="text-sm text-neutral-600">
+                          {formatDate(o.observed_on, locale, { day: "numeric", month: "short" })}
+                        </span>
+                        <span className="text-sm font-semibold text-[var(--accent)]">
+                          {t("brief.makeNow")}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
         )}
         <ul className="flex flex-col gap-3 px-4">
@@ -112,6 +145,19 @@ export default async function TodayPage() {
             );
           })}
         </ul>
+        <div className="mt-6 flex flex-col gap-3 px-4 pb-6">
+          <Link
+            href="/app/new"
+            data-testid="new-post"
+            className={cn(btnPrimary, "min-h-14 gap-2 text-lg")}
+          >
+            <PlusIcon />
+            {t("brief.newPost")}
+          </Link>
+          <Link href="/app/recap/new" className={cn(btnSecondary, "min-h-12")}>
+            {t("brief.recap")}
+          </Link>
+        </div>
       </main>
     </I18nProvider>
   );

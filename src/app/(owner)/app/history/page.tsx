@@ -40,7 +40,7 @@ export default async function HistoryPage({
     <I18nProvider locale={locale}>
       <main className="px-4 pt-6">
         <h1 className="text-2xl font-bold text-[var(--accent)]">{t("history.title")}</h1>
-        <nav className="mt-4 flex gap-2 overflow-x-auto pb-2" aria-label="filter">
+        <nav className="mt-4 flex flex-wrap gap-2 pb-2" aria-label="filter">
           {FILTERS.map((f) => (
             <Link
               key={f ?? "all"}

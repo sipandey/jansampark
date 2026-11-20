@@ -81,7 +81,7 @@ function shapeMarkup(
 
 const FOCUS: Record<PhotoLayer["focus"], string> = {
   attention: "attention",
-  "face-top": "north",
+  "face-top": "attention", // D-027: "north" cut off faces in photos with headroom
   center: "centre",
 };
 

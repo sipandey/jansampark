@@ -8,11 +8,9 @@ import { LOCALE_COOKIE, type Locale } from "@/lib/i18n";
 
 export default function SettingsPanel({
   locale,
-  briefTime,
   devices,
 }: {
   locale: Locale;
-  briefTime: string;
   devices: { id: string; label: string }[];
 }) {
   const { t } = useT();
@@ -39,10 +37,6 @@ export default function SettingsPanel({
             </button>
           ))}
         </div>
-      </section>
-      <section>
-        <h2 className="text-lg font-bold">{t("settings.briefTime")}</h2>
-        <p className="mt-1 text-xl">{briefTime}</p>
       </section>
       <section>
         <h2 className="text-lg font-bold">{t("settings.devices")}</h2>

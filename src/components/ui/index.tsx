@@ -7,13 +7,7 @@ import type { MessageKey } from "@/lib/i18n";
 // Low-fidelity design system from the wireframes: greyscale + one saffron accent, 48 px minimum targets,
 // icons always with text labels.
 
-export const btn =
-  "inline-flex min-h-12 items-center justify-center rounded-xl px-5 text-base font-semibold transition-colors disabled:opacity-50";
-export const btnPrimary = cn(btn, "bg-[var(--accent)] text-white active:brightness-90");
-export const btnSecondary = cn(
-  btn,
-  "border border-neutral-400 bg-white text-neutral-900 active:bg-neutral-100",
-);
+export { btn, btnPrimary, btnSecondary } from "./styles";
 
 const STATUS_STYLE: Record<string, string> = {
   draft: "bg-neutral-200 text-neutral-800",
