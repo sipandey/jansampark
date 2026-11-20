@@ -4,6 +4,16 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PushPrompt, shouldPromptPush } from "@/components/pwa/banners";
 import { btnPrimary, btnSecondary, StatusChip, useToast } from "@/components/ui";
+import { audioPill } from "@/components/ui/styles";
+import { ScreenHeader, Note } from "@/components/ui/screen";
+import {
+  CheckCircleIcon,
+  CopyIcon,
+  DownloadIcon,
+  ShareIcon,
+  SpeakerIcon,
+} from "@/components/ui/icons";
+import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/client";
 import { RequestBody } from "./request-sheet";
@@ -19,12 +29,14 @@ interface Props {
   canApprove: boolean;
   canEdit: boolean;
   savedToast: boolean;
+  versions: { id: string; n: number; at: string }[];
+  activity: { kind: "created" | "approved" | "downloaded" | "shared"; at: string }[];
 }
 
-type ExportKind = "share_sheet" | "download" | "copy_caption";
+type ExportKind = "share_sheet" | "download" | "copy_caption" | "user_marked_shared";
 
 export default function PostView(p: Props) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const router = useRouter();
   const toast = useToast();
   const [status, setStatus] = useState(p.initialStatus);
@@ -200,6 +212,16 @@ export default function PostView(p: Props) {
     toast.show(t("post.captionCopied"));
   }
 
+  // Stitch 09: "मैंने शेयर कर दिया" records a user-reported share (D-007); never claims verified publishing.
+  const [reported, setReported] = useState(false);
+  async function markShared() {
+    const next = await recordExport("user_marked_shared", true);
+    if (next) {
+      setStatus(next);
+      setReported(true);
+    } else toast.show(t("post.error"));
+  }
+
   // Read aloud (FR5): browser speechSynthesis; the button is hidden when no voice is available.
   const [speaking, setSpeaking] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
@@ -236,39 +258,59 @@ export default function PostView(p: Props) {
 
   return (
     <main className="pb-44">
-      <header className="flex items-center gap-2 px-4 pt-4">
-        <Link
-          href="/app"
-          className="flex min-h-12 items-center rounded-lg px-2 text-base font-medium text-neutral-700"
-          aria-label={t("post.back")}
-        >
-          ‹ {t("post.back")}
-        </Link>
-      </header>
+      <ScreenHeader
+        back="/app"
+        kicker={approved ? t("done.kicker") : t("review.kicker")}
+        title={approved ? t("done.title") : t("review.title")}
+        help={approved ? t("done.help") : t("review.help")}
+      />
 
       {approved && (
         <div
           data-testid="approved-strip"
-          className="mx-4 mt-1 rounded-xl bg-emerald-600 px-4 py-3 text-center text-lg font-bold text-white"
+          className="mx-4 mt-3 flex items-center gap-3 rounded-xl border border-green-300 bg-green-50 px-4 py-3 text-green-950"
         >
-          {status === "shared" ? t("post.sharedStrip") : t("post.approvedStrip")}
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green-600 text-white">
+            <CheckCircleIcon size={20} />
+          </span>
+          <span className="text-base font-bold">
+            {status === "shared" ? t("post.sharedStrip") : t("post.approvedStrip")}
+          </span>
         </div>
       )}
       {status === "skipped" && (
-        <div className="mx-4 mt-1 rounded-xl bg-neutral-200 px-4 py-3 text-center text-lg font-semibold">
+        <div className="mx-4 mt-3 rounded-xl bg-slate-200 px-4 py-3 text-center text-lg font-semibold">
           {t("post.skippedStrip")}
         </div>
       )}
 
       <div className="px-4 pt-3">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-bold leading-snug">{p.occasionLabel}</h1>
+          <h2 className="text-lg font-bold leading-snug">{p.occasionLabel}</h2>
           <StatusChip status={status} />
         </div>
 
+        {status === "draft" && (
+          <div className="mt-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
+            <div className="mb-2 flex justify-between text-xs font-bold text-slate-500">
+              <span>{t("review.checkTitle")}</span>
+              <span className="text-[var(--accent)]">{t("review.checkLook")}</span>
+            </div>
+            <ul className="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+              {(["review.checkFace", "review.checkName", "review.checkText"] as const).map(
+                (k, i) => (
+                  <li key={k} className="rounded-lg border border-slate-200 bg-white p-2">
+                    {i + 1}. {t(k)}
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        )}
+
         <div
           role="group"
-          className="mt-3 inline-flex overflow-hidden rounded-xl border border-neutral-400"
+          className="mt-3 inline-flex overflow-hidden rounded-xl border-2 border-slate-500"
           aria-label="format"
         >
           {(["square", "story"] as const).map((f) => (
@@ -310,19 +352,38 @@ export default function PostView(p: Props) {
         </button>
 
         {p.revision.headline && (
-          <h2 className="mt-4 text-xl font-bold leading-snug">{p.revision.headline}</h2>
+          <h2 className="mt-4 font-display text-2xl leading-snug">{p.revision.headline}</h2>
         )}
-        <p data-testid="caption" className="mt-2 whitespace-pre-line text-lg leading-relaxed">
-          {p.revision.caption}
-        </p>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {canSpeak && (
-            <button className={btnSecondary} onClick={listen}>
-              🔊 {speaking ? t("post.stop") : t("post.listen")}
-            </button>
+        <section className="mt-4 rounded-2xl border-2 border-slate-300 bg-white p-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 className="text-sm font-bold">{t("review.captionTitle")}</h3>
+            {canSpeak && (
+              <button className={audioPill} onClick={listen}>
+                <SpeakerIcon />
+                {speaking ? t("post.stop") : t("post.listen")}
+              </button>
+            )}
+          </div>
+          <p
+            data-testid="caption"
+            className="mt-3 whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-3 text-base leading-relaxed"
+          >
+            {p.revision.caption}
+          </p>
+          {p.canEdit && status !== "skipped" && (
+            <div className="mt-3 flex justify-end">
+              <Link
+                href={`/app/post/${p.postId}/edit`}
+                data-testid="edit-caption"
+                className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-slate-100 px-4 text-sm font-bold"
+              >
+                {t("review.editCaption")}
+              </Link>
+            </div>
           )}
-          {p.flags.length > 0 && (
+        </section>
+        {p.flags.length > 0 && (
+          <div className="mt-3">
             <button
               onClick={() => setShowFlags((v) => !v)}
               className="inline-flex min-h-12 items-center rounded-full bg-yellow-200 px-4 text-sm font-semibold text-yellow-950"
@@ -330,8 +391,8 @@ export default function PostView(p: Props) {
             >
               ⚠ {t("post.suggestions", { n: p.flags.length })}
             </button>
-          )}
-        </div>
+          </div>
+        )}
         {showFlags && (
           <ul className="mt-2 flex flex-col gap-2 rounded-xl bg-yellow-50 p-3 text-sm">
             {p.flags.map((f, i) => (
@@ -343,10 +404,124 @@ export default function PostView(p: Props) {
           </ul>
         )}
         {askPush && <PushPrompt onDone={() => setAskPush(false)} />}
+
+        {status === "draft" && (
+          <div className="mt-4">
+            <Note title={t("review.noPublishTitle")}>{t("review.noPublish")}</Note>
+          </div>
+        )}
+
+        {approved && (
+          <>
+            <section className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm text-slate-700">
+              <h3 className="font-bold text-slate-900">{t("done.howTitle")}</h3>
+              <ol className="mt-2 list-inside list-decimal space-y-1.5 leading-relaxed">
+                {(["done.step1", "done.step2", "done.step3", "done.step4"] as const).map((k) => (
+                  <li key={k}>{t(k)}</li>
+                ))}
+              </ol>
+            </section>
+            <section
+              data-testid="reported-share"
+              className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3.5"
+            >
+              <div>
+                <p className="text-sm font-bold text-blue-950">{t("done.reportedQ")}</p>
+                <p className="text-xs text-blue-800">{t("done.reportedHint")}</p>
+              </div>
+              {status === "shared" || reported ? (
+                <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-bold text-green-800">
+                  <CheckCircleIcon /> {t("done.reportedDone")}
+                </span>
+              ) : (
+                <button
+                  data-testid="mark-shared"
+                  onClick={() => void markShared()}
+                  className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-700 px-3.5 text-sm font-bold text-white active:bg-blue-800"
+                >
+                  <ShareIcon /> {t("done.reportedBtn")}
+                </button>
+              )}
+            </section>
+            <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
+              {t("done.disclaimer")}
+            </p>
+          </>
+        )}
+
+        {status !== "draft" && p.versions.length > 1 && (
+          <details className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-3">
+            <summary className="cursor-pointer list-none text-sm font-bold">
+              {t("post.versionsTitle")} ({p.versions.length})
+            </summary>
+            <ul className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 text-sm">
+              {p.versions.map((v) => (
+                <li
+                  key={v.id}
+                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-2.5"
+                >
+                  <span>
+                    <span className="block font-semibold">{t("post.versionN", { n: v.n })}</span>
+                    <span className="text-xs text-slate-500">
+                      {formatDate(v.at.slice(0, 10), locale, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                  </span>
+                  {v.id === p.revision.id && (
+                    <span className="rounded bg-green-100 px-2 py-0.5 text-xs font-bold text-green-800">
+                      {t("post.versionCurrent")}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        {status !== "draft" && p.activity.length > 0 && (
+          <section className="mt-4 rounded-xl border border-slate-200 p-3.5">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+              {t("post.activity")}
+            </h3>
+            <ul className="mt-2 flex flex-col gap-2 text-sm">
+              {p.activity.map((a, i) => (
+                <li key={i} className="flex items-center justify-between gap-2 text-slate-700">
+                  <span>
+                    {t(
+                      a.kind === "created"
+                        ? "post.activityCreated"
+                        : a.kind === "approved"
+                          ? "post.activityApproved"
+                          : a.kind === "downloaded"
+                            ? "post.activityDownloaded"
+                            : "post.activityShared",
+                    )}
+                  </span>
+                  <span className="text-xs font-medium">
+                    {formatDate(a.at.slice(0, 10), locale, { day: "numeric", month: "short" })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-slate-500">{t("post.reapproveRule")}</p>
+          </section>
+        )}
+
+        <div className="mt-4 flex gap-3">
+          <Link href="/app/history" className={cn(btnSecondary, "flex-1 text-sm")}>
+            {t("done.toHistory")}
+          </Link>
+          <Link href="/app" className={cn(btnSecondary, "flex-1 text-sm")}>
+            {t("done.toHome")}
+          </Link>
+        </div>
       </div>
 
       {/* Sticky action bar: one primary action per state (wireframes 3 and 4) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-300 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-2px_8px_rgba(15,23,42,0.06)]">
         <div className="mx-auto flex max-w-md flex-col gap-2">
           {status === "draft" && (
             <>
@@ -394,6 +569,7 @@ export default function PostView(p: Props) {
                   className={cn(btnSecondary, "flex-1")}
                   onClick={() => void download()}
                 >
+                  <DownloadIcon size={18} />
                   {t("post.download")}
                 </button>
                 <button
@@ -401,6 +577,7 @@ export default function PostView(p: Props) {
                   className={cn(btnSecondary, "flex-1")}
                   onClick={() => void copyOnly()}
                 >
+                  <CopyIcon size={18} />
                   {t("post.copy")}
                 </button>
               </div>

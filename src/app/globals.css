@@ -1,9 +1,20 @@
 @import "tailwindcss";
 
+/* Stitch design system "JanSampark Wireframe System": deep navy primary, terracotta-amber accent,
+   Hind for UI text and Rozha One for festive display headings. Radii 12/16/20/28, 52 px touch targets. */
 :root {
-  --accent: #c2410c; /* deep saffron */
+  --accent: #0f172a; /* primary action colour (navy slate) */
+  --accent-soft: #f1f5f9;
+  --amber: #b45309; /* focal accent and festive badges only */
+  --audio-pill: #fef3c7;
+  --on-audio-pill: #92400e;
+}
+
+@theme inline {
+  --font-display: "Rozha One", "Noto Serif Devanagari", serif;
+  --font-sans: "Hind", "Noto Sans Devanagari", system-ui, sans-serif;
 }
 
 body {
-  font-family: "Noto Sans Devanagari", "Mukta", system-ui, sans-serif;
+  font-family: "Hind", "Noto Sans Devanagari", "Mukta", system-ui, sans-serif;
 }

@@ -229,7 +229,7 @@ export function Wizard({
                 className={cn(
                   "flex min-h-12 flex-1 items-center gap-2 rounded-lg border px-3 text-left text-sm font-semibold",
                   s === step
-                    ? "border-[var(--accent)] bg-orange-50 text-[var(--accent)]"
+                    ? "border-[var(--accent)] bg-slate-100 text-[var(--accent)]"
                     : i < idx
                       ? "border-emerald-600 text-emerald-800"
                       : "border-neutral-300 text-neutral-600",

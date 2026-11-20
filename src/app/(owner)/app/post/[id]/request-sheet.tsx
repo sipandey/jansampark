@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { btnPrimary, btnSecondary } from "@/components/ui";
+import { Note } from "@/components/ui/screen";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
@@ -181,6 +182,12 @@ export function RequestBody(p: {
       )}
       {mode === "menu" && (
         <>
+          <Note tone="warn" title={t("req.creditTitle")}>
+            {t("req.creditNote")}
+            <span className="mt-1 block font-semibold">
+              {t("req.prevSafe")}: {t("req.prevSafeHint")}
+            </span>
+          </Note>
           <button
             data-testid="req-speak"
             className={cn(btnSecondary, "min-h-16 justify-start text-lg")}

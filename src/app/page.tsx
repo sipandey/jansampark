@@ -87,7 +87,7 @@ export default function Home() {
             </div>
             <div aria-hidden="true" className="mx-auto w-full max-w-sm">
               <div className="overflow-hidden rounded-2xl border border-neutral-200 shadow-xl">
-                <div className="flex aspect-square flex-col justify-between bg-gradient-to-br from-[#7c2d12] via-[#c2410c] to-[#f59e0b] p-6 text-white">
+                <div className="flex aspect-square flex-col justify-between bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#b45309] p-6 text-white">
                   <p className="text-sm font-semibold uppercase tracking-wider opacity-90">
                     26 नवंबर · संविधान दिवस
                   </p>

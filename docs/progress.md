@@ -449,3 +449,33 @@ docs/09-calendar.md).
 
 ### Next
 M1 — Data model, auth, RLS (needs Docker/local Supabase).
+
+
+## Stitch UX pass (branch claude/stitch-ux-screens-794517)
+
+### Done
+Source: Stitch project 12322146725226587781 (14 Hindi screens + 14 English copies; the English set mirrors the Hindi one, so one implementation serves both through `src/lib/i18n/{hi,en}.json`, both complete: 100 new keys each, key-parity test green). Decision D-028.
+- 01 Welcome and language, 02 Profile setup: `/app/welcome` (hero, step header, privacy and safety notes, language toggle).
+- 03 Home feed: `/app` (avatar greeting, big new-post card, today's posts, upcoming verified occasions with a make-post button, recap link).
+- 04 Occasion brief: `/app/new` (active-profile card, occasion/topic choice, style choice).
+- 05 Generation progress and recovery: `/app/new` while busy (3 honest steps, slow hint after 15 s, no fake percentage) and the error panel that keeps the inputs and offers retry.
+- 06 Review poster: `/app/post/[id]` draft state (checklist, caption card with "सुनें", edit-caption link, "approve does not publish" note).
+- 07 Edit caption: `/app/post/[id]/edit` ("picture does not change" note, keep-old cancel).
+- 08 Request correction: the change sheet (credit note, previous poster stays safe). Reason radios were not added: the request API takes free text or voice, no reason enum.
+- 09 Approved and download: approved state (steps, download/copy/share, "मैंने शेयर कर दिया" = `user_marked_shared`, disclaimer).
+- 10 History: filters All / Approved / Needs review / Shared / Skipped, instant-open note, empty state with "पहली पोस्ट बनाएं".
+- 11 Historical detail: versions and activity log on the saved post (no engagement numbers).
+- 12 Profile: future-posts note, restyled form.
+- Theme: navy/amber tokens, Hind + Rozha One, 52 px targets, status chips with icons; landing, error and not-found pages recoloured.
+
+### Skipped or partial
+- 13 Admin demo generation and 14 Admin desktop side-by-side: console already covers admin flows; side-by-side comparison needs a product feature that does not exist.
+- Sign-in/up: Clerk UI, auth-bridge files untouched on purpose (the main checkout has uncommitted auth work).
+- 08 reason radios (no API field), per-screen brand-colour picker in profile and setup (no data field, and `profiles` has no brand colour column).
+
+### Verified
+`pnpm lint`, `pnpm typecheck`, `pnpm test` pass (172 passed; 190 integration tests skipped here: no Docker/Supabase). Landing page checked in a 375 px viewport with the new fonts and palette. Signed-in screens could NOT be rendered in this session (no local database), so they are type-checked and covered only by the updated Playwright specs, which were not run.
+
+### Open
+- 👤 Run `pnpm test:e2e` and click through `/app` on a phone-size window with a real session; expect small spacing fixes.
+- 👤 Reconcile with the uncommitted Clerk/profile/welcome work in the main checkout: `welcome-form.tsx`, `settings/page.tsx`, `profile-form.tsx` and `src/app/(owner)/app/page.tsx` were edited here too.

@@ -60,3 +60,9 @@ have to re-derive it from scratch by reading git history.
 **Why:** Meta's WhatsApp policy risk for political users; the owner chose to focus on the web app and Clerk login.
 **Rejected:** Supabase third-party auth with Clerk tokens (every uuid user column and RLS policy would change); deleting the WhatsApp code.
 <!-- no-log: .claude/launch.json is a local preview-server config for the browser pane, no decision or anti-pattern -->
+
+### 2026-11-20 — Owner app adopts the Stitch design system, screens extended without API changes
+
+**Decision:** navy/amber Stitch tokens replace the saffron wireframe tokens; shared `ScreenHeader`, `ListenPill`, `Note`; the extra screen states from the design (review checklist, download steps, user-reported share, progress/recovery, versions and activity, empty states) are built on existing routes. "मैंने शेयर कर दिया" records `user_marked_shared`, never "published". See D-028.
+**Why:** the owner designed the UX in Stitch and asked for it implemented; all of it is achievable with existing exports, revisions and approvals data.
+**Rejected:** new reason enum for change requests and a brand-colour column (design-only fields, would need a data-model change); admin side-by-side comparison (no product feature behind it).

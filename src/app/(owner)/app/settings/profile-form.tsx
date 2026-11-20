@@ -21,7 +21,8 @@ export interface OwnerProfile {
   photoPending: boolean;
 }
 
-const field = "h-12 w-full rounded-lg border border-neutral-300 px-3 text-lg";
+const field =
+  "min-h-[52px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base focus:border-[var(--accent)] focus:outline-none";
 
 /** What appears on the posters, editable by the owner (web parity with the old WhatsApp profile menu). */
 export default function ProfileForm({ profile }: { profile: OwnerProfile }) {
@@ -71,8 +72,8 @@ export default function ProfileForm({ profile }: { profile: OwnerProfile }) {
 
   return (
     <form onSubmit={save} className="flex flex-col gap-5" data-testid="profile-form">
-      <div className="flex items-center gap-4">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-200 text-neutral-400">
+      <div className="flex items-center gap-4 rounded-2xl border border-slate-300 bg-slate-50 p-4">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--accent)] bg-slate-200 text-slate-400">
           {v.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={v.photoUrl} alt="" className="h-full w-full object-cover" />
@@ -103,7 +104,7 @@ export default function ProfileForm({ profile }: { profile: OwnerProfile }) {
       <fieldset>
         <legend className="text-base font-semibold">{t("profile.postLang")}</legend>
         <p className="text-sm text-neutral-600">{t("profile.postLangHint")}</p>
-        <div className="mt-2 inline-flex overflow-hidden rounded-xl border border-neutral-400">
+        <div className="mt-2 grid grid-cols-2 overflow-hidden rounded-xl border-2 border-slate-500">
           {(["hi", "en"] as const).map((l) => (
             <button
               type="button"
