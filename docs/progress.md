@@ -581,7 +581,7 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
 
 ### Open
 
-- 👤 Run `pnpm templates:sync` against the hosted database so drafts use the new layouts, then deploy.
+- Done 2026-12-07: templates synced to the hosted database and deployed to production; a `prepare_photo` job on Vercel built and stored a cutout (MODNet WASM runs in the function).
 - 👤 Existing posters keep their old files; a new post (or a headline edit) renders with the cutout.
 - 👤 Clean the shared dev database (or give tests their own dates) so calendar/drafting/owner-api tests pass again.
 
@@ -598,5 +598,5 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
 
 ### Open
 
-- 👤 `pnpm templates:sync` + deploy (same step as D-030) to put the new designs live.
+- Done 2026-12-07: synced and deployed with D-030.
 - Occasion-specific background art (the remaining gap) needs per-occasion art or AI scenes.
