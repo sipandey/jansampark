@@ -62,3 +62,6 @@ Every server render made several sequential Supabase calls across the Pacific, s
 
 ## Sharp text on macOS ignores the bundled fonts unless Pango uses fontconfig
 Sharp's Pango matches fonts through CoreText on macOS, so `font: "Mukta ExtraBold"` (or any family) silently fell back to one system face; only Linux rendered the bundled fonts, and golden hashes captured on a Mac were of the wrong font. `ensureFontconfig` now sets `PANGOCAIRO_BACKEND=fc`. When judging typography locally, check that two families render differently first.
+
+## A "done" prepare_photo job does not prove a cutout was made
+`loadOrMakeCutout` returns null without logging when the original is missing from storage, and the shared dev database has approved photo rows whose files were deleted. Its job is still marked done, and production logs only last 30 minutes. To verify cutouts in production, pick a photo whose original downloads, then check that `cutouts/.../cutout-v1.json` exists in the assets bucket.
