@@ -1,6 +1,6 @@
 {
   "id": "scene-custom-01",
-  "version": 1,
+  "version": 3,
   "categories": [
     "festival",
     "national",
@@ -31,50 +31,81 @@
           "h": 330
         },
         {
-          "type": "text",
-          "role": "occasion",
-          "x": 50,
-          "y": 30,
-          "w": 980,
-          "h": 110,
-          "size": 62,
-          "minSize": 38,
-          "maxLines": 1,
-          "font": "Mukta",
-          "weight": 800,
-          "color": "#FFFFFF",
+          "type": "stack",
+          "x": 90,
+          "y": 24,
+          "w": 900,
+          "h": 290,
           "align": "left",
-          "valign": "top"
-        },
-        {
-          "type": "text",
-          "role": "headline",
-          "x": 50,
-          "y": 150,
-          "w": 980,
-          "h": 160,
-          "size": 44,
-          "minSize": 30,
-          "maxLines": 2,
-          "font": "Mukta",
-          "weight": 600,
-          "color": "#F3F4F6",
-          "align": "left",
-          "valign": "top"
+          "valign": "middle",
+          "gap": 20,
+          "items": [
+            {
+              "kind": "text",
+              "role": "occasion",
+              "font": "Rozha One",
+              "weight": 400,
+              "size": 92,
+              "minSize": 51,
+              "color": "#FFFFFF",
+              "maxLines": 2,
+              "lineHeight": 1.15,
+              "balance": true,
+              "gapAfter": 6
+            },
+            {
+              "kind": "text",
+              "role": "static",
+              "text": {
+                "hi": "की हार्दिक शुभकामनाएं",
+                "en": "Warm wishes to all"
+              },
+              "requiresOccasion": true,
+              "font": "Mukta",
+              "weight": 700,
+              "size": 40,
+              "minSize": 26,
+              "color": "#FCD34D",
+              "maxLines": 1,
+              "gapAfter": 22
+            },
+            {
+              "kind": "text",
+              "role": "headline",
+              "font": "Mukta",
+              "weight": 700,
+              "size": 46,
+              "minSize": 28,
+              "color": "#F3F4F6",
+              "maxLines": 2,
+              "lineHeight": 1.3,
+              "balance": true
+            }
+          ]
         },
         {
           "type": "photo",
-          "x": 290,
-          "y": 350,
-          "w": 500,
-          "h": 500,
+          "x": 140,
+          "y": 300,
+          "w": 800,
+          "h": 590,
           "shape": "circle",
           "radius": 0,
           "border": {
             "width": 10,
             "color": "#FFFFFF"
           },
-          "focus": "face-top"
+          "focus": "face-top",
+          "mode": "cutout",
+          "headShare": 0.4,
+          "headTop": 0.06,
+          "glow": "#FFFFFF",
+          "frameBox": {
+            "x": 290,
+            "y": 350,
+            "w": 500,
+            "h": 500
+          }
         },
         {
           "type": "nameplate",
@@ -101,6 +132,11 @@
             "size": 28,
             "minSize": 20,
             "maxLines": 1
+          },
+          "padX": 90,
+          "accent": {
+            "color": "#F59E0B",
+            "h": 8
           }
         }
       ]
@@ -121,50 +157,81 @@
           "h": 520
         },
         {
-          "type": "text",
-          "role": "occasion",
-          "x": 60,
-          "y": 80,
-          "w": 960,
-          "h": 210,
-          "size": 84,
-          "minSize": 44,
-          "maxLines": 2,
-          "font": "Mukta",
-          "weight": 800,
-          "color": "#FFFFFF",
+          "type": "stack",
+          "x": 90,
+          "y": 70,
+          "w": 900,
+          "h": 440,
           "align": "left",
-          "valign": "top"
-        },
-        {
-          "type": "text",
-          "role": "headline",
-          "x": 60,
-          "y": 300,
-          "w": 960,
-          "h": 210,
-          "size": 52,
-          "minSize": 32,
-          "maxLines": 3,
-          "font": "Mukta",
-          "weight": 600,
-          "color": "#F3F4F6",
-          "align": "left",
-          "valign": "top"
+          "valign": "middle",
+          "gap": 20,
+          "items": [
+            {
+              "kind": "text",
+              "role": "occasion",
+              "font": "Rozha One",
+              "weight": 400,
+              "size": 140,
+              "minSize": 77,
+              "color": "#FFFFFF",
+              "maxLines": 2,
+              "lineHeight": 1.15,
+              "balance": true,
+              "gapAfter": 6
+            },
+            {
+              "kind": "text",
+              "role": "static",
+              "text": {
+                "hi": "की हार्दिक शुभकामनाएं",
+                "en": "Warm wishes to all"
+              },
+              "requiresOccasion": true,
+              "font": "Mukta",
+              "weight": 700,
+              "size": 56,
+              "minSize": 36,
+              "color": "#FCD34D",
+              "maxLines": 1,
+              "gapAfter": 22
+            },
+            {
+              "kind": "text",
+              "role": "headline",
+              "font": "Mukta",
+              "weight": 700,
+              "size": 64,
+              "minSize": 38,
+              "color": "#F3F4F6",
+              "maxLines": 3,
+              "lineHeight": 1.3,
+              "balance": true
+            }
+          ]
         },
         {
           "type": "photo",
-          "x": 190,
-          "y": 560,
-          "w": 700,
-          "h": 700,
+          "x": 60,
+          "y": 540,
+          "w": 960,
+          "h": 1060,
           "shape": "circle",
           "radius": 0,
           "border": {
             "width": 10,
             "color": "#FFFFFF"
           },
-          "focus": "face-top"
+          "focus": "face-top",
+          "mode": "cutout",
+          "headShare": 0.34,
+          "headTop": 0.06,
+          "glow": "#FFFFFF",
+          "frameBox": {
+            "x": 190,
+            "y": 560,
+            "w": 700,
+            "h": 700
+          }
         },
         {
           "type": "nameplate",
@@ -180,7 +247,7 @@
             "font": "Mukta",
             "weight": 800,
             "color": "#FFFFFF",
-            "size": 56,
+            "size": 68,
             "minSize": 30,
             "maxLines": 2
           },
@@ -188,9 +255,13 @@
             "font": "Mukta",
             "weight": 500,
             "color": "#E5E7EB",
-            "size": 34,
+            "size": 40,
             "minSize": 22,
             "maxLines": 2
+          },
+          "accent": {
+            "color": "#F59E0B",
+            "h": 8
           }
         }
       ]

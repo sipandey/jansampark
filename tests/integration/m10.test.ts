@@ -155,7 +155,11 @@ describe.skipIf(!live)("D-024: on-demand posts, scene pictures, WhatsApp profile
   }, 120_000);
 
   afterAll(async () => {
-    for (const id of photoIds) await w?.admin.from("jobs").delete().eq("key", `tag:${id}`);
+    for (const id of photoIds)
+      await w?.admin
+        .from("jobs")
+        .delete()
+        .in("key", [`tag:${id}`, `cutout:${id}`]);
     await w?.admin.from("jobs").delete().like("key", "custom:%");
     await w?.admin.from("wa_messages").delete().eq("e164", PHONE);
     await w?.admin.from("wa_contacts").delete().eq("e164", PHONE);

@@ -69,7 +69,11 @@ describe.skipIf(!live)("console API (hosted dev project)", () => {
           : { data: [] };
         const jobKeys = (revs ?? []).flatMap((r) => [`render:${r.id}`, `compliance:${r.id}`]);
         if (jobKeys.length) await admin.from("jobs").delete().in("key", jobKeys);
-        for (const p of photos ?? []) await admin.from("jobs").delete().eq("key", `tag:${p.id}`);
+        for (const p of photos ?? [])
+          await admin
+            .from("jobs")
+            .delete()
+            .in("key", [`tag:${p.id}`, `cutout:${p.id}`]);
       }
       await admin.from("profiles").delete().in("id", created);
     }

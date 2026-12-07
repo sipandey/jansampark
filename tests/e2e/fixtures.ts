@@ -201,7 +201,11 @@ export async function cleanup() {
       await admin.from("jobs").delete().like("key", `prepare:${p.id}:%`);
       await admin.from("jobs").delete().like("key", `style:${p.id}:%`);
       const { data: photos } = await admin.from("photos").select("id").eq("profile_id", p.id);
-      for (const ph of photos ?? []) await admin.from("jobs").delete().eq("key", `tag:${ph.id}`);
+      for (const ph of photos ?? [])
+        await admin
+          .from("jobs")
+          .delete()
+          .in("key", [`tag:${ph.id}`, `cutout:${ph.id}`]);
     }
     const { error } = await admin.from("organizations").delete().eq("id", org);
     if (error) throw new Error(`e2e cleanup: ${error.message}`);

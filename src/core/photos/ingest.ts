@@ -90,6 +90,7 @@ export async function ingestPhotoBytes(
   });
   if (error) throw new Error(`photo insert failed: ${error.message}`);
   await enqueue({ type: "tag_photo", key: `tag:${id}`, payload: { photoId: id } });
+  await enqueue({ type: "prepare_photo", key: `cutout:${id}`, payload: { photoId: id } }); // D-030
   return { id, duplicate: false };
 }
 
@@ -168,6 +169,7 @@ export async function finalizeUploadedPhoto(
     .eq("id", row.id);
   if (error) throw new Error(`photo finalise failed: ${error.message}`);
   await enqueue({ type: "tag_photo", key: `tag:${row.id}`, payload: { photoId: row.id } });
+  await enqueue({ type: "prepare_photo", key: `cutout:${row.id}`, payload: { photoId: row.id } }); // D-030
   return { id: row.id, duplicate: false };
 }
 

@@ -9,6 +9,7 @@ import { briefPayload, sendPushToUsers } from "@/channels/push";
 import { notifyBriefWhatsApp } from "@/channels/whatsapp/brief";
 import { processInbound } from "@/channels/whatsapp/inbound";
 import { runComplianceCheck } from "@/core/compliance";
+import { loadOrMakeCutout } from "@/core/photos/cutout/store";
 import { tagPhoto } from "@/core/photos/tagging";
 import { refreshStyle } from "@/core/profiles/style";
 import { prepareDrafts } from "@/core/drafting/prepare";
@@ -38,6 +39,7 @@ const payloads = {
   transcribe: z.object({ requestId: z.string().uuid() }),
   apply_request: z.object({ requestId: z.string().uuid() }),
   tag_photo: z.object({ photoId: z.string().uuid() }),
+  prepare_photo: z.object({ photoId: z.string().uuid() }),
   refresh_style: z.object({ profileId: z.string().uuid() }),
 };
 
@@ -183,6 +185,17 @@ export const handlers: Record<string, JobHandler> = {
   async tag_photo(job, ctx) {
     const { photoId } = payloads.tag_photo.parse(job.payload);
     await tagPhoto(ctx, photoId);
+  },
+  /** D-030: build and cache the person cutout once per photo, so posters do not wait for matting. */
+  async prepare_photo(job, ctx) {
+    const { photoId } = payloads.prepare_photo.parse(job.payload);
+    const { data: photo } = await ctx.db
+      .from("photos")
+      .select("id, storage_path, status, sha256")
+      .eq("id", photoId)
+      .maybeSingle();
+    if (!photo || photo.status === "retired" || photo.sha256.startsWith("pending-")) return;
+    await loadOrMakeCutout(ctx.db, photo);
   },
   /** AI5: weekly, after pasted samples, or after edits. */
   async refresh_style(job, ctx) {

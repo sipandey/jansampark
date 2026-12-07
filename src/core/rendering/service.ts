@@ -3,6 +3,8 @@ import type { Db } from "@/lib/db/service";
 import type { Json } from "@/lib/db/types";
 import { HttpError } from "@/lib/errors";
 import { log } from "@/lib/log";
+import { loadOrMakeCutout } from "@/core/photos/cutout/store";
+import type { Cutout } from "@/core/photos/cutout";
 import { renderInputsHash } from "./hash";
 import { renderPoster, type RenderTexts } from "./poster";
 import { formatsOf, parseTemplate, type FormatName } from "./spec";
@@ -132,6 +134,7 @@ export async function renderRevision(
 
   // 3. Render. Only an approved photo of this profile may appear in a poster (hard rule).
   let photo: Buffer | null = null;
+  let cutout: Cutout | null = null;
   if (rev.photo_id) {
     const { data: p } = await db.from("photos").select("*").eq("id", rev.photo_id).single();
     if (!p || p.profile_id !== post.profile_id || p.status !== "approved") {
@@ -143,6 +146,8 @@ export async function renderRevision(
     const { data: file, error } = await db.storage.from("photos").download(p.storage_path);
     if (error || !file) throw new RenderError("photo_missing", "Photo file could not be read");
     photo = Buffer.from(await file.arrayBuffer());
+    // D-030: person cutout + head box (cached per photo); null → the photo is framed as before.
+    cutout = await loadOrMakeCutout(db, p, { bytes: photo });
   }
 
   let backgroundOverride: Buffer | null = null;
@@ -168,6 +173,7 @@ export async function renderRevision(
         flags: { electionAiLabel: rev.label_ai_generated },
         assetsDir: opts.assetsDir,
         backgroundOverride,
+        cutout,
       });
       truncated.push(...out.truncated.map((t) => `${format}:${t}`));
       const base = `${post.profile_id}/${revisionId}/${format}`;

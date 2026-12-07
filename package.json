@@ -40,6 +40,7 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.73.0",
     "next": "^16.4.6",
+    "onnxruntime-web": "1.31.1",
     "openai": "^7.60.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

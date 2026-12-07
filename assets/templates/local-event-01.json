@@ -23,7 +23,8 @@
           "h": 520,
           "shape": "rect",
           "radius": 0,
-          "focus": "attention"
+          "focus": "attention",
+          "mode": "frame"
         },
         {
           "type": "text",
@@ -99,7 +100,8 @@
           "h": 900,
           "shape": "rect",
           "radius": 0,
-          "focus": "attention"
+          "focus": "attention",
+          "mode": "frame"
         },
         {
           "type": "text",

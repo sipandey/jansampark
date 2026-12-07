@@ -46,12 +46,21 @@ export type OnDemandOutcome =
         | "no_ai";
     };
 
-/** Prompt for the image model. It never carries a person's photo and always forbids people, faces and text. */
+/**
+ * Prompt for the image model (D-030 scene v2). It never carries a person's photo and always forbids people, faces
+ * and text. It asks for a backdrop the leader's real cutout is composited into: a soft light source behind the
+ * lower centre (where the head lands), depth of field like a stage or studio backdrop, decoration kept to the edges,
+ * and calmer, darker bands at the top and bottom where the renderer puts the headline and the name band.
+ */
+export const SCENE_PROMPT_VERSION = "scene-v2";
 export function scenePrompt(theme: string, tone: string): string {
   return [
-    "Create an abstract background illustration for a social-media greeting poster.",
+    "Create a background illustration for a social-media greeting poster: a backdrop that a portrait photo of a person will later be placed in front of.",
     `Theme: ${theme.slice(0, 300)}.`,
-    `Mood: ${tone}. Rich colours, decorative motifs, soft lighting, a calm uncluttered centre.`,
+    `Mood: ${tone}. Rich colours, festive decorative motifs, cinematic soft lighting.`,
+    "Composition: a warm, soft glow of light just behind the lower centre of the frame, as if a stage light shines behind someone standing there;",
+    "the lower centre itself stays open and softly out of focus (shallow depth of field) with no objects in it;",
+    "decorative motifs toward the left and right edges and the upper corners; the top quarter and the bottom fifth are calmer and slightly darker so text can sit on them.",
     "STRICT: no people, no faces, no hands, no portraits, no silhouettes of people, no text, no letters, no numbers, no logos, no flags, no watermarks.",
   ].join(" ");
 }
@@ -265,6 +274,7 @@ export async function buildOnDemandPost(
           background_path: scene.path,
           image_model: scene.model,
           scene_theme: theme.slice(0, 300),
+          scene_prompt_version: SCENE_PROMPT_VERSION,
         },
       },
     );

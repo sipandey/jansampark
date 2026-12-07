@@ -63,11 +63,13 @@ describe("template specs (docs/07)", () => {
       return () => parseTemplate(t);
     };
     expect(bad((t) => (t.formats.square.layers[0]!.x = 900))).toThrow(/canvas/);
-    expect(bad((t) => (t.formats.square.layers[1]!.weight = 300))).toThrow(/no bundled face/);
+    // layers[1] is the greeting stack (D-031); its first item is the occasion title.
+    const title = (t: Loose) => (t.formats.square.layers[1]!.items as Record<string, unknown>[])[0]!;
+    expect(bad((t) => (title(t).weight = 300))).toThrow(/no bundled face/);
     expect(bad((t) => t.formats.square.layers.push(t.formats.square.layers[1]!))).toThrow(
       /duplicate text role/,
     );
-    expect(bad((t) => (t.formats.square.layers[1]!.color = "red"))).toThrow(/color/);
+    expect(bad((t) => (title(t).color = "red"))).toThrow(/color/);
   });
 
   it("the condolence template has no celebratory colours or emoji", () => {
@@ -163,11 +165,12 @@ describe("renderPoster", () => {
 });
 
 describe("Devanagari shaping (D-009)", () => {
-  // Golden perceptual hashes of conjunct strings rendered with Mukta ExtraBold 96px on white.
+  // Golden perceptual hashes of conjunct strings rendered with Mukta ExtraBold 96px on white. Re-captured for D-031:
+  // the earlier goldens were taken on macOS, where Pango ignored fontconfig and drew a system fallback face.
   const GOLDEN: Record<string, string> = {
-    क्षत्रिय: "b229edba884a8b89",
-    श्रद्धांजलि: "b6b4e52d1a98cccc",
-    द्वितीय: "99594952b4cad1c9",
+    क्षत्रिय: "b26a6e8a894a0b89",
+    श्रद्धांजलि: "b6f7a5290a80e46a",
+    द्वितीय: "98195a52b4cac9c8",
   };
   const render = async (text: string) => {
     const img = await fitText(
@@ -340,16 +343,90 @@ describe("templates:sync planning", () => {
       type: "error",
       id: warm.id,
     });
-    const bumped = { ...edited, version: 2 };
+    const bumped = { ...edited, version: warm.version + 1 };
     expect(planTemplateSync([row(warm)], [bumped])[0]).toMatchObject({ type: "update" });
   });
 
   it("treats a stored spec that no longer parses as changed", () => {
-    expect(planTemplateSync([{ id: warm.id, version: 1, spec: {} }], [warm])[0]!.type).toBe(
-      "error",
+    const stored = { id: warm.id, version: warm.version, spec: {} };
+    expect(planTemplateSync([stored], [warm])[0]!.type).toBe("error");
+    expect(planTemplateSync([stored], [{ ...warm, version: warm.version + 1 }])[0]!.type).toBe(
+      "update",
     );
-    expect(
-      planTemplateSync([{ id: warm.id, version: 1, spec: {} }], [{ ...warm, version: 2 }])[0]!.type,
-    ).toBe("update");
+  });
+});
+
+describe("greeting stack and typography (D-031)", () => {
+  const warm = byId("festival-warm-01");
+  const stackOf = (t: TemplateSpec) =>
+    t.formats.square!.layers.find((l) => l.type === "stack") as Extract<
+      TemplateSpec["formats"]["square"],
+      object
+    >["layers"][number] & { type: "stack" };
+
+  it("greeting templates keep text clear of the frame (≥ 90 px margin) and use the display face for the title", () => {
+    for (const id of ["festival-warm-01", "national-tricolour-01", "congratulation-01"]) {
+      const s = stackOf(byId(id));
+      expect(s.x).toBeGreaterThanOrEqual(90);
+      const title = s.items.find((i) => i.kind === "text" && i.role === "occasion");
+      expect(title).toMatchObject({ font: "Rozha One" });
+    }
+  });
+
+  it("a long occasion name shrinks the stack instead of being cut off", async () => {
+    const out = await renderPoster({
+      template: warm,
+      format: "square",
+      photo: portrait,
+      texts: {
+        ...TEXTS.hi.short,
+        occasion: "डॉ. भीमराव अम्बेडकर जयंती",
+        headline: "संविधान निर्माता बाबासाहेब को कोटि-कोटि नमन",
+      },
+      lang: "hi",
+    });
+    expect(out.truncated).toEqual([]);
+  });
+
+  it("drops the greeting line on a topic post with no occasion", async () => {
+    const base = {
+      template: warm,
+      format: "square" as const,
+      photo: portrait,
+      lang: "hi" as const,
+    };
+    const withOcc = await renderPoster({ ...base, texts: { ...TEXTS.hi.short } });
+    const noOcc = await renderPoster({ ...base, texts: { ...TEXTS.hi.short, occasion: "" } });
+    expect(withOcc.png.equals(noOcc.png)).toBe(false);
+    expect(noOcc.truncated).toEqual([]);
+  });
+
+  it("forces Pango's fontconfig backend so the bundled fonts are used on every OS", async () => {
+    await fitText(
+      "अ",
+      { w: 200, h: 200 },
+      { font: "Mukta", weight: 600, color: "#000000", size: 20 },
+    );
+    expect(process.env.PANGOCAIRO_BACKEND).toBe("fc");
+  });
+
+  it("renders different families differently (the display face is really used)", async () => {
+    const style = { weight: 400, color: "#000000", size: 60 } as const;
+    const a = await fitText("क्रिसमस", { w: 800, h: 300 }, { ...style, font: "Rozha One" });
+    const b = await fitText(
+      "क्रिसमस",
+      { w: 800, h: 300 },
+      { ...style, font: "Noto Sans Devanagari" },
+    );
+    expect(a!.buf.equals(b!.buf)).toBe(false);
+  });
+
+  it("balanced wrapping avoids a single-word last line", async () => {
+    const style = { font: "Mukta" as const, weight: 700, color: "#000000", size: 60, maxLines: 3 };
+    const text = "प्रेम और शांति का पर्व मंगलमय हो";
+    const plain = await fitText(text, { w: 700, h: 400 }, style);
+    const even = await fitText(text, { w: 700, h: 400 }, { ...style, balance: true });
+    expect(even!.width).toBeLessThanOrEqual(plain!.width);
+    expect(even!.height).toBe(plain!.height); // same line count
   });
 });

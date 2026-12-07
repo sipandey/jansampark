@@ -56,3 +56,9 @@ A loading boundary streams the page, and once streaming has started Next.js can 
 
 ## Vercel functions in iad1 against a Supabase project in Tokyo
 Every server render made several sequential Supabase calls across the Pacific, so each tap took seconds. Pin the function region next to the database (`vercel.json` `regions`), and dedupe per-request auth calls with React `cache()`.
+
+## Sharp widens 1-channel raw input to 3 channels on output
+`sharp(buf, { raw: { channels: 1 } }).resize(...).raw().toBuffer()` returns 3 channels, so reading `w*h` bytes gives a scrambled mask (the MODNet matte looked like a dome at the bottom). Add `.extractChannel(0)` before `.raw()` for any single-channel mask, and blur colour and coverage as separate images (Sharp premultiplies 4-channel input).
+
+## Sharp text on macOS ignores the bundled fonts unless Pango uses fontconfig
+Sharp's Pango matches fonts through CoreText on macOS, so `font: "Mukta ExtraBold"` (or any family) silently fell back to one system face; only Linux rendered the bundled fonts, and golden hashes captured on a Mac were of the wrong font. `ensureFontconfig` now sets `PANGOCAIRO_BACKEND=fc`. When judging typography locally, check that two families render differently first.

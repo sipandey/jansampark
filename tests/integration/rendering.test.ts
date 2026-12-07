@@ -274,12 +274,14 @@ describe.skipIf(!live)("templates:sync against the database", () => {
       expect((await admin.from("templates").select("tone").eq("id", id).single()).data!.tone).toBe(
         t.tone,
       ); // untouched
-      expect((await syncTemplates(admin, [{ ...changed, version: 2 }]))[0]!.type).toBe("update");
+      expect((await syncTemplates(admin, [{ ...changed, version: t.version + 1 }]))[0]!.type).toBe(
+        "update",
+      );
       const row = (
         await admin.from("templates").select("version, tone, formats, active").eq("id", id).single()
       ).data!;
       expect(row).toEqual({
-        version: 2,
+        version: t.version + 1,
         tone: "solemn",
         formats: ["square", "story"],
         active: true,

@@ -13,6 +13,7 @@ export type JobType =
   | "build_recap"
   | "custom_post"
   | "tag_photo"
+  | "prepare_photo"
   | "refresh_style";
 
 export interface NewJob {

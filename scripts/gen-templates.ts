@@ -184,6 +184,8 @@ const plate = (
   opts: {
     align?: string;
     padding?: number;
+    padX?: number;
+    accent?: string;
     opacity?: number;
     nameSize?: number;
     desigSize?: number;
@@ -199,6 +201,8 @@ const plate = (
   opacity: opts.opacity ?? 1,
   align: opts.align ?? "left",
   padding: opts.padding ?? 40,
+  ...(opts.padX !== undefined ? { padX: opts.padX } : {}),
+  ...(opts.accent ? { accent: { color: opts.accent, h: 10 } } : {}),
   name: {
     font: "Mukta",
     weight: 800,
@@ -262,6 +266,85 @@ const head = (
   valign: "top",
   maxLines: o.maxLines ?? 5,
 });
+// D-031: greeting hierarchy. Occasion in the display face, a reviewed greeting line, an accent divider, then the
+// message. One flowing stack, so short and long text are both well composed.
+const GREET = {
+  wishes: { hi: "की हार्दिक शुभकामनाएं", en: "Warm wishes to all" },
+  tribute: { hi: "शत-शत नमन", en: "Respectful tributes" },
+  condolence: { hi: "विनम्र श्रद्धांजलि", en: "Heartfelt condolences" },
+  congrats: { hi: "हार्दिक बधाई", en: "Heartiest congratulations" },
+} as const;
+type Palette = { title: string; greet: string; accent: string; body: string };
+const titleItem = (c: Palette, size: number, gapAfter = 4, maxLines = 2) => ({
+  kind: "text" as const,
+  role: "occasion" as const,
+  font: "Rozha One",
+  weight: 400,
+  size,
+  minSize: Math.round(size * 0.55),
+  color: c.title,
+  maxLines,
+  lineHeight: 1.15,
+  balance: true,
+  gapAfter,
+});
+const greetItem = (c: Palette, greeting: { hi: string; en: string }, size: number) => ({
+  kind: "text" as const,
+  role: "static" as const,
+  text: greeting,
+  requiresOccasion: true,
+  font: "Mukta",
+  weight: 700,
+  size,
+  minSize: Math.round(size * 0.65),
+  color: c.greet,
+  maxLines: 2,
+  gapAfter: 36,
+});
+const divider = (c: Palette, w = 120) => ({
+  kind: "divider" as const,
+  w,
+  h: 8,
+  color: c.accent,
+  gapAfter: 34,
+});
+const messageItem = (c: Palette, size: number, maxLines = 3) => ({
+  kind: "text" as const,
+  role: "headline" as const,
+  font: "Mukta",
+  weight: 700,
+  size,
+  minSize: Math.round(size * 0.6),
+  color: c.body,
+  maxLines,
+  lineHeight: 1.3,
+  balance: true,
+});
+const stack = (
+  r: [number, number, number, number],
+  items: unknown[],
+  o: { align?: string; valign?: string } = {},
+) => ({
+  type: "stack" as const,
+  x: r[0],
+  y: r[1],
+  w: r[2],
+  h: r[3],
+  align: o.align ?? "left",
+  valign: o.valign ?? "middle",
+  gap: 24,
+  items,
+});
+/** Square text column + story centred block for a greeting template. */
+const greeting = (c: Palette, g: { hi: string; en: string }) => ({
+  square: (r: [number, number, number, number]) =>
+    stack(r, [titleItem(c, 150, 14, 3), greetItem(c, g, 52), divider(c), messageItem(c, 64)]),
+  story: (r: [number, number, number, number] = [90, 110, 900, 660]) =>
+    stack(r, [titleItem(c, 210, 18), greetItem(c, g, 76), divider(c, 160), messageItem(c, 84, 3)], {
+      align: "centre",
+    }),
+});
+
 const photo = (
   x: number,
   y: number,
@@ -286,6 +369,58 @@ const photo = (
 });
 const WHITE8 = { width: 8, color: "#FFFFFF" };
 
+type Rect4 = [number, number, number, number];
+/**
+ * D-030: the leader as a cutout (background removed, placed by the head, blended with a backlight glow) inside
+ * `zone`, which runs down to the name band. `frame` is where the framed photo goes when a photo has no single
+ * clear person (the old tidy frame), with the frame options.
+ */
+const person = (
+  zone: Rect4,
+  frame: Rect4,
+  o: {
+    glow?: string | null;
+    headShare?: number;
+    headTop?: number;
+    anchorX?: number;
+    frame?: Parameters<typeof photo>[4];
+  } = {},
+) => ({
+  ...photo(zone[0], zone[1], zone[2], zone[3], o.frame ?? { border: WHITE8 }),
+  mode: "cutout" as const,
+  headShare: o.headShare ?? 0.34,
+  headTop: o.headTop ?? 0.1,
+  ...(o.anchorX !== undefined ? { anchorX: o.anchorX } : {}),
+  glow: o.glow === undefined ? "#FFFFFF" : o.glow,
+  frameBox: { x: frame[0], y: frame[1], w: frame[2], h: frame[3] },
+});
+const SQ_RIGHT: Rect4 = [590, 100, 490, 730]; // square, right half, down to the name band at y=830
+const SQ_LEFT: Rect4 = [0, 100, 470, 730];
+const ST_ZONE: Rect4 = [60, 780, 960, 860]; // story, down to the name band at y=1640
+const ST = { headShare: 0.44, headTop: 0.04 };
+
+const WARM = greeting(
+  { title: "#7A1F00", greet: "#C2410C", accent: "#F59E0B", body: "#3A1A00" },
+  GREET.wishes,
+);
+const LIGHT = greeting(
+  { title: "#FFD166", greet: "#FFE7C2", accent: "#F59E0B", body: "#FFF1D6" },
+  GREET.wishes,
+);
+const NATIONAL = greeting(
+  { title: "#9A3412", greet: "#C2410C", accent: "#15803D", body: "#1E293B" },
+  GREET.wishes,
+);
+const COMMEM = greeting(
+  { title: "#1C1917", greet: "#78716C", accent: "#A16207", body: "#292524" },
+  GREET.tribute,
+);
+const CONGRATS = greeting(
+  { title: "#831843", greet: "#BE185D", accent: "#F59E0B", body: "#4A044E" },
+  GREET.congrats,
+);
+const SOLEMN: Palette = { title: "#374151", greet: "#6B7280", accent: "#9CA3AF", body: "#4B5563" };
+
 interface Def {
   id: string;
   categories: TemplateSpec["categories"];
@@ -304,18 +439,22 @@ const DEFS: Def[] = [
     categories: ["festival"],
     tone: "celebratory",
     bg: bgWarm,
+    version: 3,
     layers: {
       square: [
-        photo(650, 160, 370, 560, { border: WHITE8 }),
-        occ(60, 150, 560, 180, "#7A1F00"),
-        head(60, 350, 560, 370, "#3A1A00"),
-        plate(830, 250, "#7A1F00", "#FFFFFF", "#FFE7C2"),
+        person(SQ_RIGHT, [650, 160, 370, 560], { glow: "#FFF7ED" }),
+        WARM.square([100, 110, 480, 690]),
+        plate(830, 250, "#7A1F00", "#FFFFFF", "#FFE7C2", { padX: 100, accent: "#F59E0B" }),
       ],
       story: [
-        occ(60, 230, 960, 230, "#7A1F00", { size: 96, align: "centre" }),
-        head(80, 480, 920, 260, "#3A1A00", { size: 58, align: "centre", maxLines: 4 }),
-        photo(190, 780, 700, 800, { border: WHITE8 }),
-        plate(1640, 280, "#7A1F00", "#FFFFFF", "#FFE7C2", { align: "centre" }),
+        WARM.story(),
+        person(ST_ZONE, [190, 780, 700, 800], { ...ST, glow: "#FFF7ED" }),
+        plate(1640, 280, "#7A1F00", "#FFFFFF", "#FFE7C2", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          accent: "#F59E0B",
+        }),
       ],
     },
   },
@@ -324,18 +463,34 @@ const DEFS: Def[] = [
     categories: ["festival"],
     tone: "celebratory",
     bg: bgLight,
+    version: 3,
     layers: {
       square: [
-        photo(60, 160, 370, 560, { border: { width: 8, color: "#FBBF24" } }),
-        occ(470, 150, 550, 180, "#FFD166"),
-        head(470, 350, 550, 370, "#FFF1D6"),
-        plate(830, 250, "#3B0A0A", "#FFD166", "#FFE7C2", { opacity: 0.92 }),
+        person(SQ_LEFT, [60, 160, 370, 560], {
+          glow: "#FFD166",
+          frame: { border: { width: 8, color: "#FBBF24" } },
+        }),
+        LIGHT.square([500, 110, 500, 690]),
+        plate(830, 250, "#3B0A0A", "#FFD166", "#FFE7C2", {
+          opacity: 0.92,
+          padX: 100,
+          accent: "#FBBF24",
+        }),
       ],
       story: [
-        occ(60, 230, 960, 230, "#FFD166", { size: 96, align: "centre" }),
-        head(80, 480, 920, 260, "#FFF1D6", { size: 58, align: "centre", maxLines: 4 }),
-        photo(190, 780, 700, 800, { border: { width: 8, color: "#FBBF24" } }),
-        plate(1640, 280, "#3B0A0A", "#FFD166", "#FFE7C2", { align: "centre", opacity: 0.92 }),
+        LIGHT.story(),
+        person(ST_ZONE, [190, 780, 700, 800], {
+          ...ST,
+          glow: "#FFD166",
+          frame: { border: { width: 8, color: "#FBBF24" } },
+        }),
+        plate(1640, 280, "#3B0A0A", "#FFD166", "#FFE7C2", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          opacity: 0.92,
+          accent: "#FBBF24",
+        }),
       ],
     },
   },
@@ -344,18 +499,25 @@ const DEFS: Def[] = [
     categories: ["national"],
     tone: "celebratory",
     bg: bgTri,
+    version: 3,
     layers: {
       square: [
-        photo(650, 190, 380, 380, { shape: "circle", border: WHITE8 }),
-        occ(60, 150, 560, 180, "#9A3412"),
-        head(60, 350, 560, 370, "#1E293B"),
-        plate(830, 250, "#14532D", "#FFFFFF", "#DCFCE7"),
+        person(SQ_RIGHT, [650, 190, 380, 380], { frame: { shape: "circle", border: WHITE8 } }),
+        NATIONAL.square([100, 110, 480, 690]),
+        plate(830, 250, "#14532D", "#FFFFFF", "#DCFCE7", { padX: 100, accent: "#F97316" }),
       ],
       story: [
-        occ(60, 230, 960, 230, "#9A3412", { size: 96, align: "centre" }),
-        head(80, 480, 920, 260, "#1E293B", { size: 58, align: "centre", maxLines: 4 }),
-        photo(220, 800, 640, 640, { shape: "circle", border: WHITE8 }),
-        plate(1640, 280, "#14532D", "#FFFFFF", "#DCFCE7", { align: "centre" }),
+        NATIONAL.story(),
+        person(ST_ZONE, [220, 800, 640, 640], {
+          ...ST,
+          frame: { shape: "circle", border: WHITE8 },
+        }),
+        plate(1640, 280, "#14532D", "#FFFFFF", "#DCFCE7", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          accent: "#F97316",
+        }),
       ],
     },
   },
@@ -364,26 +526,27 @@ const DEFS: Def[] = [
     categories: ["commemoration"],
     tone: "respectful",
     bg: bgCommem,
+    version: 3,
     layers: {
       square: [
-        photo(60, 160, 430, 640, {
-          shape: "rect",
-          radius: 0,
-          border: { width: 6, color: "#FFFFFF" },
+        person([20, 100, 500, 750], [60, 160, 430, 640], {
+          frame: { shape: "rect", radius: 0, border: { width: 6, color: "#FFFFFF" } },
         }),
-        occ(530, 150, 490, 220, "#1C1917", { size: 66 }),
-        head(530, 390, 490, 400, "#292524", { size: 44 }),
-        plate(850, 230, "#292524", "#FFFFFF", "#D6D3D1"),
+        COMMEM.square([560, 110, 440, 710]),
+        plate(850, 230, "#292524", "#FFFFFF", "#D6D3D1", { padX: 100, accent: "#A16207" }),
       ],
       story: [
-        occ(60, 230, 960, 230, "#1C1917", { size: 88, align: "centre" }),
-        head(80, 480, 920, 200, "#292524", { size: 52, align: "centre", maxLines: 3 }),
-        photo(150, 720, 780, 860, {
-          shape: "rect",
-          radius: 0,
-          border: { width: 6, color: "#FFFFFF" },
+        COMMEM.story(),
+        person(ST_ZONE, [150, 800, 780, 800], {
+          ...ST,
+          frame: { shape: "rect", radius: 0, border: { width: 6, color: "#FFFFFF" } },
         }),
-        plate(1640, 280, "#292524", "#FFFFFF", "#D6D3D1", { align: "centre" }),
+        plate(1640, 280, "#292524", "#FFFFFF", "#D6D3D1", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          accent: "#A16207",
+        }),
       ],
     },
   },
@@ -392,18 +555,39 @@ const DEFS: Def[] = [
     categories: ["condolence"],
     tone: "solemn",
     bg: bgCondolence,
+    version: 2,
     layers: {
       square: [
-        photo(60, 170, 300, 300, { shape: "circle", border: { width: 6, color: "#FFFFFF" } }),
-        occ(400, 160, 620, 190, "#374151", { size: 64 }),
-        head(400, 370, 620, 400, "#4B5563", { size: 46 }),
-        plate(850, 230, "#E5E7EB", "#111827", "#4B5563"),
+        photo(90, 250, 300, 300, { shape: "circle", border: { width: 6, color: "#FFFFFF" } }),
+        stack(
+          [440, 110, 560, 710],
+          [
+            titleItem(SOLEMN, 96),
+            greetItem(SOLEMN, GREET.condolence, 44),
+            divider(SOLEMN),
+            messageItem(SOLEMN, 50, 5),
+          ],
+        ),
+        plate(850, 230, "#E5E7EB", "#111827", "#4B5563", { padX: 100 }),
       ],
       story: [
-        occ(60, 240, 960, 230, "#374151", { size: 84, align: "centre" }),
+        stack(
+          [90, 140, 900, 340],
+          [titleItem(SOLEMN, 120), greetItem(SOLEMN, GREET.condolence, 52)],
+          {
+            align: "centre",
+          },
+        ),
         photo(290, 520, 500, 500, { shape: "circle", border: { width: 6, color: "#FFFFFF" } }),
-        head(80, 1070, 920, 480, "#4B5563", { size: 52, align: "centre", maxLines: 6 }),
-        plate(1640, 280, "#E5E7EB", "#111827", "#4B5563", { align: "centre" }),
+        stack([90, 1070, 900, 500], [divider(SOLEMN, 140), messageItem(SOLEMN, 58, 5)], {
+          align: "centre",
+          valign: "top",
+        }),
+        plate(1640, 280, "#E5E7EB", "#111827", "#4B5563", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+        }),
       ],
     },
   },
@@ -413,18 +597,22 @@ const DEFS: Def[] = [
     tone: "celebratory",
     bg: bgCongrats,
     avoid: { square: [[40, 140, 600, 600]], story: [[40, 220, 1000, 560]] },
+    version: 3,
     layers: {
       square: [
-        photo(650, 160, 370, 560, { radius: 48, border: WHITE8 }),
-        occ(60, 150, 560, 180, "#831843"),
-        head(60, 350, 560, 370, "#4A044E"),
-        plate(830, 250, "#9D174D", "#FFFFFF", "#FCE7F3"),
+        person(SQ_RIGHT, [650, 160, 370, 560], { frame: { radius: 48, border: WHITE8 } }),
+        CONGRATS.square([100, 110, 480, 690]),
+        plate(830, 250, "#9D174D", "#FFFFFF", "#FCE7F3", { padX: 100, accent: "#F59E0B" }),
       ],
       story: [
-        occ(60, 230, 960, 230, "#831843", { size: 96, align: "centre" }),
-        head(80, 480, 920, 260, "#4A044E", { size: 58, align: "centre", maxLines: 4 }),
-        photo(190, 780, 700, 800, { radius: 48, border: WHITE8 }),
-        plate(1640, 280, "#9D174D", "#FFFFFF", "#FCE7F3", { align: "centre" }),
+        CONGRATS.story(),
+        person(ST_ZONE, [190, 780, 700, 800], { ...ST, frame: { radius: 48, border: WHITE8 } }),
+        plate(1640, 280, "#9D174D", "#FFFFFF", "#FCE7F3", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          accent: "#F59E0B",
+        }),
       ],
     },
   },

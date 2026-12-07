@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { log } from "@/lib/log";
-import { ensureFontconfig, fontFace, type FontFamily } from "./fonts";
+import { ensureFontconfig, fontFace, NATURAL_ADVANCE, type FontFamily } from "./fonts";
 
 // Text goes through Sharp's Pango/HarfBuzz input for correct Devanagari shaping (docs/07, D-009).
 // Sharp forbids combining `dpi` with `height`, so we render at a fixed width and measure the height.
@@ -13,6 +13,10 @@ export interface TextStyle {
   minSize?: number;
   maxLines?: number;
   align?: "left" | "centre" | "right";
+  /** Line height as a multiple of the size (D-031); the font's own line height when absent. */
+  lineHeight?: number;
+  /** Even out line lengths (no single-word last line) by wrapping at the narrowest width that keeps the line count. */
+  balance?: boolean;
 }
 
 export interface TextImage {
@@ -46,8 +50,13 @@ async function renderRaw(text: string, style: TextStyle, size: number, width: nu
       width,
       rgba: true,
       align: style.align ?? "left",
-      wrap: "word-char",
+      // Break only between words: a word that does not fit makes the fitter shrink, never splits ("Ch-rist-mas").
+      wrap: "word",
       dpi: 72,
+      // Pango `spacing` is EXTRA space between lines, on top of the family's natural advance.
+      ...(style.lineHeight
+        ? { spacing: Math.round(size * (style.lineHeight - NATURAL_ADVANCE[style.font])) }
+        : {}),
     },
   })
     .png()
@@ -61,7 +70,7 @@ async function renderRaw(text: string, style: TextStyle, size: number, width: nu
  * The advance is the height difference between a two-line and a one-line render of the same glyph.
  */
 async function lineAdvance(style: TextStyle, size: number): Promise<number> {
-  const key = `${style.font}|${style.weight}|${size}`;
+  const key = `${style.font}|${style.weight}|${size}|${style.lineHeight ?? ""}`;
   let a = advanceCache.get(key);
   if (a === undefined) {
     const one = await renderRaw("अ", style, size, 4000);
@@ -108,7 +117,8 @@ export async function fitText(
 
   for (let size = style.size; size >= min; size -= STEP) {
     const r = await fits(clean, size);
-    if (r.ok) return { ...r.img, size, truncated: false };
+    if (r.ok)
+      return { ...(await balanced(clean, style, size, box.w, r.img)), size, truncated: false };
   }
   const size = min;
   const words = clean.split(" ");
@@ -128,6 +138,35 @@ export async function fitText(
     }
   }
   return null;
+}
+
+/**
+ * D-031: balanced wrapping. Keeps the line count of the fitted text but wraps at the narrowest width that does not
+ * add a line, so a two-line message reads as two even lines instead of a long line and an orphan word.
+ */
+async function balanced(
+  text: string,
+  style: TextStyle,
+  size: number,
+  width: number,
+  fitted: { buf: Buffer; width: number; height: number },
+) {
+  if (!style.balance) return fitted;
+  const lines = await countLines(text, style, size, fitted.height);
+  if (lines < 2) return fitted;
+  let best = fitted;
+  let lo = Math.round(width / lines);
+  let hi = width;
+  while (hi - lo > 8) {
+    const mid = Math.round((lo + hi) / 2);
+    const img = await renderRaw(text, style, size, mid);
+    const n = await countLines(text, style, size, img.height);
+    if (n <= lines && img.width <= mid + 1) {
+      best = img;
+      hi = mid;
+    } else lo = mid;
+  }
+  return best;
 }
 
 /** Top-left position of a text image inside its box. */

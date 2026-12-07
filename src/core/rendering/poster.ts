@@ -7,13 +7,17 @@ import {
   type LabelLayer,
   type NameplateLayer,
   type PhotoLayer,
+  type StackLayer,
   type TemplateSpec,
   type TextLayer,
 } from "./spec";
 import { fitText, place, type TextImage } from "./text";
+import type { Cutout } from "@/core/photos/cutout";
+import { cutoutOverlays, faceCrop } from "./cutout-layer";
 
-// Deterministic poster renderer (docs/07). Only crop/resize/mask of the leader photo: no generative or
-// face-altering edits (CLAUDE.md hard rule). Only the headline is rendered, never the caption (D-006).
+// Deterministic poster renderer (docs/07). The leader photo is only cropped, resized, masked, cut out along its matte
+// (D-030) and brightness-normalised: no generative or face-altering edits (CLAUDE.md hard rule). Only the headline
+// is rendered, never the caption (D-006).
 
 export interface RenderTexts {
   occasion: string;
@@ -35,6 +39,8 @@ export interface RenderInput {
   assetsDir?: string;
   /** D-024: a generated scene (PNG/JPEG bytes) replaces the template's static background. */
   backgroundOverride?: Buffer | null;
+  /** D-030: the photo's cutout (person with the background removed + head geometry), when prepared. */
+  cutout?: Cutout | null;
 }
 
 export interface RenderOutput {
@@ -85,16 +91,51 @@ const FOCUS: Record<PhotoLayer["focus"], string> = {
   center: "centre",
 };
 
-async function photoOverlay(layer: PhotoLayer, photo: Buffer): Promise<OverlayOptions> {
+/** A usable single-person cutout whose head the photo did not already cut off. */
+const usableCutout = (c: Cutout | null | undefined): c is Cutout =>
+  !!c && c.meta.person && !!c.meta.head && !c.meta.headClipped;
+
+async function photoOverlay(
+  layer: PhotoLayer,
+  photo: Buffer,
+  cutout: Cutout | null | undefined,
+): Promise<OverlayOptions> {
   const bw = layer.border?.width ?? 0;
   const iw = layer.w - 2 * bw;
   const ih = layer.h - 2 * bw;
-  const resized = await sharp(photo)
-    .rotate() // respect EXIF orientation
-    .resize(iw, ih, { fit: "cover", position: FOCUS[layer.focus] })
-    .ensureAlpha()
-    .png()
-    .toBuffer();
+  const oriented = sharp(photo).rotate(); // respect EXIF orientation
+  let resized: Buffer;
+  if (usableCutout(cutout)) {
+    // D-030 B9: crop around the detected head instead of guessing with saliency, so the face is never cut.
+    const m = cutout.meta;
+    const head = m.head!;
+    const src = m.source;
+    const { data, info } = await oriented
+      .resize(src.width, src.height, { fit: "fill" })
+      .toBuffer({ resolveWithObject: true });
+    const c = faceCrop(
+      { w: info.width, h: info.height },
+      {
+        x: (head.x + src.crop.x) / src.width,
+        y: (head.y + src.crop.y) / src.height,
+        w: head.w / src.width,
+        h: head.h / src.height,
+      },
+      iw / ih,
+    );
+    resized = await sharp(data)
+      .extract({ left: c.x, top: c.y, width: c.w, height: c.h })
+      .resize(iw, ih, { fit: "cover" })
+      .ensureAlpha()
+      .png()
+      .toBuffer();
+  } else {
+    resized = await oriented
+      .resize(iw, ih, { fit: "cover", position: FOCUS[layer.focus] })
+      .ensureAlpha()
+      .png()
+      .toBuffer();
+  }
   const innerRadius = Math.max(0, layer.radius - bw);
   const masked = await sharp(resized)
     .composite([
@@ -147,7 +188,19 @@ async function nameplateOverlays(
       top: l.y,
     },
   ];
-  const innerW = l.w - 2 * l.padding;
+  if (l.accent) {
+    out.push({
+      input: svg(
+        l.w,
+        l.accent.h,
+        `<rect width="${l.w}" height="${l.accent.h}" fill="${l.accent.color}"/>`,
+      ),
+      left: l.x,
+      top: l.y,
+    });
+  }
+  const padX = l.padX ?? l.padding;
+  const innerW = l.w - 2 * padX;
   const innerH = l.h - 2 * l.padding;
   const gap = 8;
   const hasDesignation = texts.designation.trim().length > 0;
@@ -167,9 +220,101 @@ async function nameplateOverlays(
   const total = parts.reduce((s, p) => s + p.height, 0) + gap * Math.max(0, parts.length - 1);
   let y = l.y + Math.max(l.padding / 2, (l.h - total) / 2);
   for (const p of parts) {
-    const pos = place({ x: l.x + l.padding, y, w: innerW, h: p.height }, p, l.align, "top");
+    const pos = place({ x: l.x + padX, y, w: innerW, h: p.height }, p, l.align, "top");
     out.push({ input: p.buf, left: pos.left, top: Math.round(y) });
     y += p.height + gap;
+  }
+  return out;
+}
+
+/**
+ * D-031: a flowing text stack. Every item is rendered at its size × k (k from 1 down to 0.5); the first k whose total
+ * height (ink heights + gaps) fits the box wins, so big titles stay big when the text is short and the whole block
+ * shrinks evenly when it is long. Items are then aligned inside the box.
+ */
+async function stackOverlays(
+  l: StackLayer,
+  texts: RenderTexts,
+  lang: "hi" | "en",
+  truncated: string[],
+): Promise<OverlayOptions[]> {
+  const hasOccasion = texts.occasion.trim().length > 0;
+  const items = l.items.filter(
+    (it) => !(it.kind === "text" && it.requiresOccasion && !hasOccasion),
+  );
+  const textOf = (it: (typeof items)[number]) =>
+    it.kind !== "text"
+      ? ""
+      : it.role === "static"
+        ? (it.text?.[lang] ?? "")
+        : it.role === "occasion"
+          ? texts.occasion
+          : texts.headline;
+
+  type Part = {
+    img: TextImage | null;
+    w: number;
+    h: number;
+    gap: number;
+    it: (typeof items)[number];
+  };
+  const layout = async (k: number) => {
+    const parts: Part[] = [];
+    for (const it of items) {
+      const gap = Math.round((it.gapAfter ?? l.gap) * Math.max(k, 0.7));
+      if (it.kind === "divider") {
+        parts.push({ img: null, w: it.w, h: it.h, gap, it });
+        continue;
+      }
+      const size = Math.max(12, Math.round(it.size * k));
+      const img = await fitText(
+        textOf(it),
+        { w: l.w, h: 4000 },
+        {
+          font: it.font,
+          weight: it.weight,
+          color: it.color,
+          size,
+          minSize: Math.min(size, Math.max(12, Math.round((it.minSize ?? it.size) * k))),
+          maxLines: it.maxLines,
+          align: l.align,
+          lineHeight: it.lineHeight,
+          balance: it.balance,
+        },
+      );
+      if (img) parts.push({ img, w: img.width, h: img.height, gap, it });
+    }
+    const total =
+      parts.reduce((s, p) => s + p.h, 0) + parts.slice(0, -1).reduce((s, p) => s + p.gap, 0);
+    // Shrinking the whole stack beats truncating one item: a cut-off occasion name is never acceptable.
+    const ok = total <= l.h && !parts.some((p) => p.img?.truncated);
+    return { parts, total, ok };
+  };
+
+  let chosen = await layout(1);
+  for (let k = 0.92; !chosen.ok && k >= 0.4; k -= 0.08) chosen = await layout(k);
+  const { parts, total } = chosen;
+  if (total > l.h) truncated.push("stack");
+  for (const p of parts) if (p.img?.truncated && p.it.kind === "text") truncated.push(p.it.role);
+
+  const out: OverlayOptions[] = [];
+  let y =
+    l.y +
+    Math.max(0, l.valign === "top" ? 0 : l.valign === "middle" ? (l.h - total) / 2 : l.h - total);
+  for (const p of parts) {
+    const pos = place({ x: l.x, y, w: l.w, h: p.h }, { width: p.w, height: p.h }, l.align, "top");
+    if (p.img) out.push({ input: p.img.buf, left: pos.left, top: Math.round(y) });
+    else if (p.it.kind === "divider")
+      out.push({
+        input: svg(
+          p.w,
+          p.h,
+          `<rect width="${p.w}" height="${p.h}" rx="${p.h / 2}" fill="${p.it.color}"/>`,
+        ),
+        left: pos.left,
+        top: Math.round(y),
+      });
+    y += p.h + p.gap;
   }
   return out;
 }
@@ -234,12 +379,21 @@ export async function renderPoster(input: RenderInput): Promise<RenderOutput> {
     : await loadBackground(assetsDir, spec.background.file, W, H);
   const overlays: OverlayOptions[] = [];
   let labelLayer: LabelLayer | null = null;
+  let bgRaw: Buffer | null = null;
 
   // Layers are drawn in the order the template lists them; the label is always drawn last.
   for (const layer of spec.layers) {
     switch (layer.type) {
       case "photo":
-        if (input.photo) overlays.push(await photoOverlay(layer, input.photo));
+        if (!input.photo) break;
+        if (layer.mode === "cutout" && usableCutout(input.cutout)) {
+          bgRaw ??= await sharp(bg).removeAlpha().raw().toBuffer();
+          overlays.push(...(await cutoutOverlays(layer, input.cutout, { w: W, h: H, bgRaw })));
+        } else {
+          // Fallback (or a frame template): the framed photo, in the frame box when the template gives one.
+          const framed = layer.frameBox ? { ...layer, ...layer.frameBox } : layer;
+          overlays.push(await photoOverlay(framed, input.photo, input.cutout));
+        }
         break;
       case "rect":
         overlays.push({
@@ -254,6 +408,9 @@ export async function renderPoster(input: RenderInput): Promise<RenderOutput> {
         break;
       case "nameplate":
         overlays.push(...(await nameplateOverlays(layer, input.texts, truncated)));
+        break;
+      case "stack":
+        overlays.push(...(await stackOverlays(layer, input.texts, input.lang, truncated)));
         break;
       case "text": {
         const t = await fitText(input.texts[layer.role], layer, layer as TextLayer);

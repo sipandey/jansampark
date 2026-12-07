@@ -221,8 +221,15 @@ export async function buildWorld(opts: { signIn?: readonly WorldUserName[] } = {
   };
 
   const cleanup = async () => {
-    for (const bucket of ["photos", "posters", "audio"]) {
-      for (const p of [A1, A2, B1]) {
+    // D-030: cached cutouts live in the assets bucket under cutouts/{profile}/.
+    const roots: [string, string][] = [
+      ...["photos", "posters", "audio"].flatMap((b) =>
+        [A1, A2, B1].map((p): [string, string] => [b, p]),
+      ),
+      ...[A1, A2, B1].map((p): [string, string] => ["assets", `cutouts/${p}`]),
+    ];
+    for (const [bucket, p] of roots) {
+      {
         const { data: top } = await admin.storage.from(bucket).list(p);
         const paths: string[] = [];
         for (const f of top ?? []) {
@@ -257,7 +264,7 @@ export async function buildWorld(opts: { signIn?: readonly WorldUserName[] } = {
         await admin.from("jobs").delete().like("key", `prepare:${pid}:%`);
       for (const pid of profileIds) await admin.from("jobs").delete().like("key", `style:${pid}:%`);
       const { data: photos } = await admin.from("photos").select("id").in("profile_id", profileIds);
-      const tagKeys = (photos ?? []).map((p) => `tag:${p.id}`);
+      const tagKeys = (photos ?? []).flatMap((p) => [`tag:${p.id}`, `cutout:${p.id}`]);
       for (let i = 0; i < tagKeys.length; i += 100)
         await admin
           .from("jobs")

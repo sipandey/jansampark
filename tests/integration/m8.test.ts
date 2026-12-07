@@ -124,7 +124,11 @@ describe.skipIf(!live)(
     }, 120_000);
 
     afterAll(async () => {
-      for (const id of photoIds) await w?.admin.from("jobs").delete().eq("key", `tag:${id}`);
+      for (const id of photoIds)
+        await w?.admin
+          .from("jobs")
+          .delete()
+          .in("key", [`tag:${id}`, `cutout:${id}`]);
       await w?.admin.from("jobs").delete().like("key", "recap:%");
       await w?.cleanup(); // posts first: occasions are referenced by them
       if (occasions.length) await w.admin.from("occasions").delete().in("id", occasions);

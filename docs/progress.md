@@ -7,6 +7,7 @@ Latest first.
 **Status:** deployed to https://jansampark-ai.vercel.app with a Clerk development instance. The full sign-in round trip has not yet been done by a real person (👤 below).
 
 ### Done
+
 - Landing page with value, how it works, pricing and sign-up; Clerk sign-in / sign-up pages.
 - `/auth/bridge`: Clerk user -> Supabase user (`clerk_identities`, migration 0014), Supabase session via one-time token; global sign-out.
 - Self-serve start: `/app/welcome` creates the person's own office and profile.
@@ -16,6 +17,7 @@ Latest first.
 - Tests: vitest 362 passed; Playwright 18 passed (run with Clerk off). Owner app first-load JS 160 KB.
 
 ### Open questions / 👤
+
 - 👤 Sign in at /sign-in with the org-admin email (lands in the console) and sign up with a second email (lands on the welcome form) to confirm the bridge on the deployed app.
 - 👤 Choose sign-in methods in the Clerk dashboard (email code, Google, phone). Phone sign-in needs Clerk's SMS for India.
 - 👤 Production: a custom domain, then the Clerk production instance (`clerk deploy`).
@@ -26,6 +28,7 @@ Latest first.
 **Status:** built and tested with fakes; a live image generation and a live WhatsApp round trip are still to be done by the human.
 
 ### Done
+
 - Console sign-in: the home page now links to Staff sign-in (`/login`, emailed code); the org admin account for the owner of this project was created (Demo Consultancy).
 - WhatsApp: menu with buttons, profile setup (name, designation, constituency, language, profile photo), "नई पोस्ट" (calendar occasions or a typed topic, plain template or AI scene), cancel with 0.
 - Scene pictures: `ai.generateImage`, `scene-custom-01` template, generated backgrounds in the assets bucket, renderer override, election label, budget gate.
@@ -33,6 +36,7 @@ Latest first.
 - Tests: 9 integration tests (`tests/integration/m10.test.ts`).
 
 ### Open questions / 👤
+
 - 👤 Run `pnpm tsx scripts/live/image-smoke.ts` once (a few rupees) to confirm the image model id and response format; then try "नई पोस्ट" on WhatsApp.
 - 👤 Staff email sign-in: the default Supabase email template must contain the code (`{{ .Token }}`) for the code flow; edit it in Authentication > Email Templates if the email only has a link.
 - Image pricing in `src/ai/pricing.ts` is a placeholder estimate.
@@ -42,6 +46,7 @@ Latest first.
 **Status:** code and docs done; the deployed-app acceptance needs the human steps below (👤).
 
 ### Done
+
 - Error pages (error, global-error, 404), rate limits on device links, bad webhook signatures and change requests,
   hourly cleanup of abandoned upload slots, `pnpm db:demo` (two fictional profiles, 3 ready drafts each for today and two
   History posts), `docs/runbook.md` (deploy, token refresh, adding a profile, calendar verification, failed jobs, secret
@@ -50,10 +55,12 @@ Latest first.
   AC1 to AC8 each have automated tests (AC1/AC2/AC3/AC5 in `owner-app.spec.ts`, AC4/AC6/AC7/AC8 in the integration suites).
 
 ### Deviations
+
 - D-023. `pnpm db:demo` was not run on the hosted dev project: its demo occasions dated today would collide with the
   integration tests (global calendar). Run it on the demo project.
 
 ### Open questions / 👤 / owners
+
 - 👤 Deploy to Vercel Pro and a Mumbai Supabase project, set the production environment variables, point the Meta webhook
   at the deployed URL and submit the WhatsApp templates (runbook section 1).
 - 👤 Real-phone acceptance on the deployed app: push, approve, share to WhatsApp; and WhatsApp "brief", approve, forward.
@@ -63,6 +70,7 @@ Latest first.
 - Owner agent: bulk review actions (FR11) beyond "Approve all photos"; a shared-store rate limiter if abuse appears.
 
 ### Next
+
 Phase 1 is complete in code. After the 👤 steps, run the acceptance journeys on the deployed app.
 
 ## M8 — Voice, recap, compliance
@@ -71,6 +79,7 @@ Phase 1 is complete in code. After the 👤 steps, run the acceptance journeys o
 was run with a real recording (see 👤).
 
 ### Done
+
 - Change requests (FR6, AC6): `core/requests` (`createChangeRequest`, `transcribeRequest`, `applyRequest`), jobs
   `transcribe` and `apply_request`, routes `POST /api/posts/[id]/audio-upload-url`, `POST /api/posts/[id]/requests`,
   `GET /api/requests/[id]`. The Change sheet in the owner app now has Speak (MediaRecorder, webm or m4a) and Type, with a
@@ -88,6 +97,7 @@ was run with a real recording (see 👤).
   Whole vitest suite 339 passed; Playwright 17 (one flaky run of AC3 passed on rerun).
 
 ### Acceptance (docs/10)
+
 - AC6: typed and voice requests ("इसे छोटा करो") create one new AI revision, caption-only reuses the poster, the post
   returns to draft, no approval or export exists, audio is deleted after transcription.
 - Recap from 10 fixture photos: post of kind `recap`, 3 to 5 selected photos, model-invented ids dropped, cover among the
@@ -96,10 +106,12 @@ was run with a real recording (see 👤).
   swap outside the window carries no label.
 
 ### Deviations
+
 - D-022. Test fixtures for the other suites use fixed dates or per-profile queries now (parallel files share the global
   calendar and `ai_usage`).
 
 ### Open questions / 👤 / owners
+
 - 👤 Live voice check: record a short Hindi clip and run `pnpm tsx scripts/live/transcribe-smoke.ts clip.webm`; the PWA
   recorder has only been exercised with a stubbed API (no microphone in CI).
 - 👤 The text model (`gemini-3.8-flash`) was still unreliable earlier; AI2 and AI3 fall back to the lite model.
@@ -107,6 +119,7 @@ was run with a real recording (see 👤).
   election-mode settings beyond the two dates; AC3 e2e occasionally misses the 5 s approve wait under load.
 
 ### Next
+
 M9 - Hardening and demo.
 
 ## M7 — Consultant console, onboarding, photo library
@@ -114,6 +127,7 @@ M9 - Hardening and demo.
 **Status:** done; acceptance checks pass (unit, hosted-DB integration, Playwright desktop).
 
 ### Done
+
 - Console shell with the left sidebar (Profiles, Calendar, Jobs, Settings), staff-only (email-OTP session; owners and
   other organisations see nothing). Screens: Home (summary cards, profiles table with pending and held counts,
   Run today's plan, New profile), Profile detail (header, six tabs), Photo library, Calendar overrides, Settings,
@@ -129,15 +143,18 @@ M9 - Hardening and demo.
   Whole vitest suite and the Playwright suites pass (see the final run in the commit message).
 
 ### Acceptance (docs/10)
+
 - A new profile can be onboarded end to end by an editor in under 15 minutes: the Playwright run takes about 30 seconds
   (basics, region, two uploaded photos approved, style samples, WhatsApp number, review, finish).
 - Tagged photos change which photo a festival vs condolence draft uses: pass (unit test with fixture tags and an
   integration test through `prepareDrafts` on the database).
 
 ### Deviations
+
 - D-021. Wireframe 14's side panel is not built (sources stay inline in the table).
 
 ### Open questions / 👤 / owners
+
 - 👤 Real tagging quality: AI4 has only been exercised with fakes. After the text/lite models are reachable again, upload
   a few real photos of a (consenting) test person and check the tags, then run `pnpm tsx scripts/live/ai-smoke.ts`.
 - 👤 Staff sign-in by email OTP uses Supabase's default mailer (rate limited, team addresses only). Configure custom
@@ -146,6 +163,7 @@ M9 - Hardening and demo.
 - Owner agent, M9: clean up abandoned upload slots; bulk review actions (FR11) beyond Approve all photos.
 
 ### Next
+
 M8 - Voice requests (transcription and AI2), event recap (AI3), compliance and election-mode label path. Needs a working
 text model: the configured Gemini text models were timing out earlier (see M6 notes); the fallback paths keep working.
 
@@ -155,6 +173,7 @@ text model: the configured Gemini text models were timing out earlier (see M6 no
 waiting for the Meta steps below (👤).
 
 ### Done
+
 - `src/channels/whatsapp`: Graph client (messages, media upload, inbound media download) over an injectable HTTP layer,
   webhook signature check (constant time, raw body), Zod parsing of messages and statuses, command parser (Hindi and
   English), message catalogue, conversation state machine, draft cards, final poster, pull-mode brief, push-mode
@@ -170,6 +189,7 @@ waiting for the Meta steps below (👤).
   recap, unregistered numbers, outbound guard including log redaction, brief modes).
 
 ### Acceptance (docs/10)
+
 - AC7: a ✅ tap records one approval on that exact revision (channel `whatsapp`) and sends the final poster, the story
   version and a forward hint; an older revision's button is answered with the stale message and the current card.
 - AC8: a photo received over WhatsApp is stored `pending`, never used by drafting, acknowledged to the user.
@@ -177,9 +197,11 @@ waiting for the Meta steps below (👤).
   change gets a "not available yet" reply until M8 builds the request interpretation (D-020).
 
 ### Deviations
+
 - D-020.
 
 ### 👤 Human checklist for the live WhatsApp test (CLAUDE.md rule 7: I cannot do these)
+
 1. Start the app reachable from the internet: deploy a Vercel preview, or run `pnpm build && pnpm start` and a tunnel
    (`cloudflared tunnel --url http://localhost:3000`).
 2. In `.env.local` (and Vercel) set: `WA_PHONE_NUMBER_ID`, `WA_BUSINESS_ACCOUNT_ID`, `WA_ACCESS_TOKEN` (the temporary
@@ -199,6 +221,7 @@ waiting for the Meta steps below (👤).
 7. 👤 Review the Hindi wording in `src/channels/whatsapp/copy.ts`.
 
 ### Open questions / owners
+
 - Gemini: the key you gave is stored in `.env.local` (never committed). It works: `gemini-3.1-flash-lite` answered a live
   JSON request in about 2 s. The text models `gemini-3.8-flash` and neighbours timed out or returned 503 "high demand"
   when I tried (several attempts, a few minutes apart). Retry `pnpm tsx scripts/live/ai-smoke.ts` later; nothing in the
@@ -209,6 +232,7 @@ waiting for the Meta steps below (👤).
 - 👤 Production only: a real `VAPID_SUBJECT`, and templates approved by Meta before pilots outside the allowlist.
 
 ### Next
+
 M7 - Consultant console, onboarding wizard, photo library (wireframes 11-15). No human input needed to start.
 
 ## M5 — Owner PWA
@@ -217,6 +241,7 @@ M7 - Consultant console, onboarding wizard, photo library (wireframes 11-15). No
 against a production build. 👤 One manual check remains: real push on a real Android phone.
 
 ### Done
+
 - Screens from the wireframes (Hindi first, English in brackets, saffron accent, 48 px targets): Today, Post detail
   (square/story toggle, read-aloud, suggestions badge, Approve / Change / Skip, then Share / Download / Copy), Change
   sheet, Edit caption, History (filter chips, date groups, load more), Photos (approve / retire), Setup (install +
@@ -231,6 +256,7 @@ against a production build. 👤 One manual check remains: real push on a real A
   Whole vitest suite: 252 passing; Playwright: 8 passing.
 
 ### Acceptance (docs/10)
+
 - AC1 (forwarded link): other owner, other org and support get 403 on post, poster file, approve, edit, skip and
   export and never a signed URL; signed-out visitors see only "ask your office for a new link". Pass.
 - AC2: edit and save a Hindi caption, reload, share the saved revision; Cancel keeps the previous; poster files and
@@ -243,9 +269,11 @@ against a production build. 👤 One manual check remains: real push on a real A
   is over the budget; see the open items.
 
 ### Deviations
+
 - D-019 (exports rule, no generic Idempotency-Key, Speak/Type deferred to M8, proxy, prefetch, caching, brief timing).
 
 ### Open questions / 👤 / owners
+
 - 👤 **Real-phone check**: deploy a preview, open the device link on an Android phone, install, allow notifications,
   wait for the brief push (or run `POST /api/admin/run-plan` then trigger a tick), tap it and share. Real push needs
   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and a real `VAPID_SUBJECT` (a `mailto:` you own) in Vercel. Dev keys were
@@ -260,6 +288,7 @@ against a production build. 👤 One manual check remains: real push on a real A
 - Owner agent, M6: the WhatsApp brief notice (a TODO in the `send_brief` handler).
 
 ### Next
+
 M6 - WhatsApp channel (docs/05). 👤 needs Meta dashboard actions, tokens and allowlisted test numbers; the agent will
 write the questions to docs/progress.md first (CLAUDE.md rule 7).
 
@@ -268,6 +297,7 @@ write the questions to docs/progress.md first (CLAUDE.md rule 7).
 **Status:** done; acceptance checks pass (unit + hosted-DB integration, fake Gemini only).
 
 ### Done
+
 - Jobs: `claim_jobs` (FOR UPDATE SKIP LOCKED, stale-lock reclaim), idempotent `enqueueJob`, runner with backoff
   1 m / 5 m / 25 m / 2 h and failure after 5 attempts, per-job timeout, IST scheduling (`daily_plan` from 03:30 IST),
   `GET /api/jobs/tick` (CRON_SECRET, constant-time compare, `maxDuration` 300), `vercel.json` cron, handlers for
@@ -286,6 +316,7 @@ write the questions to docs/progress.md first (CLAUDE.md rule 7).
 - Tests: 64 new unit tests and 49 new integration tests (AI client 8, jobs 16, drafting 25).
 
 ### Acceptance (docs/10)
+
 - AC4 second half (two profiles, correct name, photo, language, date): pass.
 - Rerun of `prepare_drafts` creates nothing and makes no AI call: pass.
 - Over-budget profile still gets template drafts with zero AI calls: pass.
@@ -293,9 +324,11 @@ write the questions to docs/progress.md first (CLAUDE.md rule 7).
   IST boundary, budget fallback.
 
 ### Deviations
+
 - D-018 (AI exclusions are per run, extra fallback weight, brief cap per date, and more).
 
 ### Open questions / 👤 / owners
+
 - 👤 **Review the caption wording** in `assets/templates/captions/` (hi and en). Regenerate with
   `pnpm captions:generate` after editing `scripts/gen-captions.py`.
 - 👤 **Verify AI pricing and model ids**: `src/ai/pricing.ts` rates are placeholders (`verifiedOn: null`, set high),
@@ -308,6 +341,7 @@ write the questions to docs/progress.md first (CLAUDE.md rule 7).
 - Photo tags are empty until M8 (AI4), so photo choice currently uses quality and least-recent use.
 
 ### Next
+
 M5 - Owner PWA (docs/08): screens from the wireframes, share sheet, push. 👤 needs VAPID keys.
 
 ## M3 — Rendering
@@ -315,6 +349,7 @@ M5 - Owner PWA (docs/08): screens from the wireframes, share sheet, push. 👤 n
 **Status:** done except the visual check below (👤).
 
 ### Done
+
 - `src/core/rendering`: fonts + fontconfig isolation, Zod template spec/loader (canvas bounds, font faces,
   duplicate roles), Pango text auto-fit with truncation, deterministic `renderPoster` (photo crop/mask/border,
   rect, nameplate, logo, label), `render_inputs_hash`, render service, `templates:sync` planner.
@@ -330,15 +365,18 @@ M5 - Owner PWA (docs/08): screens from the wireframes, share sheet, push. 👤 n
 - Tests: 21 unit (specs, determinism, shaping goldens, fit, label, hash, sync planning) + 8 integration.
 
 ### Acceptance (docs/10)
+
 - Conjunct test (क्षत्रिय, श्रद्धांजलि, द्वितीय): pass (shaping differs from ZWNJ-split, golden hashes match).
 - < 1.5 s per format: pass (about 100-250 ms warm, 70 ms cold font setup).
 - Election label covers >= 10% of the area when flagged: pass (all 8 templates, both formats, pixel-checked).
 - Contact sheet reviewed: 👤 pending your quick look (see below).
 
 ### Deviations
+
 - D-017.
 
 ### Open questions / 👤
+
 - 👤 **Open `out/samples/index.html`** (after `pnpm render:samples`) and check the templates look acceptable,
   especially Devanagari text. The sample photos are abstract silhouettes, not people.
 - 👤 Template artwork is code-drawn placeholder quality. Replace backgrounds with designer artwork when ready
@@ -346,6 +384,7 @@ M5 - Owner PWA (docs/08): screens from the wireframes, share sheet, push. 👤 n
 - 👤 The recap and local-event samples use a synthetic stage scene; real event photos will look different.
 
 ### Next
+
 M4 - Jobs and drafting (docs/06 and docs/10). Needs `GEMINI_API_KEY` only for live scripts; tests use mocks.
 Remember from D-016: `prepare_drafts` must revive posts skipped because their occasion was held.
 
@@ -354,6 +393,7 @@ Remember from D-016: `prepare_drafts` must revive posts skipped because their oc
 **Status:** done; acceptance checks pass (unit + hosted-DB integration).
 
 ### Done
+
 - Core (`src/core/calendar`): pure matching (`match.ts`: D..D+2 window, same-day-only condolence/
   congratulation, category + state/region scope, include/exclude overrides, audit fields), status machine
   (`status.ts`), CSV parser/validator (`csv.ts`), idempotent import planner with conflict → held (`import.ts`),
@@ -371,13 +411,16 @@ Remember from D-016: `prepare_drafts` must revive posts skipped because their oc
   conflict import → both held → nothing matches, DB guard, overrides, two-district matching).
 
 ### Acceptance (docs/10)
+
 - Matching unit tests (scope, categories, overrides, D..D+2): pass.
 - AC4 first half (conflict → held → no drafts): pass, at the matcher and the database level.
 
 ### Deviations
+
 - D-016 (extra guards, global calendar, skipped drafts must be revived in M4).
 
 ### Open questions / 👤
+
 - 👤 **Provide the pilot districts and a verified festival CSV** (format in docs/09). Lunar festival dates are
   deliberately not seeded (D-008). Until then only the 16 fixed national days exist.
 - 👤 The 5 seeded regions are placeholders; confirm them or give official LGD codes.
@@ -385,6 +428,7 @@ Remember from D-016: `prepare_drafts` must revive posts skipped because their oc
   drafts (`pnpm calendar:import --national 2027`) and verified by a human with a source link.
 
 ### Next
+
 M3 — Rendering (Sharp + Devanagari fonts). 👤 needs font files (Noto Sans Devanagari, Mukta, Noto Sans; OFL)
 and template artwork decisions, see docs/07-poster-rendering.md.
 
@@ -393,6 +437,7 @@ and template artwork decisions, see docs/07-poster-rendering.md.
 **Status:** done; acceptance checks pass against the hosted dev project (D-013).
 
 ### Done
+
 - Migrations `20261117000001`–`07` (core, calendar, content, channels, ops, rls, storage) applied to the
   hosted project with `pnpm db:push` (see D-014 for naming). `src/lib/db/types.ts` generated with
   `pnpm db:types` (works over the direct DB connection, no Docker or access token).
@@ -410,15 +455,18 @@ and template artwork decisions, see docs/07-poster-rendering.md.
   secrets, so CI runs only the unit tests until a staging project exists).
 
 ### Acceptance (docs/10)
+
 - RLS integration tests (other org, other profile, support, anonymous): pass.
 - AC1 at API level (403 for unauthorised, link expiry, one-time use): pass.
 
 ### Deviations
+
 - D-014 (migration names, seed script, extra triggers), D-015 (preview bots, token handling).
 - `/login` redirects to `/` after sign-in; `/app` and `/console` pages arrive in M5/M7, so a successful
   device link currently lands on a 404 at `/app`.
 
 ### Open questions / 👤
+
 - 👤 In the Supabase dashboard (Authentication → Sign In / Providers) turn **off "Allow new users to sign
   up"**. The app only signs in existing users (`shouldCreateUser: false`), but this closes the open door.
 - 👤 Email OTP delivery: staff OTP uses Supabase's default mailer (team-member addresses only, rate
@@ -427,6 +475,7 @@ and template artwork decisions, see docs/07-poster-rendering.md.
 - 👤 Integration tests write to the hosted dev project. Decide on a separate staging project before pilot data.
 
 ### Next
+
 M2 — Calendar (occasion seed format and verification rules; needs the human-verified date CSV, see
 docs/09-calendar.md).
 
@@ -435,6 +484,7 @@ docs/09-calendar.md).
 **Status:** done except `pnpm db:start` verification (blocked, see 👤 below).
 
 ### Done
+
 - Next.js 16 (App Router, TS strict), pnpm, Tailwind 4, shadcn/ui config (`components.json`, `cn` helper;
   add components with `pnpm dlx shadcn add <name>` as screens need them), ESLint, Prettier, Vitest,
   Playwright (Pixel 7 emulation).
@@ -450,10 +500,12 @@ docs/09-calendar.md).
 - Tests: 8 unit tests (config, log redaction, i18n); Playwright home spec written.
 
 ### Deviations
+
 - D-011 (TypeScript 6.x pin), D-012 (supabase as dev dependency, build-script allowlist). See docs/12.
 - Installed pnpm globally with `npm i -g pnpm` (it was not on the machine).
 
 ### Open questions / 👤 needs the human
+
 - Docker not installed: per D-013, dev uses the hosted Supabase project (reachable; auth health 200 with the
   publishable key in `.env.local`). `pnpm db:start` stays unverified.
 - Supabase hosted project: secret key and DB password are in `.env.local` (gitignored). Verified: REST with the
@@ -467,13 +519,15 @@ docs/09-calendar.md).
   They are kept for M5 (owner PWA) and M7 (console); no screens built in M0.
 
 ### Next
-M1 — Data model, auth, RLS (needs Docker/local Supabase).
 
+M1 — Data model, auth, RLS (needs Docker/local Supabase).
 
 ## Stitch UX pass (branch claude/stitch-ux-screens-794517)
 
 ### Done
+
 Source: Stitch project 12322146725226587781 (14 Hindi screens + 14 English copies; the English set mirrors the Hindi one, so one implementation serves both through `src/lib/i18n/{hi,en}.json`, both complete: 100 new keys each, key-parity test green). Decision D-028.
+
 - 01 Welcome and language, 02 Profile setup: `/app/welcome` (hero, step header, privacy and safety notes, language toggle).
 - 03 Home feed: `/app` (avatar greeting, big new-post card, today's posts, upcoming verified occasions with a make-post button, recap link).
 - 04 Occasion brief: `/app/new` (active-profile card, occasion/topic choice, style choice).
@@ -488,13 +542,61 @@ Source: Stitch project 12322146725226587781 (14 Hindi screens + 14 English copie
 - Theme: navy/amber tokens, Hind + Rozha One, 52 px targets, status chips with icons; landing, error and not-found pages recoloured.
 
 ### Skipped or partial
+
 - 13 Admin demo generation and 14 Admin desktop side-by-side: console already covers admin flows; side-by-side comparison needs a product feature that does not exist.
 - Sign-in/up: Clerk UI, auth-bridge files untouched on purpose (the main checkout has uncommitted auth work).
 - 08 reason radios (no API field), per-screen brand-colour picker in profile and setup (no data field, and `profiles` has no brand colour column).
 
 ### Verified
+
 `pnpm lint`, `pnpm typecheck`, `pnpm test` pass (172 passed; 190 integration tests skipped here: no Docker/Supabase). Landing page checked in a 375 px viewport with the new fonts and palette. Signed-in screens could NOT be rendered in this session (no local database), so they are type-checked and covered only by the updated Playwright specs, which were not run.
 
 ### Open
+
 - 👤 Run `pnpm test:e2e` and click through `/app` on a phone-size window with a real session; expect small spacing fixes.
 - 👤 Reconcile with the uncommitted Clerk/profile/welcome work in the main checkout: `welcome-form.tsx`, `settings/page.tsx`, `profile-form.tsx` and `src/app/(owner)/app/page.tsx` were edited here too.
+
+## Subject cutout pipeline (2026-12-07, D-030)
+
+### Done
+
+Owner feedback: posters showed the room behind the leader and cropped the face. Backlog and diagnosis in
+`docs/plans/2026-12-07-subject-cutout-pipeline.md` (B1–B12 done).
+
+- Photo prep: MODNet matting (local WASM), guided-filter refinement, largest-subject filter, edge colour
+  decontamination, head/neck/shoulder geometry, cached cutouts (`assets` bucket, `cutouts/…`), `prepare_photo` job.
+- Renderer: `mode: "cutout"` photo layers placed by the head, soft window, side/bottom fades, glow, shadow, light
+  wrap, optional outline; face-aware crop for framed layers; `frameBox` fallback.
+- Templates: festival-warm/light, national, congratulation, commemoration (v2) and scene-custom (v2) use cutouts.
+- Scene prompt v2 (compositing backdrop). Next config traces the model and ORT WASM into rendering functions.
+
+### Verified
+
+`pnpm lint`, `pnpm typecheck`, unit tests (184) pass; `next build` passes (tick function ≈ 69 MB traced).
+Rendering integration tests pass (real renderer + storage + cutout). Visual review against the owner's real
+photo (kept outside the repo): room background gone, full face in square and story.
+Integration failures NOT caused by this change (same on the base commit, same run): calendar (1), drafting (10),
+owner-api suite setup (17 skipped). Cause: the shared dev database has extra verified occasions/posts on the
+test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
+
+### Open
+
+- 👤 Run `pnpm templates:sync` against the hosted database so drafts use the new layouts, then deploy.
+- 👤 Existing posters keep their old files; a new post (or a headline edit) renders with the cutout.
+- 👤 Clean the shared dev database (or give tests their own dates) so calendar/drafting/owner-api tests pass again.
+
+## Poster typography pass (2026-12-07, D-031)
+
+### Done
+
+- Rubric review of the owner's Christmas poster (4/10): text on the frame, small message, no greeting.
+- `stack` layer, greeting hierarchy, Rozha One display face (OFL, bundled), accent dividers and name-band stripes,
+  ≥ 90 px margins, bigger story type, word-only wrapping, per-family line height, balanced lines.
+- Fixed: on macOS every font family rendered as a system fallback (Pango ignored fontconfig); goldens re-captured.
+- Caption prompt v2: the headline is a 3–7 word poster line that does not repeat the occasion or greeting.
+- Re-scored 8/10 (square and story, Hindi and English, long-name stress test).
+
+### Open
+
+- 👤 `pnpm templates:sync` + deploy (same step as D-030) to put the new designs live.
+- Occasion-specific background art (the remaining gap) needs per-occasion art or AI scenes.

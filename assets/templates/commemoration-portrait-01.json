@@ -1,6 +1,6 @@
 {
   "id": "commemoration-portrait-01",
-  "version": 1,
+  "version": 3,
   "categories": [
     "commemoration"
   ],
@@ -17,49 +17,89 @@
       "layers": [
         {
           "type": "photo",
-          "x": 60,
-          "y": 160,
-          "w": 430,
-          "h": 640,
+          "x": 20,
+          "y": 100,
+          "w": 500,
+          "h": 750,
           "shape": "rect",
           "radius": 0,
           "border": {
             "width": 6,
             "color": "#FFFFFF"
           },
-          "focus": "face-top"
+          "focus": "face-top",
+          "mode": "cutout",
+          "headShare": 0.34,
+          "headTop": 0.1,
+          "glow": "#FFFFFF",
+          "frameBox": {
+            "x": 60,
+            "y": 160,
+            "w": 430,
+            "h": 640
+          }
         },
         {
-          "type": "text",
-          "role": "occasion",
-          "x": 530,
-          "y": 150,
-          "w": 490,
-          "h": 220,
-          "font": "Mukta",
-          "weight": 800,
-          "size": 66,
-          "minSize": 40,
-          "color": "#1C1917",
+          "type": "stack",
+          "x": 560,
+          "y": 110,
+          "w": 440,
+          "h": 710,
           "align": "left",
-          "valign": "top",
-          "maxLines": 2
-        },
-        {
-          "type": "text",
-          "role": "headline",
-          "x": 530,
-          "y": 390,
-          "w": 490,
-          "h": 400,
-          "font": "Mukta",
-          "weight": 600,
-          "size": 44,
-          "minSize": 30,
-          "color": "#292524",
-          "align": "left",
-          "valign": "top",
-          "maxLines": 5
+          "valign": "middle",
+          "gap": 24,
+          "items": [
+            {
+              "kind": "text",
+              "role": "occasion",
+              "requiresOccasion": false,
+              "font": "Rozha One",
+              "weight": 400,
+              "size": 150,
+              "minSize": 83,
+              "color": "#1C1917",
+              "lineHeight": 1.15,
+              "balance": true,
+              "maxLines": 3,
+              "gapAfter": 14
+            },
+            {
+              "kind": "text",
+              "role": "static",
+              "text": {
+                "hi": "शत-शत नमन",
+                "en": "Respectful tributes"
+              },
+              "requiresOccasion": true,
+              "font": "Mukta",
+              "weight": 700,
+              "size": 52,
+              "minSize": 34,
+              "color": "#78716C",
+              "maxLines": 2,
+              "gapAfter": 36
+            },
+            {
+              "kind": "divider",
+              "w": 120,
+              "h": 8,
+              "color": "#A16207",
+              "gapAfter": 34
+            },
+            {
+              "kind": "text",
+              "role": "headline",
+              "requiresOccasion": false,
+              "font": "Mukta",
+              "weight": 700,
+              "size": 64,
+              "minSize": 38,
+              "color": "#292524",
+              "lineHeight": 1.3,
+              "balance": true,
+              "maxLines": 3
+            }
+          ]
         },
         {
           "type": "nameplate",
@@ -71,6 +111,11 @@
           "opacity": 1,
           "align": "left",
           "padding": 40,
+          "padX": 100,
+          "accent": {
+            "color": "#A16207",
+            "h": 10
+          },
           "name": {
             "font": "Mukta",
             "weight": 800,
@@ -96,42 +141,72 @@
       },
       "layers": [
         {
-          "type": "text",
-          "role": "occasion",
-          "x": 60,
-          "y": 230,
-          "w": 960,
-          "h": 230,
-          "font": "Mukta",
-          "weight": 800,
-          "size": 88,
-          "minSize": 40,
-          "color": "#1C1917",
+          "type": "stack",
+          "x": 90,
+          "y": 110,
+          "w": 900,
+          "h": 660,
           "align": "centre",
-          "valign": "top",
-          "maxLines": 2
-        },
-        {
-          "type": "text",
-          "role": "headline",
-          "x": 80,
-          "y": 480,
-          "w": 920,
-          "h": 200,
-          "font": "Mukta",
-          "weight": 600,
-          "size": 52,
-          "minSize": 30,
-          "color": "#292524",
-          "align": "centre",
-          "valign": "top",
-          "maxLines": 3
+          "valign": "middle",
+          "gap": 24,
+          "items": [
+            {
+              "kind": "text",
+              "role": "occasion",
+              "requiresOccasion": false,
+              "font": "Rozha One",
+              "weight": 400,
+              "size": 210,
+              "minSize": 116,
+              "color": "#1C1917",
+              "lineHeight": 1.15,
+              "balance": true,
+              "maxLines": 2,
+              "gapAfter": 18
+            },
+            {
+              "kind": "text",
+              "role": "static",
+              "text": {
+                "hi": "शत-शत नमन",
+                "en": "Respectful tributes"
+              },
+              "requiresOccasion": true,
+              "font": "Mukta",
+              "weight": 700,
+              "size": 76,
+              "minSize": 49,
+              "color": "#78716C",
+              "maxLines": 2,
+              "gapAfter": 36
+            },
+            {
+              "kind": "divider",
+              "w": 160,
+              "h": 8,
+              "color": "#A16207",
+              "gapAfter": 34
+            },
+            {
+              "kind": "text",
+              "role": "headline",
+              "requiresOccasion": false,
+              "font": "Mukta",
+              "weight": 700,
+              "size": 84,
+              "minSize": 50,
+              "color": "#292524",
+              "lineHeight": 1.3,
+              "balance": true,
+              "maxLines": 3
+            }
+          ]
         },
         {
           "type": "photo",
-          "x": 150,
-          "y": 720,
-          "w": 780,
+          "x": 60,
+          "y": 780,
+          "w": 960,
           "h": 860,
           "shape": "rect",
           "radius": 0,
@@ -139,7 +214,17 @@
             "width": 6,
             "color": "#FFFFFF"
           },
-          "focus": "face-top"
+          "focus": "face-top",
+          "mode": "cutout",
+          "headShare": 0.44,
+          "headTop": 0.04,
+          "glow": "#FFFFFF",
+          "frameBox": {
+            "x": 150,
+            "y": 800,
+            "w": 780,
+            "h": 800
+          }
         },
         {
           "type": "nameplate",
@@ -151,10 +236,14 @@
           "opacity": 1,
           "align": "centre",
           "padding": 40,
+          "accent": {
+            "color": "#A16207",
+            "h": 10
+          },
           "name": {
             "font": "Mukta",
             "weight": 800,
-            "size": 56,
+            "size": 68,
             "minSize": 28,
             "color": "#FFFFFF",
             "maxLines": 2
@@ -162,7 +251,7 @@
           "designation": {
             "font": "Mukta",
             "weight": 500,
-            "size": 34,
+            "size": 40,
             "minSize": 20,
             "color": "#D6D3D1",
             "maxLines": 2
