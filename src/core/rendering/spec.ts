@@ -158,10 +158,21 @@ export const templateSchema = z
     version: z.number().int().positive(),
     categories: z
       .array(
-        z.enum(["festival", "national", "commemoration", "local", "condolence", "congratulation"]),
+        z.enum([
+          "festival",
+          "national",
+          "commemoration",
+          "local",
+          "condolence",
+          "congratulation",
+          "vrat",
+        ]),
       )
       .min(1),
-    occasionSlugs: z.array(z.string()).optional(),
+    /** Exact slugs, or `*-suffix` patterns (D-032: `*-ekadashi` matches every named Ekadashi). */
+    occasionSlugs: z
+      .array(z.string().regex(/^(\*-)?[a-z0-9]+(-[a-z0-9]+)*$/, "a slug or a *-suffix pattern"))
+      .optional(),
     tone: z.enum(["celebratory", "solemn", "respectful"]),
     /** Which kinds of post this template may be chosen for (recap covers are never used for occasions). */
     kinds: z

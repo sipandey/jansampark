@@ -40,15 +40,24 @@ export function chooseTemplate(
       continue; // unparseable specs are never chosen
     }
     if (!spec.kinds.includes("occasion")) continue;
-    const slugMatch = spec.occasionSlugs?.includes(occasion.slug) ?? false;
+    // An exact slug beats a `*-suffix` pattern (D-032), which beats a category match.
+    const slugs = spec.occasionSlugs ?? [];
+    const slugMatch = slugs.includes(occasion.slug);
+    const patternMatch = slugs.some(
+      (p) =>
+        p.startsWith("*-") && occasion.slug.endsWith(p.slice(1)) && occasion.slug !== p.slice(2),
+    );
     const categoryMatch = spec.categories.includes(
       occasion.category as TemplateSpec["categories"][number],
     );
-    if (!slugMatch && !categoryMatch) continue;
+    if (!slugMatch && !patternMatch && !categoryMatch) continue;
     scored.push({
       row,
       spec,
-      score: (slugMatch ? 4 : 0) + (categoryMatch ? 2 : 0) + (spec.tone === occasion.tone ? 1 : 0),
+      score:
+        (slugMatch ? 8 : patternMatch ? 4 : 0) +
+        (categoryMatch ? 2 : 0) +
+        (spec.tone === occasion.tone ? 1 : 0),
     });
   }
   if (!scored.length) return null;

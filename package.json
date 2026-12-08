@@ -28,7 +28,9 @@
     "calendar:import": "tsx scripts/import-occasions.ts",
     "templates:generate": "tsx scripts/gen-templates.ts",
     "captions:generate": "python3 scripts/gen-captions.py",
-    "icons:generate": "tsx scripts/gen-icons.ts"
+    "icons:generate": "tsx scripts/gen-icons.ts",
+    "captions:vrat": "tsx scripts/gen-vrat-captions.ts",
+    "calendar:panchang": "tsx scripts/panchang-import.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.10.0",
@@ -36,6 +38,7 @@
     "@google/genai": "^3.3.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.0",
+    "astronomy-engine": "^2.1.19",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.73.0",

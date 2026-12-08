@@ -14,6 +14,7 @@ export const CATEGORIES = [
   "local",
   "condolence",
   "congratulation",
+  "vrat", // D-032: tithi observances (Ekadashi, Purnima, Amavasya)
 ] as const;
 export const TONES = ["celebratory", "solemn", "respectful"] as const;
 

@@ -3,12 +3,6 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
-      clerk_identities: {
-        Row: { clerk_user_id: string; user_id: string; created_at: string };
-        Insert: { clerk_user_id: string; user_id: string; created_at?: string };
-        Update: { clerk_user_id?: string; user_id?: string; created_at?: string };
-        Relationships: [];
-      };
       ai_usage: {
         Row: {
           created_at: string;
@@ -154,6 +148,25 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      clerk_identities: {
+        Row: {
+          clerk_user_id: string;
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          clerk_user_id: string;
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          clerk_user_id?: string;
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
       };
       compliance_events: {
         Row: {
@@ -651,10 +664,10 @@ export type Database = {
           onboarding_step: string;
           org_id: string;
           primary_lang: Database["public"]["Enums"]["lang"];
+          profile_photo_id: string | null;
           region_ids: string[];
           style_profile: NonNullable<Json>;
           whatsapp_e164: string | null;
-          profile_photo_id: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -676,10 +689,10 @@ export type Database = {
           onboarding_step?: string;
           org_id: string;
           primary_lang?: Database["public"]["Enums"]["lang"];
+          profile_photo_id?: string | null;
           region_ids: string[];
           style_profile?: NonNullable<Json>;
           whatsapp_e164?: string | null;
-          profile_photo_id?: string | null;
         };
         Update: {
           active?: boolean;
@@ -700,10 +713,10 @@ export type Database = {
           onboarding_step?: string;
           org_id?: string;
           primary_lang?: Database["public"]["Enums"]["lang"];
+          profile_photo_id?: string | null;
           region_ids?: string[];
           style_profile?: NonNullable<Json>;
           whatsapp_e164?: string | null;
-          profile_photo_id?: string | null;
         };
         Relationships: [
           {
@@ -711,6 +724,13 @@ export type Database = {
             columns: ["org_id"];
             isOneToOne: false;
             referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "profiles_profile_photo_id_fkey";
+            columns: ["profile_photo_id"];
+            isOneToOne: false;
+            referencedRelation: "photos";
             referencedColumns: ["id"];
           },
         ];
@@ -1139,7 +1159,13 @@ export type Database = {
       lang: "hi" | "en";
       member_role: "org_admin" | "editor" | "approver" | "support";
       occasion_category:
-        "festival" | "national" | "commemoration" | "local" | "condolence" | "congratulation";
+        | "festival"
+        | "national"
+        | "commemoration"
+        | "local"
+        | "condolence"
+        | "congratulation"
+        | "vrat";
       occasion_status: "draft" | "verified" | "held" | "retired";
       photo_source: "console" | "pwa" | "whatsapp";
       photo_status: "pending" | "approved" | "retired";
@@ -1275,6 +1301,7 @@ export const Constants = {
         "local",
         "condolence",
         "congratulation",
+        "vrat",
       ],
       occasion_status: ["draft", "verified", "held", "retired"],
       photo_source: ["console", "pwa", "whatsapp"],

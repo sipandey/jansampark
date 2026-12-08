@@ -19,6 +19,7 @@ function affinity(tags: Record<string, unknown>, category: string): number {
   const prominent = tags.subject_is_prominent === true ? 1 : 0;
   switch (category) {
     case "festival":
+    case "vrat": // D-032: devotional observances suit traditional attire too
       return prominent + (attire === "traditional" ? 2 : 0) + (mood === "celebratory" ? 1 : 0);
     case "condolence":
     case "commemoration":

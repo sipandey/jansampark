@@ -27,6 +27,7 @@ const category = z.enum([
   "local",
   "condolence",
   "congratulation",
+  "vrat",
 ]);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 

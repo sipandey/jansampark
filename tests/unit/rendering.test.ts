@@ -31,7 +31,7 @@ const photoFor = (t: TemplateSpec) =>
   t.id === "local-event-01" || t.id === "recap-cover-01" ? scene : portrait;
 
 describe("template specs (docs/07)", () => {
-  it("ships the 8 starter templates, each with square and story and existing backgrounds", () => {
+  it("ships the starter templates, each with square and story and existing backgrounds", () => {
     expect(templates.map((t) => t.id).sort()).toEqual([
       "commemoration-portrait-01",
       "condolence-01",
@@ -42,6 +42,10 @@ describe("template specs (docs/07)", () => {
       "national-tricolour-01",
       "recap-cover-01",
       "scene-custom-01", // D-024: only used for on-demand AI scene posts, never chosen automatically
+      "vrat-amavasya-01", // D-032: tithi observances
+      "vrat-ekadashi-01",
+      "vrat-pitru-01",
+      "vrat-purnima-01",
     ]);
     for (const t of templates) {
       expect(formatsOf(t), t.id).toEqual(["square", "story"]);

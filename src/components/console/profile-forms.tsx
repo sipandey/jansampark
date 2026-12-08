@@ -33,6 +33,7 @@ export const CATEGORIES = [
   "local",
   "condolence",
   "congratulation",
+  "vrat",
 ] as const;
 
 /** Basics (wireframe 15): names in both scripts, designation, constituency, primary language, brief time. */

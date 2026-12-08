@@ -1,4 +1,4 @@
-// Dev tool: regenerates the 8 starter templates (assets/templates/*.json) and their code-drawn SVG
+// Dev tool: regenerates the starter templates (assets/templates/*.json) and their code-drawn SVG
 // backgrounds (assets/templates/bg/*.svg). Output is committed; the JSON is the runtime source of truth.
 // Backgrounds are plain gradients/shapes drawn in code: no AI imagery, no emblems, no flags (docs/07).
 // Usage: pnpm templates:generate   (then bump `version` in the script for any changed template)
@@ -174,6 +174,134 @@ const bgRecap: Bg = (f) => {
   return doc(w, h, full(w, h, "#111827"));
 };
 
+// D-032: devotional backgrounds for tithi observances. Motifs only (lotus, moon, diyas, stars): no deities, no people.
+const lotus = (cx: number, cy: number, s: number, petal: string, centre: string, opacity = 1) => {
+  let g = "";
+  for (const [a, k] of [
+    [-62, 0.78],
+    [62, 0.78],
+    [-32, 0.92],
+    [32, 0.92],
+    [0, 1],
+  ] as const) {
+    const h = s * k;
+    g += `<path d="M${cx},${cy} C${cx - s * 0.32},${cy - h * 0.45} ${cx - s * 0.2},${cy - h * 0.85} ${cx},${cy - h} C${cx + s * 0.2},${cy - h * 0.85} ${cx + s * 0.32},${cy - h * 0.45} ${cx},${cy} Z" fill="${petal}" transform="rotate(${a} ${cx} ${cy})"/>`;
+  }
+  g += `<ellipse cx="${cx}" cy="${cy + s * 0.06}" rx="${s * 0.55}" ry="${s * 0.12}" fill="${centre}"/>`;
+  return `<g opacity="${opacity}">${g}</g>`;
+};
+const diya = (x: number, y: number, s = 1) =>
+  `<ellipse cx="${x}" cy="${y - 6 * s}" rx="${46 * s}" ry="${30 * s}" fill="#FBBF24" fill-opacity="0.2"/>` +
+  `<path d="M${x - 40 * s},${y - 8 * s} A${40 * s},${20 * s} 0 0 0 ${x + 40 * s},${y - 8 * s} Z" fill="#B45309"/>` +
+  `<path d="M${x},${y - 46 * s} C${x + 14 * s},${y - 28 * s} ${x + 12 * s},${y - 14 * s} ${x},${y - 10 * s} C${x - 12 * s},${y - 14 * s} ${x - 14 * s},${y - 28 * s} ${x},${y - 46 * s} Z" fill="#FDE047"/>`;
+const stars = (w: number, h: number, n: number, seed: number, maxY = 0.75) => {
+  const r = rng(seed);
+  let b = "";
+  for (let i = 0; i < n; i++)
+    b += `<circle cx="${Math.round(r() * w)}" cy="${Math.round(r() * h * maxY)}" r="${(0.8 + r() * 1.8).toFixed(1)}" fill="#FFFFFF" fill-opacity="${(0.2 + r() * 0.6).toFixed(2)}"/>`;
+  return b;
+};
+
+const bgEkadashi: Bg = (f) => {
+  const { w, h } = SIZE[f];
+  const bottom = f === "square" ? 830 : 1640;
+  let b = full(w, h, "url(#g)");
+  b += `<ellipse cx="${w / 2}" cy="${bottom}" rx="${w * 0.75}" ry="${h * 0.3}" fill="url(#glow)"/>`;
+  // a frieze of small lotuses along the top, a pair of large ones rising at the band's corners
+  const n = f === "square" ? 9 : 9;
+  for (let i = 0; i < n; i++)
+    b += lotus((w / (n + 1)) * (i + 1), 78, 26, "#F59E0B", "#B45309", 0.55);
+  b +=
+    lotus(80, bottom, 120, "#FDBA74", "#EA580C", 0.5) +
+    lotus(w - 80, bottom, 120, "#FDBA74", "#EA580C", 0.5);
+  b += `<rect x="30" y="30" width="${w - 60}" height="${h - 60}" rx="20" fill="none" stroke="#C2410C" stroke-opacity="0.35" stroke-width="3"/>`;
+  b += `<rect x="42" y="42" width="${w - 84}" height="${h - 84}" rx="14" fill="none" stroke="#F59E0B" stroke-opacity="0.4" stroke-width="1.5"/>`;
+  return doc(
+    w,
+    h,
+    b,
+    grad("g", [
+      [0, "#FFFBEB"],
+      [0.6, "#FEF3C7"],
+      [1, "#FCD9A8"],
+    ]) +
+      `<radialGradient id="glow"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>`,
+  );
+};
+
+const moon = (cx: number, cy: number, r: number) =>
+  `<circle cx="${cx}" cy="${cy}" r="${r * 2.6}" fill="url(#halo)"/>` +
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#moon)"/>` +
+  `<circle cx="${cx - r * 0.3}" cy="${cy - r * 0.2}" r="${r * 0.16}" fill="#D6C9A0" fill-opacity="0.35"/>` +
+  `<circle cx="${cx + r * 0.25}" cy="${cy + r * 0.28}" r="${r * 0.22}" fill="#D6C9A0" fill-opacity="0.3"/>` +
+  `<circle cx="${cx + r * 0.35}" cy="${cy - r * 0.35}" r="${r * 0.1}" fill="#D6C9A0" fill-opacity="0.35"/>`;
+const bgPurnima: Bg = (f) => {
+  const { w, h } = SIZE[f];
+  let b = full(w, h, "url(#g)") + stars(w, h, f === "square" ? 70 : 110, 21);
+  b += f === "square" ? moon(880, 190, 92) : moon(540, 170, 88);
+  // calm water line with moonlight under the name band
+  const y = f === "square" ? 830 : 1640;
+  b += `<rect y="${y - 160}" width="${w}" height="160" fill="url(#water)"/>`;
+  // moonlight shimmer on the water, under the moon
+  const mx = f === "square" ? 880 : 540;
+  const r2 = rng(5);
+  for (let i = 0; i < 9; i++) {
+    const yy = y - 120 + i * 13;
+    const half = 18 + i * 9 + r2() * 10;
+    b += `<rect x="${(mx - half).toFixed(0)}" y="${yy}" width="${(2 * half).toFixed(0)}" height="3" rx="1.5" fill="#FDF6D8" fill-opacity="${(0.32 - i * 0.03).toFixed(2)}"/>`;
+  }
+  return doc(
+    w,
+    h,
+    b,
+    grad("g", [
+      [0, "#081A36"],
+      [0.65, "#14315F"],
+      [1, "#1E3A6E"],
+    ]) +
+      `<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B4C86" stop-opacity="0"/><stop offset="1" stop-color="#2B4C86" stop-opacity="0.85"/></linearGradient>` +
+      `<radialGradient id="moon" cx="0.42" cy="0.4"><stop offset="0" stop-color="#FFFDF2"/><stop offset="1" stop-color="#F3E3B0"/></radialGradient>` +
+      `<radialGradient id="halo"><stop offset="0.35" stop-color="#FDF6D8" stop-opacity="0.35"/><stop offset="1" stop-color="#FDF6D8" stop-opacity="0"/></radialGradient>`,
+  );
+};
+
+const bgAmavasya: Bg = (f) => {
+  const { w, h } = SIZE[f];
+  let b = full(w, h, "url(#g)") + stars(w, h, f === "square" ? 90 : 140, 33, 0.85);
+  const y = f === "square" ? 812 : 1622;
+  b += `<ellipse cx="${w / 2}" cy="${y}" rx="${w * 0.7}" ry="${h * 0.22}" fill="url(#glow)"/>`;
+  for (let i = 0; i < 7; i++) b += diya(w * (0.08 + 0.14 * i), y, 0.8);
+  return doc(
+    w,
+    h,
+    b,
+    grad("g", [
+      [0, "#0F0A2E"],
+      [1, "#2E1065"],
+    ]) +
+      `<radialGradient id="glow"><stop offset="0" stop-color="#F59E0B" stop-opacity="0.35"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>`,
+  );
+};
+
+const bgPitru: Bg = (f) => {
+  const { w, h } = SIZE[f];
+  const y = f === "square" ? 812 : 1622;
+  let b = full(w, h, "url(#g)");
+  b += `<rect x="28" y="28" width="${w - 56}" height="${h - 56}" fill="none" stroke="#A8A29E" stroke-width="2"/>`;
+  b += `<ellipse cx="${w / 2}" cy="${y}" rx="${w * 0.5}" ry="${h * 0.16}" fill="url(#glow)"/>`;
+  b += diya(f === "square" ? 300 : w / 2, f === "square" ? 790 : 1600, 1.1);
+  return doc(
+    w,
+    h,
+    b,
+    grad("g", [
+      [0, "#F7F3EC"],
+      [1, "#E7DED0"],
+    ]) +
+      `<radialGradient id="glow"><stop offset="0" stop-color="#F59E0B" stop-opacity="0.18"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>`,
+  );
+};
+
 // ---------- layer helpers ----------
 const plate = (
   y: number,
@@ -271,6 +399,7 @@ const head = (
 const GREET = {
   wishes: { hi: "की हार्दिक शुभकामनाएं", en: "Warm wishes to all" },
   tribute: { hi: "शत-शत नमन", en: "Respectful tributes" },
+  ancestors: { hi: "पितरों को सादर नमन", en: "With reverence to our ancestors" },
   condolence: { hi: "विनम्र श्रद्धांजलि", en: "Heartfelt condolences" },
   congrats: { hi: "हार्दिक बधाई", en: "Heartiest congratulations" },
 } as const;
@@ -420,6 +549,23 @@ const CONGRATS = greeting(
   GREET.congrats,
 );
 const SOLEMN: Palette = { title: "#374151", greet: "#6B7280", accent: "#9CA3AF", body: "#4B5563" };
+// D-032 palettes
+const EKADASHI_P = greeting(
+  { title: "#7C2D12", greet: "#C2410C", accent: "#F59E0B", body: "#431407" },
+  GREET.wishes,
+);
+const PURNIMA_P = greeting(
+  { title: "#FDE68A", greet: "#E0E7FF", accent: "#FBBF24", body: "#F8FAFC" },
+  GREET.wishes,
+);
+const AMAVASYA_P = greeting(
+  { title: "#FCD34D", greet: "#EDE9FE", accent: "#F59E0B", body: "#F5F3FF" },
+  GREET.wishes,
+);
+const PITRU_P = greeting(
+  { title: "#44403C", greet: "#78716C", accent: "#B45309", body: "#292524" },
+  GREET.ancestors,
+);
 
 interface Def {
   id: string;
@@ -431,6 +577,7 @@ interface Def {
   layers: Record<F, unknown[]>;
   version?: number;
   kinds?: ("occasion" | "recap")[];
+  occasionSlugs?: string[];
 }
 
 const DEFS: Def[] = [
@@ -671,6 +818,118 @@ const DEFS: Def[] = [
       ],
     },
   },
+  // ---------- D-032: tithi observances ----------
+  {
+    id: "vrat-ekadashi-01",
+    categories: ["vrat"],
+    occasionSlugs: ["*-ekadashi"],
+    tone: "respectful",
+    bg: bgEkadashi,
+    layers: {
+      square: [
+        person(SQ_RIGHT, [650, 160, 370, 560], { glow: "#FFFFFF" }),
+        EKADASHI_P.square([100, 120, 480, 680]),
+        plate(830, 250, "#7C2D12", "#FFFFFF", "#FED7AA", { padX: 100, accent: "#F59E0B" }),
+      ],
+      story: [
+        EKADASHI_P.story([90, 130, 900, 640]),
+        person(ST_ZONE, [190, 780, 700, 800], { ...ST, glow: "#FFFFFF" }),
+        plate(1640, 280, "#7C2D12", "#FFFFFF", "#FED7AA", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          accent: "#F59E0B",
+        }),
+      ],
+    },
+  },
+  {
+    id: "vrat-purnima-01",
+    categories: ["vrat"],
+    occasionSlugs: ["*-purnima"],
+    tone: "respectful",
+    bg: bgPurnima,
+    layers: {
+      square: [
+        person(SQ_LEFT, [60, 160, 370, 560], {
+          glow: "#FDF6D8",
+          frame: { border: { width: 8, color: "#FDE68A" } },
+        }),
+        PURNIMA_P.square([500, 300, 500, 500]),
+        plate(830, 250, "#081A36", "#FDE68A", "#E0E7FF", {
+          opacity: 0.94,
+          padX: 100,
+          accent: "#FBBF24",
+        }),
+      ],
+      story: [
+        PURNIMA_P.story([90, 280, 900, 570]),
+        person([60, 850, 960, 790], [190, 860, 700, 740], {
+          ...ST,
+          glow: "#FDF6D8",
+          frame: { border: { width: 8, color: "#FDE68A" } },
+        }),
+        plate(1640, 280, "#081A36", "#FDE68A", "#E0E7FF", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          opacity: 0.94,
+          accent: "#FBBF24",
+        }),
+      ],
+    },
+  },
+  {
+    id: "vrat-amavasya-01",
+    categories: ["vrat"],
+    occasionSlugs: ["*-amavasya"],
+    tone: "respectful",
+    bg: bgAmavasya,
+    layers: {
+      square: [
+        person(SQ_RIGHT, [650, 160, 370, 560], { glow: "#FCD34D" }),
+        AMAVASYA_P.square([100, 120, 480, 640]),
+        plate(830, 250, "#0F0A2E", "#FCD34D", "#EDE9FE", { padX: 100, accent: "#F59E0B" }),
+      ],
+      story: [
+        AMAVASYA_P.story([90, 130, 900, 640]),
+        person(ST_ZONE, [190, 780, 700, 800], { ...ST, glow: "#FCD34D" }),
+        plate(1640, 280, "#0F0A2E", "#FCD34D", "#EDE9FE", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          accent: "#F59E0B",
+        }),
+      ],
+    },
+  },
+  {
+    id: "vrat-pitru-01",
+    categories: ["vrat"],
+    occasionSlugs: ["sarva-pitru-amavasya"],
+    tone: "solemn",
+    bg: bgPitru,
+    layers: {
+      square: [
+        person(SQ_RIGHT, [650, 160, 370, 560], {
+          glow: "#FFFFFF",
+          frame: { border: { width: 6, color: "#FFFFFF" } },
+        }),
+        PITRU_P.square([100, 120, 480, 600]),
+        plate(830, 250, "#44403C", "#FFFFFF", "#E7E5E4", { padX: 100, accent: "#B45309" }),
+      ],
+      story: [
+        PITRU_P.story([90, 130, 900, 640]),
+        person(ST_ZONE, [190, 780, 700, 800], { ...ST, glow: "#FFFFFF" }),
+        plate(1640, 280, "#44403C", "#FFFFFF", "#E7E5E4", {
+          align: "centre",
+          nameSize: 68,
+          desigSize: 40,
+          accent: "#B45309",
+        }),
+      ],
+    },
+  },
 ];
 
 for (const d of DEFS) {
@@ -678,6 +937,7 @@ for (const d of DEFS) {
     id: d.id,
     version: d.version ?? 1,
     categories: d.categories,
+    ...(d.occasionSlugs ? { occasionSlugs: d.occasionSlugs } : {}),
     tone: d.tone,
     ...(d.kinds ? { kinds: d.kinds } : {}),
     backgroundAiGenerated: false,

@@ -85,3 +85,8 @@ have to re-derive it from scratch by reading git history.
 **Decision:** greeting templates use a `stack` layer (occasion in Rozha One, reviewed greeting line, divider, message in Mukta Bold) that scales as a whole, with word-only wrapping, per-family line height and balanced lines. See D-031.
 **Why:** fixed per-line boxes left text against the frame, small, and with no greeting; one-word and long occasion names could not both look composed.
 **Rejected:** bigger fixed boxes (gaps for short text, truncation for long), AI-written greeting lines (reviewed static copy is safer and consistent).
+
+### 2026-12-08 — Tithi dates are computed, then human-verified (D-032)
+**Decision:** Ekadashi, Purnima and notable Amavasya dates come from astronomy (astronomy-engine: Moon–Sun elongation, sunrise per state reference city, Lahiri amanta months) and enter the calendar as drafts through the normal importer; days where traditions differ (vriddhi, kshaya, a tithi ending within 4 h of sunrise) enter held. A human still verifies each against a published panchang.
+**Why:** D-008 forbids dates from memory or AI, not computation; computing gives names, months and adhik masa correctly and lets a provider CSV cross-check (a disagreement holds the row).
+**Rejected:** hard-coding Ekadashi dates (memory), auto-verifying computed rows (traditions differ on edge days), one row for all of India (sunrise differs by state).

@@ -14,6 +14,7 @@ export const CATEGORY_WEIGHTS: Record<string, number> = {
   congratulation: 0.9, // not in docs/06; placed between condolence and national (D-018)
   national: 0.8,
   festival: 0.7,
+  vrat: 0.65, // D-032: tithi observances rank just under festivals
   commemoration: 0.6,
 };
 export const BRIEF_CAP = 5;

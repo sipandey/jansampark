@@ -65,3 +65,6 @@ Sharp's Pango matches fonts through CoreText on macOS, so `font: "Mukta ExtraBol
 
 ## A "done" prepare_photo job does not prove a cutout was made
 `loadOrMakeCutout` returns null without logging when the original is missing from storage, and the shared dev database has approved photo rows whose files were deleted. Its job is still marked done, and production logs only last 30 minutes. To verify cutouts in production, pick a photo whose original downloads, then check that `cutouts/.../cutout-v1.json` exists in the assets bucket.
+
+## The stack shrink loop is bound by line limits, not height
+Long titles hit `maxLines` long before the stack runs out of height, so estimating the scale from the overflow height (or bisecting) does not cut layout passes and can add one to the common case (the perf test caught it). To speed up long texts, give the layout more room; do not change the linear 0.08-step search without counting passes per sample first.

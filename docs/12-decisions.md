@@ -241,3 +241,29 @@ Context: owner feedback with screenshots: posters pasted the whole selfie rectan
 
 **D-031 · 2026-12-07 · Poster typography: greeting stack, display face, real fonts on every OS.**
 Context: owner review of the Christmas poster: text touching the frame, a small message, no greeting; scored 4/10 against a rubric (hierarchy, margins, balance, thumbnail readability, leader integration, name block). Decision: (1) New `stack` layer: an ordered, flowing column of text items (occasion, `static` reviewed copy, headline) and dividers, aligned in its box; the whole stack scales down together (k from 1 to 0.4, minimum sizes scaling with it; square titles may take 3 lines) rather than truncating any item, and a greeting marked `requiresOccasion` is dropped on topic posts. (2) Greeting hierarchy on festival, national, congratulation, commemoration, condolence and scene templates: occasion in Rozha One (Devanagari display face, SIL OFL, bundled with its licence, owner-approved), a reviewed tone-specific greeting ("की हार्दिक शुभकामनाएं" / "Warm wishes to all", "शत-शत नमन", "विनम्र श्रद्धांजलि", "हार्दिक बधाई"), an accent divider, then the message in Mukta Bold; text column at ≥ 90 px from the edge; name bands gain an accent stripe and an inset aligned with the text; story titles 210 px. (3) Text: `wrap: "word"` (a word is never split; it shrinks instead), per-family `lineHeight` (Pango `spacing` is extra space over the family's measured natural advance), and `balance` (wrap at the narrowest width that keeps the line count: no orphan word). (4) `ensureFontconfig` sets `PANGOCAIRO_BACKEND=fc`: on macOS Pango matched fonts through CoreText and ignored fontconfig, so every family (Mukta included) silently rendered as one system fallback face locally while Linux (production) was right; the Devanagari golden hashes had been captured from that fallback and were re-captured from real Mukta. (5) Caption prompt v2 tells the model the headline sits under the occasion and greeting: a 3–7 word line about the day, never repeating them. Consequences: template versions bumped (festival/national/congratulation/commemoration 3, condolence 2, scene 3); render hash unchanged (FR6). Self-assessed 8/10 on the same rubric; the remaining gap is generic background art (occasion-specific art comes from AI scenes).
+
+**D-032 · 2026-12-08 · Tithi calendar: computed panchang as a calendar source; `vrat` category; devotional templates.**
+Context: the owner wants the calendar to follow the Hindu tithi calendar, with posters for Purnima, Ekadashi (each with
+its own name and significance) and other tithi observances, appropriate to their region and religious meaning. D-008
+forbids lunar dates from memory or AI and keeps humans as the verifiers. Decision: (1) A `panchang` calendar source
+computes tithis astronomically (astronomy-engine, MIT: Moon–Sun elongation in 12° steps; sunrise at a reference city per
+state; amanta months from the Sun's sidereal sign at each new moon with the Lahiri ayanamsa, adhik masa when no sankranti
+falls in a lunar month). Dates come from computation, not memory or a model, so this is a source in D-008's sense,
+not a deviation from it: its rows still enter as `draft` through the existing importer, carry the computed source and
+rule, and need a human to verify them against a published panchang (≥ 1 source URL) before any draft is made. A CSV or
+provider row that disagrees puts the row on hold (AC4). (2) Day rules are explicit per observance: `udaya` (tithi at
+sunrise; Smarta convention) by default, `nishita` (tithi at local midnight) for Sharad Purnima. A tithi that spans two
+sunrises (vriddhi) or touches none (kshaya) is entered `held` with the reason, because traditions differ there
+(Smarta vs Vaishnava Ekadashi). (3) Observances: all 24 Ekadashis (+ Padmini and Parama in an adhik masa) by name
+from the lunar month and paksha (names follow the purnimanta month, as in the Hindi belt); every Purnima, with the
+well-known ones named (Buddha, Guru, Sharad, Kartik); and the notable Amavasyas (Mauni, Hariyali, Sarva Pitru,
+Somvati, Shani). Festivals with their own timing rules (Diwali, Holi, Janmashtami, Raksha Bandhan, Navratri…) are a
+later phase. Scope is the states the reference cities were computed for (explicit state codes, never null), split by
+state when sunrise gives different days; Hariyali Amavasya is limited to north-Indian states. (4) New occasion
+category `vrat` (व्रत-पर्व) so owners can turn these on or off; profiles that already take `festival` get it added,
+and new profiles get it by default. (5) Templates: devotional designs per observance type (Ekadashi saffron with
+lotus and tulsi, Purnima night sky with the full moon, Amavasya diyas on indigo, Sarva Pitru solemn), chosen by slug
+patterns (`*-ekadashi`), which `occasionSlugs` now supports with a leading `*`. Art is code-drawn motifs only: no
+deities, no people. Reviewed captions per named observance carry its traditional significance ("it is believed…");
+the same text is put in `caption_facts` for AI captions. Consequences: about 40 extra occasions a year to verify; the
+console verifies them one by one as today. Significance copy needs a human review before going live (progress.md).

@@ -600,3 +600,35 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
 
 - Done 2026-12-07: synced and deployed with D-030.
 - Occasion-specific background art (the remaining gap) needs per-occasion art or AI scenes.
+
+## D-032 — Tithi calendar and devotional posters (2026-12-08)
+
+**Status:** shipped 2026-12-08: 45 computed rows imported (12 held), templates synced, deployed. Every row still waits for a human to verify it (👤 below).
+
+### Done
+
+- `src/core/calendar/panchang`: tithi astronomy (astronomy-engine, MIT), amanta months with adhik masa (2026 Adhik
+  Jyeshtha found), day rules, observance catalogue (26 Ekadashis by name with significance, Purnimas, notable
+  Amavasyas), `pnpm calendar:panchang`. Reproduces published 2025 New Delhi dates (Nirjala, Devshayani, Utpanna,
+  Mokshada, Buddha/Guru/Sharad/Kartik Purnima, Mauni/Hariyali/Sarva Pitru Amavasya); disputed days enter held.
+- `vrat` category: migration 0015 (enum, default, backfill on profiles that take festivals; applied to the hosted
+  project), schemas, console lists, ranking weight 0.65, photo choice as festival.
+- Importer: computed rows can enter held and carry `caption_facts`; conflicts need an overlapping scope and the same
+  occurrence.
+- Templates `vrat-ekadashi-01`, `vrat-purnima-01`, `vrat-amavasya-01`, `vrat-pitru-01` (code-drawn lotus, moon, diyas;
+  no deities or people), chosen by `*-ekadashi` style slug patterns. 112 reviewed caption files from the catalogue
+  (`pnpm captions:vrat`) plus a `vrat` fallback.
+- Tests: `tests/unit/panchang.test.ts` (22). Unit suite 324 passing. Render samples: 130, no truncation outside
+  recap-cover; slowest is the extreme long-Hindi fixture on the Purnima story (about 1.7 s on a loaded machine; real
+  Purnima names render in about 0.4 s).
+
+### Open / 👤 / owners
+
+- 👤 Review the significance copy in `src/core/calendar/panchang/observances.ts` (and the generated captions) before
+  any row is verified.
+- 👤 Verify each computed row (45 imported for UP, DL, HR, MH; 12 held) against a published panchang in
+  /console/calendar, adding its URL. Nothing is drafted until then.
+- Later phase: festivals with their own timing rules (Diwali, Holi, Janmashtami, Raksha Bandhan, Navratri, Chhath),
+  Pradosh and Sankashti Chaturthi, a daily tithi line in the owner app, bulk verification in the console.
+- Pre-existing: `tests/integration/calendar.test.ts` AC4 first half fails on leftover 2099 rows from earlier runs in
+  the shared database (`it4c412ec9-conf`); clean the shared database.

@@ -21,7 +21,7 @@ export type ImportRow = Pick<
   | "status"
   | "hold_reason"
   | "rule_version"
-> & { sources: Source[] };
+> & { sources: Source[]; caption_facts?: Record<string, string> };
 
 export interface ImportPlan {
   actions: ImportAction[];
@@ -35,6 +35,11 @@ export interface ImportPlan {
 }
 
 const year = (d: string) => d.slice(0, 4);
+const dayDiff = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86400000;
+const sameOccurrence = (a: string, b: string) => year(a) === year(b) && dayDiff(a, b) < 180;
+/** null scope means everywhere. */
+const overlaps = (a: string[] | null, b: string[] | null) =>
+  a === null || b === null || a.some((x) => b.includes(x));
 const sameSource = (a: Source, b: Source) =>
   a.name === b.name && (a.url ?? null) === (b.url ?? null);
 
@@ -77,6 +82,7 @@ export function planImport(
       hold_reason: e.hold_reason,
       rule_version: e.rule_version,
       sources: sourcesOf(e),
+      caption_facts: (e.caption_facts ?? {}) as Record<string, string>,
     },
   }));
   let skippedRetired = 0;
@@ -107,6 +113,19 @@ export function planImport(
           Object.assign(target.row, next);
           target.dirty = true;
         }
+        if (
+          c.caption_facts &&
+          JSON.stringify(sortKeys(c.caption_facts)) !==
+            JSON.stringify(sortKeys(target.row.caption_facts ?? {}))
+        ) {
+          target.row.caption_facts = c.caption_facts;
+          target.dirty = true;
+        }
+        if (c.hold_reason) {
+          target.row.status = "held";
+          target.row.hold_reason = c.hold_reason;
+          target.dirty = true;
+        }
       }
     } else {
       target = {
@@ -123,20 +142,24 @@ export function planImport(
           scope_state_codes: c.scope_state_codes,
           scope_region_ids: c.scope_region_ids,
           tone: c.tone,
-          status: "draft",
-          hold_reason: null,
+          status: c.hold_reason ? "held" : "draft",
+          hold_reason: c.hold_reason ?? null,
           rule_version: 1,
           sources: [source],
+          ...(c.caption_facts ? { caption_facts: c.caption_facts } : {}),
         },
       };
       work.push(target);
     }
 
-    // Conflict: another live row for the same slug and year carries a different date.
+    // Conflict: another live row for the same slug, the same occurrence (same year, or for lunar observances that
+    // recur within a Gregorian year, within 180 days) and an overlapping scope carries a different date. Two states
+    // that observe on different days (D-032) are not a conflict.
     const siblings = work.filter(
       (w) =>
         w.row.slug === c.slug &&
-        year(w.row.observed_on) === year(c.observed_on) &&
+        sameOccurrence(w.row.observed_on, c.observed_on) &&
+        overlaps(w.row.scope_state_codes, c.scope_state_codes) &&
         w.row.status !== "retired",
     );
     if (siblings.some((s) => s.row.observed_on !== c.observed_on)) {

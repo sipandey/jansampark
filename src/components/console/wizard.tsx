@@ -40,7 +40,7 @@ const EMPTY_BASICS: BasicsValue = {
   primary_lang: "hi",
   brief_time: "06:30",
 };
-const DEFAULT_CATEGORIES = ["festival", "national", "commemoration", "local"];
+const DEFAULT_CATEGORIES = ["festival", "national", "commemoration", "local", "vrat"];
 
 /** The step after the furthest one saved: this is where a resumed wizard opens (FR1: resumable). */
 export function resumeStep(saved: string | undefined): Step {

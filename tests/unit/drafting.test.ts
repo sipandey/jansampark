@@ -13,6 +13,7 @@ import { choosePhoto } from "@/core/drafting/photos";
 import { BRIEF_CAP, CATEGORY_WEIGHTS, fallbackRank, rankCandidates } from "@/core/drafting/rank";
 import { chooseTemplate, type TemplateRow } from "@/core/drafting/templates";
 import { NATIONAL } from "@/core/calendar/national";
+import { allObservances } from "@/core/calendar/panchang/observances";
 import { loadTemplateFiles } from "@/core/rendering/spec";
 import { dailyPlanDue, istMinutes } from "@/jobs/schedule";
 import { retryDelayMinutes, MAX_ATTEMPTS } from "@/jobs/runner";
@@ -37,6 +38,8 @@ describe("reviewed template captions (docs/06)", () => {
       "local",
       "condolence",
       "congratulation",
+      "vrat",
+      ...allObservances().map((o) => o.slug), // D-032: one reviewed file per tithi observance
     ];
     for (const k of keys)
       for (const l of ["hi", "en"]) expect(files, `${k}.${l}`).toContain(`${k}.${l}.json`);

@@ -74,6 +74,10 @@ export interface OccasionCandidate {
   scope_region_ids: string[] | null;
   tone: (typeof TONES)[number];
   source: { name: string; url: string | null };
+  /** D-032: a computed day that traditions disagree on enters held with this reason. */
+  hold_reason?: string | null;
+  /** D-032: verified-to-be facts the AI may use (set on new and draft rows only). */
+  caption_facts?: Record<string, string>;
 }
 
 export interface ParsedCsv {
