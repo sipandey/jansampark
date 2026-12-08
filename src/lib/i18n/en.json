@@ -48,6 +48,7 @@
   "status.skipped": "Skipped",
   "status.published": "Published",
   "post.approve": "Approve",
+  "post.approveNoRights": "Only the representative or someone they allow can approve. An org admin can give approval rights in Console → Profiles → this profile → Members (role Approver).",
   "post.change": "Change",
   "post.skip": "Skip",
   "post.share": "Share on WhatsApp",

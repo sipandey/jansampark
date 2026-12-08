@@ -78,3 +78,8 @@ Long titles hit `maxLines` long before the stack runs out of height, so estimati
 **What happened:** GitHub CI failed on `main`: the "every template × format × language" render test passed the 60 s default (it already takes ~50 s on an 8-core Mac), and the 1.5 s render-speed test measured 1.9 s on a 2-core runner. Separately, plan files in `docs/plans/` lacked the front matter `create-agent-room validate` requires.
 **Root cause:** each new template (the D-032 devotional set) adds 12 renders to one test with a fixed timeout; the speed target in docs/07 is for Vercel, not shared CI machines; plans were written without the RPI header.
 **Avoid:** give data-driven sweep tests their own generous timeout; keep machine-dependent timing budgets configurable by `CI`; start every `docs/plans/*.md` with `date, research_doc, branch, status, phases_total, phases_completed`.
+
+### 2026-12-08 — A disabled action with no reason reads as a bug
+**What happened:** the owner app's Approve button was always disabled for an org admin, and it was reported as a bug.
+**Root cause:** org admins map to editor in `profile_access`; `can_approve` allows only owners, approvers and delegated editors (docs/01), and the UI showed no reason.
+**Avoid:** when a role rule disables an action, show the reason and where to get the right (Console → Profiles → Members, role Approver). Check `can_approve` / `profile_access` for the signed-in user before touching UI code.

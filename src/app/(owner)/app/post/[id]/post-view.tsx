@@ -535,6 +535,12 @@ export default function PostView(p: Props) {
               >
                 {t("post.approve")}
               </button>
+              {!p.canApprove && (
+                // Approval is limited to the owner, approvers and delegated editors (docs/01); say why, never a dead button.
+                <p data-testid="approve-no-rights" className="text-center text-sm text-stone-600">
+                  {t("post.approveNoRights")}
+                </p>
+              )}
               <div className="flex gap-2">
                 {p.canEdit && (
                   <button
