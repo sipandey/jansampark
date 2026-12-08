@@ -325,3 +325,25 @@ demo profile) and refuses unless `NEXT_PUBLIC_APP_URL` is localhost. Consequence
 link creates a real Supabase session for that profile and RLS and route checks still apply. Production builds, Vercel
 deployments and vitest ignore the flag (unit-tested). Rejected: a fake signed-in user in the page guard (would bypass
 RLS, the thing we most want exercised); a hidden dev login route (a route that exists can ship).
+
+**D-037 · 2026-12-08 · Landing page: trial after day 14, Agency minimum, trust lines, election mode higher.**
+Context: a review of the landing page found the trial's end undefined ("Payments open soon"), the Agency tier reading
+as a cheaper Pro (₹1,499 per profile vs ₹2,999 while adding the console and compliance log), a footer "Consultancy
+staff sign-in" pointing at `/login`, and trust claims without a line on how they are kept. Nothing in code or docs
+decided the trial or the Agency shape; the owner decided both. Decision: (1) Trial: no trial expiry exists, so the page
+says that after day 14 the trial simply continues until payments open, and that the owner is told before anything is
+charged (owner's choice over "account pauses", which is not built). When billing is built, the pause/charge behaviour
+needs its own decision and the copy must change with it. (2) Agency keeps ₹1,499 per profile per month with a minimum
+of 3 profiles (from ₹4,497 a month), shown on the card (owner's choice; prices unchanged). (3) `/login` is not a
+separate staff console sign-in in production: with Clerk on it redirects to `/sign-in` (D-027), and the bridge sends
+staff to the console. The footer link now goes to `/sign-in` and says office staff use the same sign-in. `/login`
+stays for the Clerk-off test and local setups. (4) Trust lines, true to the code: dates are checked by a person against
+a published source before any post, tithis computed astronomically then checked against a published panchang (D-008,
+D-032); the real photo is placed over an AI-made background scene and the face is never generated or edited (D-024,
+D-030). No "official gazette" claim. (5) Election mode moves from a one-line trust item to its own section right after
+"How it works": AI-Generated label on posters with an AI scene in the election period, per-post compliance log, and
+staff approval for posts flagged as attack or political claim (FR12, D-022). (6) The hero sample poster is marked
+"उदाहरण · Sample". No before/after (raw photo → poster) was added: the repo has no suitable non-real-person photo (the
+sample renders use code-drawn synthetic portraits), and generating a person image is not allowed.
+Consequences: copy only, no data-model, API or approval change. The page promises a trial that does not end before
+payments open; that promise must be honoured or the page changed before billing ships.

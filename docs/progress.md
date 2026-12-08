@@ -703,3 +703,15 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
 - 👤 Signed-in screens on the live site not yet looked at (needs a Clerk sign-in).
 - Working rule now that `main` auto-deploys: apply migrations and `pnpm templates:sync` to the hosted database
   before pushing code that needs them; use a branch and its preview URL for larger changes.
+
+## 2026-12-08 · Landing page review (D-037)
+
+- Trial: after day 14 it continues until payments open; the owner is told before any charge (owner's choice). Agency:
+  ₹1,499 per profile, minimum 3 profiles (from ₹4,497/month) (owner's choice). Prices unchanged.
+- Footer staff link goes to `/sign-in` ("office staff: same sign-in, opens your console"); `/login` only redirects
+  there under Clerk. Trust lines for the calendar and the photo; election mode is its own section after "How it
+  works"; hero sample marked "उदाहरण · Sample". Copy is bilingual inline in `src/app/page.tsx`.
+- No before/after image: no non-real-person photo in the repo.
+- Checked at 375 px in the browser; lint and typecheck pass; unit tests pass; the 11 integration failures are the
+  known hosted-dev leftovers (calendar, drafting, jobs, owner-api, whatsapp).
+- 👤 Before billing ships: honour the "trial continues until payments open" promise or change the page (D-037).

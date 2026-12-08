@@ -109,3 +109,8 @@ have to re-derive it from scratch by reading git history.
 **Decision:** `DEV_SKIP_CLERK=1` turns Clerk off only under `next dev` without `VERCEL_ENV`; `pnpm dev:link` prints a one-time device link, so local sign-in is a real Supabase session under RLS.
 **Why:** checking UI locally needed a real Clerk account.
 **Rejected:** a fake signed-in user in the page guard (skips RLS); a dev login route (a route that exists can ship).
+
+### 2026-12-08 — Landing page: trial continues until payments open; Agency minimum 3 profiles (D-037)
+**Decision:** after day 14 the free trial continues until payments open, and the owner is told before any charge; Agency stays ₹1,499 per profile with a minimum of 3 profiles (from ₹4,497/month). The footer staff link goes to `/sign-in` (`/login` only redirects there under Clerk). Trust lines say how dates are checked and that the real photo sits over an AI scene with the face never edited; election mode gets its own section after "How it works"; the hero sample is marked "उदाहरण · Sample".
+**Why:** the review found the trial end undefined and Agency reading as a cheaper Pro; the owner chose both answers. No trial expiry exists in code, so "continues" is the true promise today.
+**Rejected:** "account pauses on day 15" (not built); Agency minimum 5; a before/after image (no non-real-person photo in the repo, and generating a person is not allowed).

@@ -27,13 +27,52 @@ const STEPS = [
   },
 ];
 
+// Each trust claim carries one line on how it is kept, true to the code: D-008 and D-032 (calendar),
+// D-024 and D-030 (photo). Election mode has its own section above (D-022, FR12).
 const FEATURES = [
-  ["सत्यापित कैलेंडर", "Only verified dates ever become posts."],
-  ["आपकी असली फ़ोटो", "Your face is never altered by AI."],
-  ["हिंदी और English", "Posts in the language you choose."],
-  ["कार्यक्रम रिकैप", "Pick the best event photos and a press note."],
-  ["AI सीन", "Festive backgrounds with your real photo placed on top."],
-  ["चुनाव मोड", "AI labels and a compliance log during elections."],
+  {
+    hi: "सत्यापित कैलेंडर",
+    en: "Only verified dates ever become posts.",
+    howHi:
+      "हर तारीख़ प्रकाशित स्रोत से इंसान जाँचता है, तभी पोस्ट बनती है। तिथियाँ खगोलीय गणना से निकलती हैं और फिर पंचांग से मिलाई जाती हैं।",
+    howEn:
+      "A person checks every date against a published source before any post is made. Tithi dates are computed astronomically, then checked against a published panchang.",
+  },
+  {
+    hi: "आपकी असली फ़ोटो",
+    en: "Your real photo, never altered by AI.",
+    howHi:
+      "आपकी असली फ़ोटो AI से बने बैकग्राउंड सीन के ऊपर रखी जाती है। चेहरा कभी AI से बनाया या बदला नहीं जाता।",
+    howEn:
+      "Your real photo is placed over an AI-made background scene. Your face is never generated or edited.",
+  },
+  {
+    hi: "हिंदी और English",
+    en: "Posts in the language you choose.",
+  },
+  {
+    hi: "कार्यक्रम रिकैप",
+    en: "Pick the best event photos and a press note.",
+  },
+  {
+    hi: "AI सीन",
+    en: "Festive backgrounds with your real photo placed on top.",
+  },
+];
+
+const ELECTION = [
+  {
+    hi: "AI लेबल",
+    en: "Posters with an AI-made scene carry an “AI-Generated” label during the election period.",
+  },
+  {
+    hi: "कंप्लायंस लॉग",
+    en: "Every post is logged: template, AI elements used, and who approved it.",
+  },
+  {
+    hi: "स्टाफ़ की जाँच",
+    en: "Posts flagged as an attack or a political claim need approval from office staff.",
+  },
 ];
 
 const PLANS = [
@@ -57,6 +96,8 @@ const PLANS = [
     who: "सलाहकार / Consultancies",
     price: "₹1,499",
     unit: "/ प्रोफ़ाइल / माह",
+    // D-037: at least 3 profiles, so Agency reads as a volume plan, not a cheaper Pro.
+    note: "कम से कम 3 प्रोफ़ाइल (₹4,497 / माह से) · Minimum 3 profiles, from ₹4,497 a month",
     points: ["कई प्रोफ़ाइल", "स्टाफ़ कंसोल", "कंप्लायंस लॉग"],
   },
 ];
@@ -85,9 +126,13 @@ export default function Home() {
                 14 दिन मुफ़्त · कोई कार्ड नहीं · 14-day free trial
               </p>
             </div>
+            {/* A made-up sample, labelled as one; the face circle stays a blank placeholder. */}
             <div aria-hidden="true" className="mx-auto w-full max-w-sm">
               <div className="overflow-hidden rounded-2xl border border-neutral-200 shadow-xl">
-                <div className="flex aspect-square flex-col justify-between bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#b45309] p-6 text-white">
+                <div className="relative flex aspect-square flex-col justify-between bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#b45309] p-6 text-white">
+                  <span className="absolute right-3 top-3 rounded-full bg-white px-2 py-0.5 text-xs font-bold text-neutral-900">
+                    उदाहरण · Sample
+                  </span>
                   <p className="text-sm font-semibold uppercase tracking-wider opacity-90">
                     26 नवंबर · संविधान दिवस
                   </p>
@@ -134,16 +179,37 @@ export default function Home() {
             </ol>
           </section>
 
+          <section className="flex flex-col gap-4 rounded-2xl border-2 border-[var(--accent)] p-5">
+            <h2 className="text-2xl font-bold">
+              चुनाव मोड{" "}
+              <span className="text-base font-normal text-neutral-600">Election mode</span>
+            </h2>
+            <p className="text-neutral-700">
+              चुनाव के समय AI लेबल, हर पोस्ट का रिकॉर्ड और स्टाफ़ की जाँच अपने आप। AI labels, a compliance
+              log and staff review switch on for the election period set on your profile.
+            </p>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {ELECTION.map((e) => (
+                <li key={e.hi} className="flex flex-col gap-1">
+                  <p className="font-bold">{e.hi}</p>
+                  <p className="text-sm text-neutral-600">{e.en}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <section className="flex flex-col gap-6">
             <h2 className="text-2xl font-bold">
               भरोसे के साथ बना{" "}
               <span className="text-base font-normal text-neutral-600">Built for trust</span>
             </h2>
             <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2 md:grid-cols-3">
-              {FEATURES.map(([hi, en]) => (
-                <li key={hi} className="border-t-2 border-[var(--accent)] pt-3">
-                  <p className="font-bold">{hi}</p>
-                  <p className="text-sm text-neutral-600">{en}</p>
+              {FEATURES.map((f) => (
+                <li key={f.hi} className="flex flex-col gap-1 border-t-2 border-[var(--accent)] pt-3">
+                  <p className="font-bold">{f.hi}</p>
+                  <p className="text-sm text-neutral-600">{f.en}</p>
+                  {f.howHi && <p className="text-sm text-neutral-700">{f.howHi}</p>}
+                  {f.howEn && <p className="text-sm text-neutral-600">{f.howEn}</p>}
                 </li>
               ))}
             </ul>
@@ -165,6 +231,9 @@ export default function Home() {
                     <span className="text-3xl font-extrabold">{p.price}</span>{" "}
                     <span className="text-sm text-neutral-600">{p.unit}</span>
                   </p>
+                  {"note" in p && p.note && (
+                    <p className="text-sm font-semibold text-neutral-700">{p.note}</p>
+                  )}
                   <ul className="flex flex-col gap-1 text-neutral-700">
                     {p.points.map((x) => (
                       <li key={x}>✓ {x}</li>
@@ -173,8 +242,14 @@ export default function Home() {
                 </div>
               ))}
             </div>
+            {/* D-037: no trial expiry exists yet, so the trial simply continues until payments open. */}
             <p className="text-sm text-neutral-600">
-              Introductory prices. Payments open soon; the free trial needs no card.
+              शुरुआती कीमतें। भुगतान जल्द शुरू होगा; मुफ़्त ट्रायल में कार्ड नहीं चाहिए। 14 दिन बाद भी ट्रायल
+              चलता रहेगा जब तक भुगतान शुरू नहीं होता, और कुछ भी चार्ज होने से पहले हम आपको बताएंगे।
+            </p>
+            <p className="text-sm text-neutral-600">
+              Introductory prices. Payments open soon; the free trial needs no card. After day 14 your
+              trial simply continues until payments open, and we will tell you before anything is charged.
             </p>
           </section>
 
@@ -184,8 +259,10 @@ export default function Home() {
               पहली पोस्ट पाँच मिनट में। Your first post in five minutes.
             </p>
             <AuthButtons />
-            <Link href="/login" className="text-sm text-neutral-600 underline">
-              Consultancy staff sign-in
+            {/* /login only redirects to /sign-in once Clerk is on (D-027); staff and owners share one sign-in. */}
+            <Link href="/sign-in" className="text-sm text-neutral-600 underline">
+              दफ़्तर के स्टाफ़ भी यहीं साइन इन करें, कंसोल खुल जाएगा · Office staff: same sign-in, opens your
+              console
             </Link>
           </section>
         </main>
