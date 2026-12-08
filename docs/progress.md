@@ -680,3 +680,26 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
 - Pre-existing, unchanged by this work: `tests/integration/drafting.test.ts`, `calendar.test.ts` and
   `owner-api.test.ts` (10 tests) fail against the shared hosted dev database because of extra rows from earlier runs
   and the computed tithi occasions; same result on the commit before this change.
+- ⚠️ `pnpm db:demo` was run on the hosted dev project on 2026-12-08 to check the new Today screen (3 demo drafts for
+  the demo "Rajesh Kumar" profiles, plus demo occasions dated 2026-12-08). The M9 note above warns that those demo
+  occasions collide with the integration tests. They are dated one day, so the clash should end after today; if the
+  integration tests still pick them up, delete the `demo-*-2026-12-08` occasions and their posts (👤 approve first).
+
+## Deploy and GitHub (2026-12-08)
+
+### Done
+
+- Code on GitHub: https://github.com/sipandey/jansampark (public; `main` tracks `origin/main`). No env files or
+  common key patterns in the pushed history (`.env.local` stays gitignored).
+- Production on Vercel: https://jansampark-ai.vercel.app deployed from `86311b9` (D-035 palette, all owner screens).
+  Checked: home 200, manifest colours `#2b3a8c`/`#faf8f4`, `/api/version` answers, `/app` goes to Clerk sign-in,
+  `/login` redirects to `/sign-in` (so `DEV_SKIP_CLERK` is not active in production). No migrations or template
+  changes since the previous deploy.
+- Vercel project `jansampark-ai` is connected to the GitHub repo; production branch `main`. A push to `main`
+  deploys production; other branches and pull requests get preview URLs.
+
+### Open / 👤
+
+- 👤 Signed-in screens on the live site not yet looked at (needs a Clerk sign-in).
+- Working rule now that `main` auto-deploys: apply migrations and `pnpm templates:sync` to the hosted database
+  before pushing code that needs them; use a branch and its preview URL for larger changes.
