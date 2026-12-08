@@ -1,3 +1,12 @@
+---
+date: 2026-12-08
+research_doc: none (decision D-032)
+branch: main
+status: complete
+phases_total: 11
+phases_completed: 11
+---
+
 # Tithi calendar and devotional posters — backlog (D-032)
 
 Owner request (2026-12-08): make the calendar follow the Hindi tithi calendar; Purnima, Ekadashi (each Ekadashi has a

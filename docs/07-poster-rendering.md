@@ -143,6 +143,7 @@ lineHeight?, balance?, gapAfter? }` or `{ kind: "divider", w, h, color }`. Items
 - Composite order: background → photo → nameplate → text → logo → label. Output PNG and JPEG (q=85,
   mozjpeg).
 - Performance target: < 1.5 s per format on Vercel Node runtime. Cache decoded backgrounds in module scope.
+  The unit test checks 1.5 s locally and a 3 s ceiling on shared CI runners (`CI` set), which are slower.
 
 ## Fonts (`assets/fonts`, all SIL OFL — include LICENSE files)
 

@@ -73,3 +73,8 @@ Long titles hit `maxLines` long before the stack runs out of height, so estimati
 **Symptom:** the recap screen's sticky "create" button was hidden under the bottom nav and could not be tapped.
 **Root cause:** `BottomNav` hides itself only on a hard-coded list of routes with their own action bars; recap was missing.
 **Rule:** a screen with its own `fixed bottom-0` action bar must be in `BottomNav`'s hide list (`src/app/(owner)/app/chrome.tsx`), and gets a back header instead.
+
+### 2026-12-08 — A sweep test that grows with the template list outgrew the default timeout on CI
+**What happened:** GitHub CI failed on `main`: the "every template × format × language" render test passed the 60 s default (it already takes ~50 s on an 8-core Mac), and the 1.5 s render-speed test measured 1.9 s on a 2-core runner. Separately, plan files in `docs/plans/` lacked the front matter `create-agent-room validate` requires.
+**Root cause:** each new template (the D-032 devotional set) adds 12 renders to one test with a fixed timeout; the speed target in docs/07 is for Vercel, not shared CI machines; plans were written without the RPI header.
+**Avoid:** give data-driven sweep tests their own generous timeout; keep machine-dependent timing budgets configurable by `CI`; start every `docs/plans/*.md` with `date, research_doc, branch, status, phases_total, phases_completed`.

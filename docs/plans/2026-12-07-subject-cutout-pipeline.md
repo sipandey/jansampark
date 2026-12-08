@@ -1,3 +1,12 @@
+---
+date: 2026-12-07
+research_doc: none (diagnosis in this plan; decision D-030)
+branch: main
+status: complete
+phases_total: 12
+phases_completed: 12
+---
+
 # Subject cutout pipeline — backlog (D-030)
 
 Owner feedback (2026-12-07): posters paste the whole photo rectangle into a frame, so the room behind
