@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "kamada-ekadashi-en-1",
+      "headline": "The fast that fulfils wishes",
+      "caption": "Warm wishes to all on {occasion}.\n\nKamada Ekadashi is the first Ekadashi of the new Hindu year, after Ram Navami. It is believed to fulfil the devotee's wishes.\n\n— {name}"
+    },
+    {
+      "id": "kamada-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Kamada Ekadashi is the first Ekadashi of the new Hindu year, after Ram Navami. It is believed to fulfil the devotee's wishes.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "kamada-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

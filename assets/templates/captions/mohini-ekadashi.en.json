@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "mohini-ekadashi-en-1",
+      "headline": "Remembering Vishnu's Mohini form",
+      "caption": "Warm wishes to all on {occasion}.\n\nIt is believed that on this day Lord Vishnu took the Mohini form after the churning of the ocean and gave the nectar of immortality to the gods.\n\n— {name}"
+    },
+    {
+      "id": "mohini-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "It is believed that on this day Lord Vishnu took the Mohini form after the churning of the ocean and gave the nectar of immortality to the gods.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "mohini-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

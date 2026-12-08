@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "saphala-ekadashi-en-1",
+      "headline": "Wishing success in every endeavour",
+      "caption": "Warm wishes to all on {occasion}.\n\nIt is believed that the Saphala Ekadashi fast brings success in all one's work.\n\n— {name}"
+    },
+    {
+      "id": "saphala-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "It is believed that the Saphala Ekadashi fast brings success in all one's work.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "saphala-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "parivartini-ekadashi-en-1",
+      "headline": "A day to worship Lord Vamana",
+      "caption": "Warm wishes to all on {occasion}.\n\nIt is believed that Lord Vishnu turns over in his yogic sleep on this day, hence Parivartini (or Parsva) Ekadashi; his Vamana form is worshipped.\n\n— {name}"
+    },
+    {
+      "id": "parivartini-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "It is believed that Lord Vishnu turns over in his yogic sleep on this day, hence Parivartini (or Parsva) Ekadashi; his Vamana form is worshipped.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "parivartini-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

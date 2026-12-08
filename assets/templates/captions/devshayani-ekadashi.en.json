@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "devshayani-ekadashi-en-1",
+      "headline": "The beginning of Chaturmas",
+      "caption": "Warm wishes to all on {occasion}.\n\nIt is believed that on Devshayani Ekadashi Lord Vishnu begins four months of yogic sleep; Chaturmas starts on this day.\n\n— {name}"
+    },
+    {
+      "id": "devshayani-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "It is believed that on Devshayani Ekadashi Lord Vishnu begins four months of yogic sleep; Chaturmas starts on this day.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "devshayani-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

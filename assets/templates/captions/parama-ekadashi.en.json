@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "parama-ekadashi-en-1",
+      "headline": "The sacred Ekadashi of Adhik Maas",
+      "caption": "Warm wishes to all on {occasion}.\n\nParama Ekadashi comes only in Adhik Maas. It is believed to bring prosperity and the highest merit.\n\n— {name}"
+    },
+    {
+      "id": "parama-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Parama Ekadashi comes only in Adhik Maas. It is believed to bring prosperity and the highest merit.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "parama-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

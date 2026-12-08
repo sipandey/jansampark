@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "rama-ekadashi-en-1",
+      "headline": "Wishing happiness and prosperity",
+      "caption": "Warm wishes to all on {occasion}.\n\nRama Ekadashi comes before Diwali. 'Rama' is a name of Goddess Lakshmi; the fast is believed to bring happiness and prosperity.\n\n— {name}"
+    },
+    {
+      "id": "rama-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Rama Ekadashi comes before Diwali. 'Rama' is a name of Goddess Lakshmi; the fast is believed to bring happiness and prosperity.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "rama-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

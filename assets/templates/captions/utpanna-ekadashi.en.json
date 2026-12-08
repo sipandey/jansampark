@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "utpanna-ekadashi-en-1",
+      "headline": "Where the Ekadashi fast began",
+      "caption": "Warm wishes to all on {occasion}.\n\nIt is believed that Goddess Ekadashi arose from Lord Vishnu on this day, so the Ekadashi fast is traditionally begun from it.\n\n— {name}"
+    },
+    {
+      "id": "utpanna-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "It is believed that Goddess Ekadashi arose from Lord Vishnu on this day, so the Ekadashi fast is traditionally begun from it.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "utpanna-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

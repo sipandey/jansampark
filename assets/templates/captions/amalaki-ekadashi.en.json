@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "amalaki-ekadashi-en-1",
+      "headline": "Honouring nature and good health",
+      "caption": "Warm wishes to all on {occasion}.\n\nOn Amalaki Ekadashi the amla (Indian gooseberry) tree is worshipped, believed to bring health and merit.\n\n— {name}"
+    },
+    {
+      "id": "amalaki-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "On Amalaki Ekadashi the amla (Indian gooseberry) tree is worshipped, believed to bring health and merit.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "amalaki-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

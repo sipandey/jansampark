@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "papmochani-ekadashi-en-1",
+      "headline": "A fast that frees from wrongdoing",
+      "caption": "Warm wishes to all on {occasion}.\n\nPapmochani Ekadashi is the last Ekadashi of the Hindu year. It is believed that worshipping Lord Vishnu on this day frees one from past wrongdoing.\n\n— {name}"
+    },
+    {
+      "id": "papmochani-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Papmochani Ekadashi is the last Ekadashi of the Hindu year. It is believed that worshipping Lord Vishnu on this day frees one from past wrongdoing.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "papmochani-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "yogini-ekadashi-en-1",
+      "headline": "A fast for health and well-being",
+      "caption": "Warm wishes to all on {occasion}.\n\nIt is believed that the Yogini Ekadashi fast relieves illness and hardship and brings well-being.\n\n— {name}"
+    },
+    {
+      "id": "yogini-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "It is believed that the Yogini Ekadashi fast relieves illness and hardship and brings well-being.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "yogini-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

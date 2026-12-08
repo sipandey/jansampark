@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "kamika-ekadashi-en-1",
+      "headline": "Vishnu worship in the month of Sawan",
+      "caption": "Warm wishes to all on {occasion}.\n\nKamika Ekadashi falls in the month of Sawan. Worshipping Lord Vishnu with tulsi on this day is believed to be especially rewarding.\n\n— {name}"
+    },
+    {
+      "id": "kamika-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Kamika Ekadashi falls in the month of Sawan. Worshipping Lord Vishnu with tulsi on this day is believed to be especially rewarding.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "kamika-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

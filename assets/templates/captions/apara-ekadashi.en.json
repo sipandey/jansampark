@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "apara-ekadashi-en-1",
+      "headline": "An Ekadashi of boundless merit",
+      "caption": "Warm wishes to all on {occasion}.\n\n'Apara' means boundless. It is believed that this fast brings boundless merit and good name.\n\n— {name}"
+    },
+    {
+      "id": "apara-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "'Apara' means boundless. It is believed that this fast brings boundless merit and good name.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "apara-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

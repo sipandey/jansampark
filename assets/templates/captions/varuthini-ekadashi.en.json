@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "varuthini-ekadashi-en-1",
+      "headline": "A fast of protection and good fortune",
+      "caption": "Warm wishes to all on {occasion}.\n\n'Varuthini' means armour. It is believed that this fast protects from hardship and brings good fortune.\n\n— {name}"
+    },
+    {
+      "id": "varuthini-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "'Varuthini' means armour. It is believed that this fast protects from hardship and brings good fortune.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "varuthini-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

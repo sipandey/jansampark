@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "padmini-ekadashi-en-1",
+      "headline": "The sacred Ekadashi of Adhik Maas",
+      "caption": "Warm wishes to all on {occasion}.\n\nPadmini (Kamala) Ekadashi comes only in Adhik Maas, the extra month that occurs about once in three years; its merit is believed to be special.\n\n— {name}"
+    },
+    {
+      "id": "padmini-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Padmini (Kamala) Ekadashi comes only in Adhik Maas, the extra month that occurs about once in three years; its merit is believed to be special.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "padmini-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

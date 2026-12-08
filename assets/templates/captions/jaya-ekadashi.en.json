@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "jaya-ekadashi-en-1",
+      "headline": "Wishing victory and well-being",
+      "caption": "Warm wishes to all on {occasion}.\n\nIt is believed that the Jaya Ekadashi fast frees one from sorrow and brings victory.\n\n— {name}"
+    },
+    {
+      "id": "jaya-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "It is believed that the Jaya Ekadashi fast frees one from sorrow and brings victory.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "jaya-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "mokshada-ekadashi-en-1",
+      "headline": "The sacred day of Gita Jayanti",
+      "caption": "Warm wishes to all on {occasion}.\n\nGita Jayanti is celebrated on Mokshada Ekadashi: it is believed that Lord Krishna taught the Bhagavad Gita to Arjuna on this day.\n\n— {name}"
+    },
+    {
+      "id": "mokshada-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Gita Jayanti is celebrated on Mokshada Ekadashi: it is believed that Lord Krishna taught the Bhagavad Gita to Arjuna on this day.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "mokshada-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

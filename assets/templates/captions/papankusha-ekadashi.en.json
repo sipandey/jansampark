@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "papankusha-ekadashi-en-1",
+      "headline": "A resolve to walk the right path",
+      "caption": "Warm wishes to all on {occasion}.\n\nPapankusha Ekadashi comes after Dussehra. It is believed to restrain one from wrongdoing.\n\n— {name}"
+    },
+    {
+      "id": "papankusha-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Papankusha Ekadashi comes after Dussehra. It is believed to restrain one from wrongdoing.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "papankusha-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

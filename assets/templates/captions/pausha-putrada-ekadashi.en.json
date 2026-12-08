@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "pausha-putrada-ekadashi-en-1",
+      "headline": "Blessings for children and family",
+      "caption": "Warm wishes to all on {occasion}.\n\nPausha Putrada Ekadashi is traditionally kept for the blessing of children and the family's well-being.\n\n— {name}"
+    },
+    {
+      "id": "pausha-putrada-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Pausha Putrada Ekadashi is traditionally kept for the blessing of children and the family's well-being.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "pausha-putrada-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

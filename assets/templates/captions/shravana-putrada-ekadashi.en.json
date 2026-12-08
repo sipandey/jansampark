@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "shravana-putrada-ekadashi-en-1",
+      "headline": "Blessings for children and family",
+      "caption": "Warm wishes to all on {occasion}.\n\nPutrada Ekadashi is traditionally kept for the blessing and well-being of children.\n\n— {name}"
+    },
+    {
+      "id": "shravana-putrada-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "Putrada Ekadashi is traditionally kept for the blessing and well-being of children.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "shravana-putrada-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

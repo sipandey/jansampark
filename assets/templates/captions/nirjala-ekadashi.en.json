@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "nirjala-ekadashi-en-1",
+      "headline": "A day of devotion and restraint",
+      "caption": "Warm wishes to all on {occasion}.\n\nOn Nirjala Ekadashi the fast is kept without even water. Also called Bhimseni Ekadashi, it is believed to equal all the Ekadashis of the year.\n\n— {name}"
+    },
+    {
+      "id": "nirjala-ekadashi-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "On Nirjala Ekadashi the fast is kept without even water. Also called Bhimseni Ekadashi, it is believed to equal all the Ekadashis of the year.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "nirjala-ekadashi-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}
