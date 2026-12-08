@@ -267,3 +267,16 @@ patterns (`*-ekadashi`), which `occasionSlugs` now supports with a leading `*`. 
 deities, no people. Reviewed captions per named observance carry its traditional significance ("it is believed…");
 the same text is put in `caption_facts` for AI captions. Consequences: about 40 extra occasions a year to verify; the
 console verifies them one by one as today. Significance copy needs a human review before going live (progress.md).
+
+**D-033 · 2026-12-08 · The installed app updates itself after a deploy.**
+Context: the owner found that the home-screen app kept showing an old version after a deploy, and re-adding it was the
+only fix. The service worker was not the cause (navigation is network-first and only hashed `/_next/static` files are
+cached): phones keep an installed app in memory, so reopening it resumes the page and code loaded earlier. Decision:
+(1) every build carries an id (`VERCEL_DEPLOYMENT_ID`, else the commit sha, else "dev"), inlined as
+`NEXT_PUBLIC_BUILD_ID` and read through `src/lib/build.ts` (a build-time constant, so not in `src/lib/config.ts`).
+(2) `GET /api/version` returns the id of the deployment serving the domain (`no-store`). (3) The owner layout checks it
+on load and each time the app comes back to the screen (at most once a minute) and calls `registration.update()`. A
+newer id after ≥ 10 minutes away (or a back-forward-cache restore) reloads the page by itself; after a shorter switch a
+banner "नया संस्करण उपलब्ध है · अपडेट करें" appears instead, so a caption being typed is not lost. (4) `sw.js` is
+registered with `updateViaCache: "none"` and served `no-cache`. Consequences: one tiny request per resume; "dev"
+builds never trigger it; no change to approvals, data or the service worker's caching.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { UpdateBanner } from "@/components/pwa/banners";
 import { ServiceWorkerRegister } from "@/components/pwa/pwa";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getT } from "@/lib/i18n/server";
@@ -26,6 +27,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
     <I18nProvider locale={locale}>
       <ServiceWorkerRegister />
       <div className="mx-auto min-h-dvh max-w-md bg-white pb-24">
+        <UpdateBanner />
         {ctx.profiles.length > 1 && ctx.profile && (
           <ProfileSwitcher
             profiles={ctx.profiles.map((p) => ({

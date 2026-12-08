@@ -126,6 +126,8 @@
   "banner.installBody": "Opens in one tap, without the browser.",
   "banner.install": "Install",
   "banner.later": "Later",
+  "banner.updateTitle": "A new version is available",
+  "banner.update": "Update",
   "push.promptTitle": "Get tomorrow's posts as a notification?",
   "push.promptBody": "You will get one notification every morning.",
   "push.allow": "Yes, notify me",

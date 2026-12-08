@@ -632,3 +632,17 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
   Pradosh and Sankashti Chaturthi, a daily tithi line in the owner app, bulk verification in the console.
 - Pre-existing: `tests/integration/calendar.test.ts` AC4 first half fails on leftover 2099 rows from earlier runs in
   the shared database (`it4c412ec9-conf`); clean the shared database.
+
+## D-033 — Installed app updates itself after a deploy (2026-12-08)
+
+### Done
+
+- `src/lib/build.ts` (build id, update rules), `GET /api/version`, `useAppUpdate` + `UpdateBanner` in the owner layout,
+  `sw.js` served `no-cache` and registered with `updateViaCache: "none"`.
+- Tests: `tests/unit/app-update.test.ts` (3). Unit suite 327 passing; production build checked locally (`/api/version`
+  returns the build id with `no-store`; `sw.js` is `no-cache`).
+
+### Open / 👤
+
+- 👤 Phones that still run the old code need one last manual refresh (swipe the app away and reopen it); from then on
+  each deploy is picked up on the next open.

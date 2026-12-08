@@ -126,6 +126,8 @@
   "banner.installBody": "एक टैप में खुले, बिना ब्राउज़र के।",
   "banner.install": "जोड़ें",
   "banner.later": "बाद में",
+  "banner.updateTitle": "नया संस्करण उपलब्ध है",
+  "banner.update": "अपडेट करें",
   "push.promptTitle": "कल सुबह की पोस्ट सूचना में पाएं?",
   "push.promptBody": "मंज़ूरी के बाद हर सुबह एक सूचना मिलेगी।",
   "push.allow": "हाँ, सूचना दें",

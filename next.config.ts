@@ -12,8 +12,26 @@ const RENDER_FILES = [
   "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
 ];
 
+// D-033: one id per deployment (a redeploy of the same commit gets a new one), inlined as NEXT_PUBLIC_BUILD_ID so the
+// installed app can notice a newer deployment and reload.
+const BUILD_ID =
+  process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_BUILD_ID || "dev";
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  env: { NEXT_PUBLIC_BUILD_ID: BUILD_ID },
+  // The service worker must never be served from an HTTP cache, or phones keep the old one (D-033).
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "cache-control", value: "no-cache, no-store, must-revalidate" },
+          { key: "service-worker-allowed", value: "/" },
+        ],
+      },
+    ];
+  },
   // Native / WASM modules stay out of the bundle (docs/07, D-030).
   serverExternalPackages: ["sharp", "onnxruntime-web"],
   outputFileTracingIncludes: {
