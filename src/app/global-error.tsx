@@ -14,7 +14,7 @@ export default function GlobalError({
           padding: "4rem 1.25rem",
         }}
       >
-        <h1 style={{ color: "#0f172a" }}>कुछ गड़बड़ हो गई</h1>
+        <h1 style={{ color: "#2b3a8c" }}>कुछ गड़बड़ हो गई</h1>
         <p style={{ fontSize: "1.125rem" }}>Something went wrong. कृपया दोबारा कोशिश करें।</p>
         <button
           onClick={reset}

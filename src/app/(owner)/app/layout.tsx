@@ -26,7 +26,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
   return (
     <I18nProvider locale={locale}>
       <ServiceWorkerRegister />
-      <div className="mx-auto min-h-dvh max-w-md bg-white pb-24">
+      <div className="mx-auto min-h-dvh max-w-md bg-[var(--ground)] pb-24">
         <UpdateBanner />
         {ctx.profiles.length > 1 && ctx.profile && (
           <ProfileSwitcher

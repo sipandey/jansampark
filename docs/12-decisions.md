@@ -293,3 +293,30 @@ rest goes to a new lite-tier AI task `hindi` (transliterate names and places, ne
 contain Devanagari or it is retried then rejected). (3) If AI is off, over budget or fails, the English is kept and
 sign-up is never blocked. Consequences: one small lite-model call per sign-up at most; a transliteration can be wrong,
 so the Profile tab keeps both Hindi and English fields editable. No image model involved; no change to approvals.
+
+**D-035 · 2026-12-08 · Owner app palette "Indigo & Marigold"; Today screen leads with the drafts waiting for approval.**
+Context: D-028's primary was near-black slate (`#0F172A`) and amber appeared on one badge, so the app read cold next to
+festive posters; the Today screen put "new post" first though the daily job is approving the morning's drafts. The
+owner reviewed three palettes (indigo & marigold, warm navy, peacock & turmeric) and chose indigo & marigold.
+Decision: (1) Tokens: primary `--accent` indigo `#2B3A8C` (white text 10:1), `--accent-soft` `#E3E7F6`, marigold
+`--amber` `#E8890C` as a fill only (never text on white), soft marigold `#FDF0DC` with ink `#8A4B00` for "waiting"
+states and the listen pill, warm ground `--ground` `#FAF8F4` behind white cards; theme colour follows. One meaning
+per colour: indigo = do this, marigold = waiting on you / festive, green = done, grey = skipped. App chrome stays
+party-neutral (no saffron, flag green, red or bright blue); posters keep their own palette. Cards drop the 2 px slate
+outline for a light shadow on the ground. (2) Today screen order: header with greeting, date and area; a progress card
+("3 में से 1 पूरी", or "आज का काम पूरा" when none wait); drafts waiting (first one with a large poster preview and a
+"देखें और मंज़ूर करें" button that opens the post view, the rest compact); done posts with "शेयर करें" (approved)
+or "फिर शेयर" (shared); a quick-actions row (new post, event recap, add photo); upcoming verified occasions as compact
+date rows. (3) The bottom nav marks the active tab with a pill behind the icon as well as colour and weight.
+Consequences: no data-model, API or approval-flow change: approval still happens only on the post screen against the
+exact revision; the home buttons only navigate. Test ids `new-post`, `post-card`, `brief-banner`, `brief-empty` stay.
+
+**D-036 · 2026-12-08 · Local-only switch to skip Clerk (`DEV_SKIP_CLERK=1`) and `pnpm dev:link`.**
+Context: since D-027 every owner screen needs a Clerk sign-in, so checking UI on `pnpm dev` meant signing in with a real
+account; device links (CH5) ended at the Clerk page. Decision: `DEV_SKIP_CLERK=1` makes `clerkEnabled()` false only
+when `NODE_ENV` is "development" and `VERCEL_ENV` is unset, so the app runs on Supabase sessions alone, as it does in
+tests. `pnpm dev:link [english name]` prints a one-time, 30-minute device link for a profile (default: the fictional
+demo profile) and refuses unless `NEXT_PUBLIC_APP_URL` is localhost. Consequences: no route skips authentication: the
+link creates a real Supabase session for that profile and RLS and route checks still apply. Production builds, Vercel
+deployments and vitest ignore the flag (unit-tested). Rejected: a fake signed-in user in the page guard (would bypass
+RLS, the thing we most want exercised); a hidden dev login route (a route that exists can ship).

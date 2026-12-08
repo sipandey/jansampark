@@ -354,7 +354,7 @@ export default function PostView(p: Props) {
         {p.revision.headline && (
           <h2 className="mt-4 font-display text-2xl leading-snug">{p.revision.headline}</h2>
         )}
-        <section className="mt-4 rounded-2xl border-2 border-slate-300 bg-white p-4">
+        <section className="mt-4 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
             <h3 className="text-sm font-bold">{t("review.captionTitle")}</h3>
             {canSpeak && (

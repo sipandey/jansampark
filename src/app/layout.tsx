@@ -3,7 +3,7 @@ import { t } from "@/lib/i18n";
 import "./globals.css";
 
 export const metadata: Metadata = { title: t("app.name"), description: t("home.tagline") };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f172a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#2b3a8c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -59,6 +59,8 @@ export const envSchema = z.object({
   VAPID_SUBJECT: optional,
 
   VERCEL_ENV: optional,
+  // D-036: "1" turns Clerk off under `pnpm dev` only (see src/lib/auth/clerk.ts); never set it on Vercel.
+  DEV_SKIP_CLERK: optional,
   CRON_SECRET: optional,
   DEVICE_LINK_TTL_MIN: z.coerce.number().int().positive().default(30),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),

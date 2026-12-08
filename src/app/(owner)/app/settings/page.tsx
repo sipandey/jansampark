@@ -66,7 +66,7 @@ export default async function SettingsPage() {
           <hr className="my-8 border-slate-200" />
           <h2 className="text-xl font-bold">{t("settings.title")}</h2>
           {clerkEnabled() && (
-            <section className="mb-6 flex items-center gap-3 rounded-2xl border-2 border-slate-300 p-3">
+            <section className="mb-6 flex items-center gap-3 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3">
               <ClerkShell>
                 <AccountButton />
               </ClerkShell>

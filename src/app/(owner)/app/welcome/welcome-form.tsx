@@ -72,7 +72,7 @@ export default function WelcomeForm({ regions }: { regions: { id: string; name: 
         help={t("welcome.lede")}
       />
       <div className="px-4 pt-5">
-        <div className="rounded-2xl border-2 border-slate-300 bg-slate-50 p-5 text-center">
+        <div className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-5 text-center">
           <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold">
             {t("welcome.badge")}
           </span>

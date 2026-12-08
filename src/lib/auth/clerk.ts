@@ -6,8 +6,19 @@ import { redirect } from "next/navigation";
 // The bridge (/auth/bridge) links the two and sets `js_clerk` to the Clerk user it bridged, so a page can tell whether
 // the Supabase session belongs to the person Clerk says is signed in.
 
+/**
+ * D-036: local only. `DEV_SKIP_CLERK=1` under `pnpm dev` turns Clerk off, so the app runs on Supabase sessions alone and
+ * a device link (`pnpm dev:link`) signs you in as that profile, still under RLS. Ignored by production builds
+ * (`NODE_ENV` is "production" in `next build`/`next start`), on Vercel (any `VERCEL_ENV`) and in tests.
+ */
+export const devSkipClerk = () =>
+  process.env.DEV_SKIP_CLERK === "1" &&
+  process.env.NODE_ENV === "development" &&
+  !process.env.VERCEL_ENV;
+
 /** Clerk is on when both keys are configured. Without them (local tests) the app runs on Supabase sessions alone. */
 export const clerkEnabled = () =>
+  !devSkipClerk() &&
   Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
 
 export const BRIDGE_COOKIE = "js_clerk";

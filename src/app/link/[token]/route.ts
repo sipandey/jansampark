@@ -17,7 +17,7 @@ function page(status: number, title: string, body: string) {
   const html = `<!doctype html><html lang="hi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>${title}</title></head><body style="font-family:system-ui,sans-serif;max-width:28rem;margin:4rem auto;padding:0 1.25rem;text-align:center">
-<h1 style="color:#0f172a">${title}</h1><p style="font-size:1.125rem">${body}</p></body></html>`;
+<h1 style="color:#2b3a8c">${title}</h1><p style="font-size:1.125rem">${body}</p></body></html>`;
   return new Response(html, {
     status,
     headers: {

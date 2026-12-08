@@ -98,3 +98,9 @@ export const CopyIcon = ({ size = 20 }: { size?: number }) => (
     <path d="M5 15V6a2 2 0 0 1 2-2h8" />
   </svg>
 );
+export const RecapIcon = ({ size = 24 }: { size?: number }) => (
+  <svg {...base} width={size} height={size}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="m10 9 5 3-5 3z" />
+  </svg>
+);

@@ -25,6 +25,7 @@
     "db:migrations": "tsx scripts/db.ts migrations",
     "db:seed": "tsx scripts/seed.ts",
     "db:demo": "tsx scripts/demo-drafts.ts",
+    "dev:link": "tsx scripts/dev-link.ts",
     "calendar:import": "tsx scripts/import-occasions.ts",
     "templates:generate": "tsx scripts/gen-templates.ts",
     "captions:generate": "python3 scripts/gen-captions.py",

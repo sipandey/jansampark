@@ -22,7 +22,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="main"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white shadow-lg pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#efece5] bg-white px-2 pt-1.5 pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="mx-auto flex max-w-md">
         {NAV.map((n) => {
@@ -34,10 +34,18 @@ export function BottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm",
-                  active ? "font-bold text-[var(--accent)]" : "text-slate-500",
+                  active ? "font-bold text-[var(--accent)]" : "text-[var(--muted)]",
                 )}
               >
-                <n.Icon />
+                {/* D-035: the active tab also gets a pill behind its icon, so it never depends on colour alone. */}
+                <span
+                  className={cn(
+                    "flex h-8 w-14 items-center justify-center rounded-full",
+                    active && "bg-[var(--accent-soft)]",
+                  )}
+                >
+                  <n.Icon />
+                </span>
                 {t(n.key)}
               </Link>
             </li>

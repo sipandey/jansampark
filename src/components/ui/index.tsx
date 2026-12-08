@@ -9,13 +9,13 @@ import { CheckCircleIcon, HourglassIcon, ShareIcon } from "./icons";
 
 export { btn, btnPrimary, btnSecondary } from "./styles";
 
-// Stitch status pills: always icon + text, never colour alone.
+// Status pills: always icon + text, never colour alone. Marigold = waiting on you, green = done (D-035).
 const STATUS_STYLE: Record<string, string> = {
-  draft: "border-amber-300 bg-amber-50 text-amber-900",
+  draft: "border-[#f5c98a] bg-[var(--soft)] text-[var(--on-soft)]",
   approved: "border-green-300 bg-green-50 text-green-800",
-  shared: "border-blue-200 bg-blue-50 text-blue-800",
+  shared: "border-[#c5cdeb] bg-[var(--accent-soft)] text-[var(--accent)]",
   skipped: "border-slate-300 bg-slate-100 text-slate-500 line-through",
-  published: "border-blue-200 bg-blue-50 text-blue-800",
+  published: "border-[#c5cdeb] bg-[var(--accent-soft)] text-[var(--accent)]",
 };
 const STATUS_ICON: Record<string, () => React.JSX.Element> = {
   draft: () => <HourglassIcon size={14} />,

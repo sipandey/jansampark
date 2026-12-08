@@ -648,3 +648,33 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
 
 - 👤 Phones that still run the old code need one last manual refresh (swipe the app away and reopen it); from then on
   each deploy is picked up on the next open.
+
+## D-035 — Palette "Indigo & Marigold" and the new Today screen (2026-12-08)
+
+### Done
+
+- Tokens in `src/app/globals.css` (indigo `--accent`, marigold `--amber`, `--soft`/`--on-soft`, warm `--ground`,
+  `--ink`, `--muted`); theme colour, manifest and error/404/link pages follow. Indigo-outlined secondary buttons,
+  `surface`/`card` shadow cards instead of 2 px slate outlines, status chips (draft marigold, shared indigo).
+- Today screen (`src/app/(owner)/app/page.tsx`): greeting + date + area header, progress card (all-done state),
+  drafts waiting first (large preview + "देखें और मंज़ूर करें"), done posts with share actions, quick actions (new post,
+  recap, add photo), upcoming verified occasions as date rows (today's occasions with a post are left out). Bottom nav
+  active pill. Home buttons only navigate; approval stays on the post screen.
+- Checked on `pnpm dev` at 375 px with the demo profile (3 drafts from `pnpm db:demo`): no horizontal overflow, no
+  console errors from the owner app.
+
+## D-036 — Local sign-in without Clerk (2026-12-08)
+
+### Done
+
+- `DEV_SKIP_CLERK=1` (only with `NODE_ENV=development` and no `VERCEL_ENV`) turns Clerk off; `/sign-in` and `/sign-up`
+  then redirect to `/login`. `pnpm dev:link ["English name"]` prints a one-time local device link (default: the demo
+  profile). Tests: `tests/unit/dev-skip-clerk.test.ts` (4).
+
+### Open
+
+- Pre-existing, unchanged by this work: `tests/integration/drafting.test.ts`, `calendar.test.ts` and
+  `owner-api.test.ts` (10 tests) fail against the shared hosted dev database because of extra rows from earlier runs
+  and the computed tithi occasions; same result on the commit before this change.
+- 👤 Look at the other owner screens (post, new post, history, photos, settings) on the warm ground and say if any
+  should be restyled further.

@@ -1,13 +1,19 @@
 @import "tailwindcss";
 
-/* Stitch design system "JanSampark Wireframe System": deep navy primary, terracotta-amber accent,
-   Hind for UI text and Rozha One for festive display headings. Radii 12/16/20/28, 52 px touch targets. */
+/* Palette "Indigo & Marigold" (D-035, replaces D-028's navy slate): one meaning per colour. Indigo = do this,
+   marigold = waiting on you / festive (a fill, never text on white), green = done, grey = skipped. Warm ground behind
+   white cards. Hind for UI text and Rozha One for festive display headings. Radii 12/16/20, 52 px touch targets. */
 :root {
-  --accent: #0f172a; /* primary action colour (navy slate) */
-  --accent-soft: #f1f5f9;
-  --amber: #b45309; /* focal accent and festive badges only */
-  --audio-pill: #fef3c7;
-  --on-audio-pill: #92400e;
+  --accent: #2b3a8c; /* primary action colour (indigo) */
+  --accent-soft: #e3e7f6;
+  --amber: #e8890c; /* marigold: festive fills and "waiting" progress only */
+  --soft: #fdf0dc; /* soft marigold surface for "waiting" chips and date tiles */
+  --on-soft: #8a4b00;
+  --ground: #faf8f4; /* warm page ground */
+  --ink: #1a1c2b;
+  --muted: #5b6070;
+  --audio-pill: #fdf0dc;
+  --on-audio-pill: #8a4b00;
 }
 
 @theme inline {
@@ -16,5 +22,6 @@
 }
 
 body {
+  color: var(--ink);
   font-family: "Hind", "Noto Sans Devanagari", "Mukta", system-ui, sans-serif;
 }

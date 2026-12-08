@@ -82,7 +82,7 @@ export default function NewPostForm({
       <main className="min-h-dvh">
         <ScreenHeader kicker={t("new.kicker")} title={t("new.progressTitle")} />
         <div className="px-4 py-6">
-          <div className="rounded-2xl border-2 border-slate-300 p-6" data-testid="new-progress">
+          <div className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-6" data-testid="new-progress">
             <div
               className="mx-auto h-16 w-16 animate-spin rounded-full border-4 border-slate-200 border-t-[var(--accent)]"
               aria-hidden="true"
