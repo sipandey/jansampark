@@ -11,6 +11,7 @@ Latest first.
 - Landing page with value, how it works, pricing and sign-up; Clerk sign-in / sign-up pages.
 - `/auth/bridge`: Clerk user -> Supabase user (`clerk_identities`, migration 0014), Supabase session via one-time token; global sign-out.
 - Self-serve start: `/app/welcome` creates the person's own office and profile.
+- Welcome form asks in English only (D-034): name, designation, area; the Hindi poster text is filled from fixed title and region lists, then a lite AI transliteration, else the English. Editable in Profile.
 - Owner app parity: new post (calendar occasion or own topic, plain or AI scene), photo upload and profile-photo choice, editable profile, upcoming occasions on an empty day, better History, icon tab bar, single-language labels.
 - Console: "Owner access" by email replaces the WhatsApp step and the WhatsApp login-link button.
 - WhatsApp switched off in production (WA_* env removed from Vercel; the webhook answers 401). Code and tests kept.
@@ -19,6 +20,7 @@ Latest first.
 ### Open questions / 👤
 
 - 👤 Sign in at /sign-in with the org-admin email (lands in the console) and sign up with a second email (lands on the welcome form) to confirm the bridge on the deployed app.
+- 👤 Sign up with a new account and check the Hindi written for your name, designation and area in the Profile tab (D-034; needs an AI key on the deployment, else the English is kept).
 - 👤 Choose sign-in methods in the Clerk dashboard (email code, Google, phone). Phone sign-in needs Clerk's SMS for India.
 - 👤 Production: a custom domain, then the Clerk production instance (`clerk deploy`).
 - Owner agent: billing (Razorpay / UPI AutoPay) and plan limits; analytics; landing copy review.

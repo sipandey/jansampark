@@ -77,6 +77,7 @@ export interface TaskSpec<T> {
     | "compliance"
     | "style"
     | "custom"
+    | "hindi"
     | "image";
   profileId: string | null;
   tier: Exclude<Tier, "image">;

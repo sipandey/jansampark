@@ -13,18 +13,16 @@ export default function WelcomeForm({ regions }: { regions: { id: string; name: 
   const { t } = useT();
   const router = useRouter();
   const [v, setV] = useState({
-    name_hi: "",
+    // D-034: English only; the Hindi for Hindi posters is written by the server (editable later in Profile).
     name_en: "",
-    designation_hi: "",
     designation_en: "",
-    constituency_hi: "",
     constituency_en: "",
     region_id: regions[0]?.id ?? "",
     primary_lang: "hi" as "hi" | "en",
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  const ready = v.name_hi.trim().length >= 2 && v.name_en.trim().length >= 2 && v.region_id;
+  const ready = v.name_en.trim().length >= 2 && v.region_id;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,13 +42,20 @@ export default function WelcomeForm({ regions }: { regions: { id: string; name: 
     setError(true);
   }
 
-  const input = (k: keyof typeof v, label: string, lang: "hi" | "en", required = false) => (
+  const input = (
+    k: "name_en" | "designation_en" | "constituency_en",
+    label: string,
+    placeholder: string,
+    required = false,
+  ) => (
     <label className="flex flex-col gap-1 text-sm font-semibold text-slate-700">
       {label}
       <input
         id={`welcome-${k}`}
         className={field}
-        lang={lang}
+        lang="en"
+        placeholder={placeholder}
+        autoCapitalize="words"
         required={required}
         maxLength={80}
         value={v[k]}
@@ -78,12 +83,10 @@ export default function WelcomeForm({ regions }: { regions: { id: string; name: 
           {t("welcome.title")}. {t("welcome.lede")}
         </p>
         <form onSubmit={submit} className="mt-5 flex flex-col gap-4" data-testid="welcome-form">
-          {input("name_hi", t("profile.nameHi"), "hi", true)}
-          {input("name_en", t("profile.nameEn"), "en", true)}
-          {input("designation_hi", t("profile.designationHi"), "hi")}
-          {input("designation_en", t("profile.designationEn"), "en")}
-          {input("constituency_hi", t("profile.areaHi"), "hi")}
-          {input("constituency_en", t("profile.areaEn"), "en")}
+          {input("name_en", t("welcome.name"), "Ramesh Kumar", true)}
+          {input("designation_en", t("welcome.designation"), "MLA")}
+          {input("constituency_en", t("welcome.area"), "Bikaner")}
+          <p className="-mt-2 text-sm text-slate-600">{t("welcome.hindiAuto")}</p>
           <label className="flex flex-col gap-1 text-sm font-semibold text-slate-700">
             {t("welcome.region")}
             <select

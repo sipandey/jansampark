@@ -34,6 +34,7 @@ runTask<T>({ task, profileId, model, system, input, schema, media? }): Promise<{
 | Photo tagging | AI4 | `GEMINI_MODEL_TEXT_LITE` (vision input) | one call per photo, downscaled to 768 px |
 | Recap selection | AI3 | `GEMINI_MODEL_TEXT` (vision) | up to 30 thumbnails at 512 px |
 | Style profile | AI5 | `GEMINI_MODEL_TEXT` | weekly or after 10 user edits |
+| Hindi fill (sign-up) | — | `GEMINI_MODEL_TEXT_LITE` | only fields the fixed lists miss (D-034) |
 | Compliance check | AI9 | `GEMINI_MODEL_TEXT_LITE` | every revision before approval is offered |
 | Background art | — | `GEMINI_MODEL_IMAGE` | **admin script only**, never runtime |
 
@@ -113,6 +114,12 @@ Input: past posts (pasted samples) + last 20 user edits (before/after). Output s
 { "formality": "formal|warm|casual", "script": "devanagari|roman|mixed", "uses_honorifics": true,
   "signature_phrases": ["..."], "avoid": ["..."], "avg_caption_chars": 220, "emoji_level": "none|light|medium" }
 ```
+
+### Hindi fill (D-034)
+`src/ai/tasks/hindi.ts`, lite tier, called once at self-serve sign-up by `src/core/profiles/hindi.ts` for whatever the
+fixed lists (titles, region names) did not cover. Input `{ name, designation, area }` in English/Hinglish; output the
+same keys in Devanagari (empty in, empty out). Names and places are transliterated, never translated. Fallback: keep
+the English.
 
 ### AI9 — compliance check
 Input: final headline + caption, occasion category, `election_mode` flag. Output:

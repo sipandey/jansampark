@@ -280,3 +280,16 @@ newer id after ≥ 10 minutes away (or a back-forward-cache restore) reloads the
 banner "नया संस्करण उपलब्ध है · अपडेट करें" appears instead, so a caption being typed is not lost. (4) `sw.js` is
 registered with `updateViaCache: "none"` and served `no-cache`. Consequences: one tiny request per resume; "dev"
 builds never trigger it; no change to approvals, data or the service worker's caching.
+
+**D-034 · 2026-12-08 · Welcome form asks in English only; the Hindi poster text is filled in.**
+Context: the welcome screen required name, designation and area in both Hindi and English. Owners rarely type in
+Devanagari: they type English or Hinglish, so the Hindi fields were a blocker or got Roman text. Decision: (1) The
+welcome form asks once, in English (name required, designation and area optional), with a note that the Hindi is
+written for them and can be corrected in the Profile tab; `POST /api/me/profile` accepts the `_hi` fields as optional.
+(2) After the profile is created (so the call is budget-checked against it), `fillHindi` writes `name_hi`,
+`designation_hi`, `constituency_hi`: text already in Devanagari is kept; common titles (MP, MLA, Councillor,
+Sarpanch…) come from a fixed list; an area that matches the chosen region takes the region's reviewed Hindi name; the
+rest goes to a new lite-tier AI task `hindi` (transliterate names and places, never translate a name; output must
+contain Devanagari or it is retried then rejected). (3) If AI is off, over budget or fails, the English is kept and
+sign-up is never blocked. Consequences: one small lite-model call per sign-up at most; a transliteration can be wrong,
+so the Profile tab keeps both Hindi and English fields editable. No image model involved; no change to approvals.

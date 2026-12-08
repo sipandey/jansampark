@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { createAiClient } from "@/ai/providers";
+import { fillHindi } from "@/core/profiles/hindi";
 import { requireUser } from "@/lib/auth/session";
 import { createServiceClient } from "@/lib/db/service";
 import { getConfig } from "@/lib/config";
@@ -8,8 +10,9 @@ import { log } from "@/lib/log";
 export const runtime = "nodejs";
 
 const text = z.string().trim().min(2).max(80);
+// D-034: the welcome form asks in English only; the Hindi fields are optional here and filled in when absent.
 const body = z.object({
-  name_hi: text,
+  name_hi: z.string().trim().max(80).optional(),
   name_en: text,
   designation_hi: z.string().trim().max(80).optional(),
   designation_en: z.string().trim().max(80).optional(),
@@ -36,7 +39,7 @@ export async function POST(request: Request) {
     if ((count ?? 0) > 0) throw new HttpError(409, "has_profile", "You already have a profile");
     const { data: region } = await svc
       .from("regions")
-      .select("id")
+      .select("id, name_hi, name_en")
       .eq("id", parsed.data.region_id)
       .maybeSingle();
     if (!region) throw new HttpError(400, "unknown_region", "Unknown region");
@@ -52,7 +55,7 @@ export async function POST(request: Request) {
       .from("profiles")
       .insert({
         org_id: org.id,
-        name_hi: d.name_hi,
+        name_hi: d.name_hi || d.name_en, // replaced below by the Hindi fill (D-034)
         name_en: d.name_en,
         designation_hi: d.designation_hi || null,
         designation_en: d.designation_en || null,
@@ -76,6 +79,29 @@ export async function POST(request: Request) {
     await svc
       .from("profile_members")
       .insert({ profile_id: profile.id, user_id: ctx.user.id, role: "owner", can_approve: true });
+    // D-034: write the Hindi poster text from the English the owner typed. After the insert, so the AI call is
+    // budget-checked against this profile; any failure keeps the English and never blocks sign-up.
+    if (!d.name_hi || !d.designation_hi || !d.constituency_hi) {
+      try {
+        const hi = await fillHindi(createAiClient(svc, getConfig()), {
+          profileId: profile.id,
+          name: d.name_hi || d.name_en,
+          designation: d.designation_hi || d.designation_en,
+          area: d.constituency_hi || d.constituency_en,
+          regions: [region],
+        });
+        await svc
+          .from("profiles")
+          .update({
+            name_hi: d.name_hi || hi.name_hi,
+            designation_hi: d.designation_hi || hi.designation_hi,
+            constituency_hi: d.constituency_hi || hi.constituency_hi,
+          })
+          .eq("id", profile.id);
+      } catch (e) {
+        log.warn("hindi fill failed", { message: e instanceof Error ? e.message : String(e) });
+      }
+    }
     log.info("self-serve profile created", { profileId: profile.id });
     return Response.json({ profileId: profile.id }, { status: 201 });
   });

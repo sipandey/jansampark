@@ -90,3 +90,8 @@ have to re-derive it from scratch by reading git history.
 **Decision:** Ekadashi, Purnima and notable Amavasya dates come from astronomy (astronomy-engine: Moon–Sun elongation, sunrise per state reference city, Lahiri amanta months) and enter the calendar as drafts through the normal importer; days where traditions differ (vriddhi, kshaya, a tithi ending within 4 h of sunrise) enter held. A human still verifies each against a published panchang.
 **Why:** D-008 forbids dates from memory or AI, not computation; computing gives names, months and adhik masa correctly and lets a provider CSV cross-check (a disagreement holds the row).
 **Rejected:** hard-coding Ekadashi dates (memory), auto-verifying computed rows (traditions differ on edge days), one row for all of India (sunrise differs by state).
+
+### 2026-12-08 — Welcome asks in English only; Hindi poster text is filled in (D-034)
+**Decision:** the welcome form takes name, designation and area once, in English/Hinglish. After the profile is created, `fillHindi` keeps Devanagari input as typed, maps common titles (MP, MLA, Councillor…) and the chosen region's name from fixed lists, and sends only the rest to a lite-tier AI transliteration whose output must be Devanagari. If AI is off or fails, the English is kept and sign-up goes ahead. The Profile tab still shows both languages for corrections.
+**Why:** owners rarely type Devanagari, so the required Hindi fields blocked sign-up or got Roman text.
+**Rejected:** a rule-based transliteration library (gets Indian names wrong, e.g. Siddharth → सिद्धार्थ); calling AI before the profile exists (no profile budget to check against); blocking sign-up when transliteration fails.
