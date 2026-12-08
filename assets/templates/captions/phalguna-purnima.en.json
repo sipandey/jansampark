@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "phalguna-purnima-en-1",
+      "headline": "A day of holy dip, charity and faith",
+      "caption": "Warm wishes to all on {occasion}.\n\nOn Phalguna Purnima it is traditional to bathe in holy rivers, give in charity and perform the Satyanarayan puja.\n\n— {name}"
+    },
+    {
+      "id": "phalguna-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "On Phalguna Purnima it is traditional to bathe in holy rivers, give in charity and perform the Satyanarayan puja.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "phalguna-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

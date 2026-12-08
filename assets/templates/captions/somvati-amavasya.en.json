@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "somvati-amavasya-en-1",
+      "headline": "Holy dip, charity and prayers to Shiva",
+      "caption": "Warm wishes to all on {occasion}.\n\nAn Amavasya that falls on a Monday is Somvati Amavasya: a day for a holy dip, charity and worship of the peepal tree.\n\n— {name}"
+    },
+    {
+      "id": "somvati-amavasya-en-2",
+      "headline": "A day of faith, service and charity",
+      "caption": "An Amavasya that falls on a Monday is Somvati Amavasya: a day for a holy dip, charity and worship of the peepal tree.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "somvati-amavasya-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

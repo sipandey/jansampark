@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "buddha-purnima-en-1",
+      "headline": "Compassion, peace and wisdom",
+      "caption": "Warm wishes to all on {occasion}.\n\nVaishakha Purnima marks the birth, enlightenment and passing of the Buddha: a festival of compassion and peace.\n\n— {name}"
+    },
+    {
+      "id": "buddha-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "Vaishakha Purnima marks the birth, enlightenment and passing of the Buddha: a festival of compassion and peace.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "buddha-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

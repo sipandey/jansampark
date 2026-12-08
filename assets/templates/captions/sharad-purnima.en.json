@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "sharad-purnima-en-1",
+      "headline": "The moonlit night of nectar",
+      "caption": "Warm wishes to all on {occasion}.\n\nIt is believed that on Sharad Purnima the moon is complete in all sixteen phases and its light showers nectar; kheer is left out in the moonlight.\n\n— {name}"
+    },
+    {
+      "id": "sharad-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "It is believed that on Sharad Purnima the moon is complete in all sixteen phases and its light showers nectar; kheer is left out in the moonlight.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "sharad-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

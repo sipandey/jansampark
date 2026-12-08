@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "vrat-en-1",
+      "headline": "A sacred day of faith and devotion",
+      "caption": "Warm wishes to all on {occasion}.\n\nThis day carries a message of faith, restraint and service.\n\n— {name}"
+    },
+    {
+      "id": "vrat-en-2",
+      "headline": "A day of faith, restraint and devotion",
+      "caption": "This day carries a message of faith, restraint and service.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "vrat-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

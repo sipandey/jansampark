@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "margashirsha-purnima-en-1",
+      "headline": "The holy day of Dattatreya Jayanti",
+      "caption": "Warm wishes to all on {occasion}.\n\nDattatreya Jayanti is celebrated on Margashirsha Purnima, also a holy day for charity and a sacred bath.\n\n— {name}"
+    },
+    {
+      "id": "margashirsha-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "Dattatreya Jayanti is celebrated on Margashirsha Purnima, also a holy day for charity and a sacred bath.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "margashirsha-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

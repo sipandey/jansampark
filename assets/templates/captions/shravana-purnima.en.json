@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "shravana-purnima-en-1",
+      "headline": "A day of love and protection",
+      "caption": "Warm wishes to all on {occasion}.\n\nRaksha Bandhan is celebrated on Shravana Purnima, which also completes the month of Sawan.\n\n— {name}"
+    },
+    {
+      "id": "shravana-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "Raksha Bandhan is celebrated on Shravana Purnima, which also completes the month of Sawan.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "shravana-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

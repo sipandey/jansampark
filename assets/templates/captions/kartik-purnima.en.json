@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "kartik-purnima-en-1",
+      "headline": "Holy dip and Dev Deepawali",
+      "caption": "Warm wishes to all on {occasion}.\n\nKartik Purnima is a day for a holy dip in the Ganga and lighting lamps; Dev Deepawali is celebrated in Kashi.\n\n— {name}"
+    },
+    {
+      "id": "kartik-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "Kartik Purnima is a day for a holy dip in the Ganga and lighting lamps; Dev Deepawali is celebrated in Kashi.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "kartik-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

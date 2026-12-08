@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "magha-purnima-en-1",
+      "headline": "A festival of holy dip and charity",
+      "caption": "Warm wishes to all on {occasion}.\n\nA holy dip and charity on Magha Purnima are especially valued; Sant Ravidas Jayanti is also celebrated on this day.\n\n— {name}"
+    },
+    {
+      "id": "magha-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "A holy dip and charity on Magha Purnima are especially valued; Sant Ravidas Jayanti is also celebrated on this day.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "magha-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

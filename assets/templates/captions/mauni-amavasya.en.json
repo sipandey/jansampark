@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "mauni-amavasya-en-1",
+      "headline": "A day of silence, holy dip and charity",
+      "caption": "Warm wishes to all on {occasion}.\n\nMauni Amavasya is observed with silence and a holy dip in the Ganga; it is the biggest bathing day of Prayagraj's Magh Mela.\n\n— {name}"
+    },
+    {
+      "id": "mauni-amavasya-en-2",
+      "headline": "A day of faith, service and charity",
+      "caption": "Mauni Amavasya is observed with silence and a holy dip in the Ganga; it is the biggest bathing day of Prayagraj's Magh Mela.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "mauni-amavasya-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

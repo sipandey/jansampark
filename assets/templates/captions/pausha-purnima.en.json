@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "pausha-purnima-en-1",
+      "headline": "The holy Magh bathing season begins",
+      "caption": "Warm wishes to all on {occasion}.\n\nThe Magh bathing season begins on Pausha Purnima; at Prayagraj's Magh Mela, Kalpavas starts on this day.\n\n— {name}"
+    },
+    {
+      "id": "pausha-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "The Magh bathing season begins on Pausha Purnima; at Prayagraj's Magh Mela, Kalpavas starts on this day.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "pausha-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

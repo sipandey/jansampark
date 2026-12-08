@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "chaitra-purnima-en-1",
+      "headline": "The holy day of Hanuman Jayanti",
+      "caption": "Warm wishes to all on {occasion}.\n\nIn north India, Hanuman Jayanti is celebrated on Chaitra Purnima: a festival of strength, devotion and service.\n\n— {name}"
+    },
+    {
+      "id": "chaitra-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "In north India, Hanuman Jayanti is celebrated on Chaitra Purnima: a festival of strength, devotion and service.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "chaitra-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

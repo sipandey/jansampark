@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "guru-purnima-en-1",
+      "headline": "With gratitude to every teacher",
+      "caption": "Warm wishes to all on {occasion}.\n\nAshadha Purnima is Guru Purnima, also called Vyasa Purnima: a day of gratitude to Maharshi Veda Vyasa and to all teachers.\n\n— {name}"
+    },
+    {
+      "id": "guru-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "Ashadha Purnima is Guru Purnima, also called Vyasa Purnima: a day of gratitude to Maharshi Veda Vyasa and to all teachers.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "guru-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

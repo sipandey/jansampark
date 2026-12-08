@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "sarva-pitru-amavasya-en-1",
+      "headline": "A day of gratitude and remembrance",
+      "caption": "On {occasion}, we remember all our ancestors with reverence.\n\nSarva Pitru Amavasya is the last day of Pitru Paksha, when all ancestors are remembered with offerings.\n\n— {name}"
+    },
+    {
+      "id": "sarva-pitru-amavasya-en-2",
+      "headline": "Gratitude to those before us",
+      "caption": "Sarva Pitru Amavasya is the last day of Pitru Paksha, when all ancestors are remembered with offerings.\n\nOn {occasion}, we remember all our ancestors with reverence. May their blessings always be with us.\n\n— {name}"
+    },
+    {
+      "id": "sarva-pitru-amavasya-en-3",
+      "headline": "A day of remembrance",
+      "caption": "On {occasion}, we remember all our ancestors with reverence. May their blessings always be with us.\n\n— {name}"
+    }
+  ]
+}

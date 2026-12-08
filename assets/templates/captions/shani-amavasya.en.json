@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "shani-amavasya-en-1",
+      "headline": "A day of faith, service and charity",
+      "caption": "Warm wishes to all on {occasion}.\n\nAn Amavasya that falls on a Saturday is Shani Amavasya, a day of prayers to Shani Dev and of charity.\n\n— {name}"
+    },
+    {
+      "id": "shani-amavasya-en-2",
+      "headline": "A day of faith, service and charity",
+      "caption": "An Amavasya that falls on a Saturday is Shani Amavasya, a day of prayers to Shani Dev and of charity.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "shani-amavasya-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

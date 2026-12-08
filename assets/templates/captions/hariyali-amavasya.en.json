@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "hariyali-amavasya-en-1",
+      "headline": "Let us all plant a tree",
+      "caption": "Warm wishes to all on {occasion}.\n\nHariyali Amavasya in Sawan celebrates nature and greenery; planting trees on this day is a tradition.\n\n— {name}"
+    },
+    {
+      "id": "hariyali-amavasya-en-2",
+      "headline": "A day of faith, service and charity",
+      "caption": "Hariyali Amavasya in Sawan celebrates nature and greenery; planting trees on this day is a tradition.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "hariyali-amavasya-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}

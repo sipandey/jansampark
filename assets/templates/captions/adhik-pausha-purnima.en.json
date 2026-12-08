@@ -1,0 +1,19 @@
+{
+  "variants": [
+    {
+      "id": "adhik-pausha-purnima-en-1",
+      "headline": "The sacred full moon of Adhik Maas",
+      "caption": "Warm wishes to all on {occasion}.\n\nAdhik Maas (Purushottam Maas) comes about once in three years; a holy dip, charity and Vishnu worship on its full moon are especially valued.\n\n— {name}"
+    },
+    {
+      "id": "adhik-pausha-purnima-en-2",
+      "headline": "Wishing peace and prosperity to all",
+      "caption": "Adhik Maas (Purushottam Maas) comes about once in three years; a holy dip, charity and Vishnu worship on its full moon are especially valued.\n\nWarm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    },
+    {
+      "id": "adhik-pausha-purnima-en-3",
+      "headline": "May your life be filled with blessings",
+      "caption": "Warm wishes to all on {occasion}. May this sacred day bring happiness, peace and prosperity to all.\n\n— {name}"
+    }
+  ]
+}
