@@ -54,7 +54,9 @@ export default async function HistoryPage({
                 aria-current={filter === f ? "true" : undefined}
                 className={cn(
                   "flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold",
-                  filter === f ? "bg-[var(--accent)] text-white" : "bg-slate-100 text-slate-900",
+                  filter === f
+                    ? "bg-[var(--accent)] text-white"
+                    : "bg-white text-stone-900 shadow-[0_1px_3px_rgba(26,28,43,0.08)]",
                 )}
               >
                 {t(`history.${f ?? "all"}` as MessageKey)}

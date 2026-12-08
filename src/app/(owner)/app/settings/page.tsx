@@ -63,7 +63,7 @@ export default async function SettingsPage() {
               />
             </section>
           )}
-          <hr className="my-8 border-slate-200" />
+          <hr className="my-8 border-stone-200" />
           <h2 className="text-xl font-bold">{t("settings.title")}</h2>
           {clerkEnabled() && (
             <section className="mb-6 flex items-center gap-3 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3">
@@ -72,7 +72,7 @@ export default async function SettingsPage() {
               </ClerkShell>
               <div>
                 <p className="font-semibold">{t("account.title")}</p>
-                <p className="text-sm text-neutral-600">{t("account.hint")}</p>
+                <p className="text-sm text-stone-600">{t("account.hint")}</p>
               </div>
             </section>
           )}

@@ -11,6 +11,8 @@ import {
   CopyIcon,
   DownloadIcon,
   ShareIcon,
+  PencilIcon,
+  SkipIcon,
   SpeakerIcon,
 } from "@/components/ui/icons";
 import { formatDate } from "@/lib/dates";
@@ -279,7 +281,7 @@ export default function PostView(p: Props) {
         </div>
       )}
       {status === "skipped" && (
-        <div className="mx-4 mt-3 rounded-xl bg-slate-200 px-4 py-3 text-center text-lg font-semibold">
+        <div className="mx-4 mt-3 rounded-xl bg-stone-200 px-4 py-3 text-center text-lg font-semibold">
           {t("post.skippedStrip")}
         </div>
       )}
@@ -291,15 +293,15 @@ export default function PostView(p: Props) {
         </div>
 
         {status === "draft" && (
-          <div className="mt-3 rounded-xl border border-slate-300 bg-slate-50 p-3">
-            <div className="mb-2 flex justify-between text-xs font-bold text-slate-500">
+          <div className="mt-3 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3">
+            <div className="mb-2 flex justify-between text-xs font-bold text-stone-500">
               <span>{t("review.checkTitle")}</span>
               <span className="text-[var(--accent)]">{t("review.checkLook")}</span>
             </div>
             <ul className="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
               {(["review.checkFace", "review.checkName", "review.checkText"] as const).map(
                 (k, i) => (
-                  <li key={k} className="rounded-lg border border-slate-200 bg-white p-2">
+                  <li key={k} className="rounded-lg bg-[var(--ground)] p-2">
                     {i + 1}. {t(k)}
                   </li>
                 ),
@@ -310,7 +312,7 @@ export default function PostView(p: Props) {
 
         <div
           role="group"
-          className="mt-3 inline-flex overflow-hidden rounded-xl border-2 border-slate-500"
+          className="mt-3 inline-flex overflow-hidden rounded-xl border-2 border-[var(--accent)]"
           aria-label="format"
         >
           {(["square", "story"] as const).map((f) => (
@@ -320,7 +322,7 @@ export default function PostView(p: Props) {
               onClick={() => setFormat(f)}
               className={cn(
                 "min-h-12 px-5 text-base font-medium",
-                format === f ? "bg-[var(--accent)] text-white" : "bg-white text-neutral-800",
+                format === f ? "bg-[var(--accent)] text-white" : "bg-white text-stone-800",
               )}
             >
               {t(f === "square" ? "post.square" : "post.story")}
@@ -330,7 +332,7 @@ export default function PostView(p: Props) {
 
         <button
           onClick={() => posterUrl && setZoom(true)}
-          className="mt-3 block w-full overflow-hidden rounded-xl border border-neutral-300 bg-neutral-200"
+          className="mt-3 block w-full overflow-hidden rounded-2xl bg-stone-200 shadow-[0_1px_3px_rgba(26,28,43,0.08)]"
           aria-label={t("post.zoom")}
         >
           {posterUrl ? (
@@ -345,7 +347,7 @@ export default function PostView(p: Props) {
               )}
             />
           ) : (
-            <div className="flex aspect-square items-center justify-center text-base text-neutral-600">
+            <div className="flex aspect-square items-center justify-center text-base text-stone-600">
               {t("post.notReady")}
             </div>
           )}
@@ -355,7 +357,7 @@ export default function PostView(p: Props) {
           <h2 className="mt-4 font-display text-2xl leading-snug">{p.revision.headline}</h2>
         )}
         <section className="mt-4 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+          <div className="flex items-center justify-between border-b border-stone-100 pb-2">
             <h3 className="text-sm font-bold">{t("review.captionTitle")}</h3>
             {canSpeak && (
               <button className={audioPill} onClick={listen}>
@@ -366,7 +368,7 @@ export default function PostView(p: Props) {
           </div>
           <p
             data-testid="caption"
-            className="mt-3 whitespace-pre-line rounded-xl border border-slate-200 bg-slate-50 p-3 text-base leading-relaxed"
+            className="mt-3 whitespace-pre-line rounded-xl bg-[var(--ground)] p-3 text-base leading-relaxed"
           >
             {p.revision.caption}
           </p>
@@ -375,7 +377,7 @@ export default function PostView(p: Props) {
               <Link
                 href={`/app/post/${p.postId}/edit`}
                 data-testid="edit-caption-link"
-                className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-slate-100 px-4 text-sm font-bold"
+                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--accent-soft)] px-4 text-sm font-bold text-[var(--accent)]"
               >
                 {t("review.editCaption")}
               </Link>
@@ -386,7 +388,7 @@ export default function PostView(p: Props) {
           <div className="mt-3">
             <button
               onClick={() => setShowFlags((v) => !v)}
-              className="inline-flex min-h-12 items-center rounded-full bg-yellow-200 px-4 text-sm font-semibold text-yellow-950"
+              className="inline-flex min-h-12 items-center rounded-full bg-[var(--soft)] px-4 text-sm font-semibold text-[var(--on-soft)]"
               aria-expanded={showFlags}
             >
               ⚠ {t("post.suggestions", { n: p.flags.length })}
@@ -394,11 +396,11 @@ export default function PostView(p: Props) {
           </div>
         )}
         {showFlags && (
-          <ul className="mt-2 flex flex-col gap-2 rounded-xl bg-yellow-50 p-3 text-sm">
+          <ul className="mt-2 flex flex-col gap-2 rounded-xl bg-[var(--soft)] p-3 text-sm">
             {p.flags.map((f, i) => (
               <li key={i}>
                 <p className="font-semibold">&ldquo;{f.excerpt}&rdquo;</p>
-                <p className="text-neutral-700">{f.suggestion}</p>
+                <p className="text-stone-700">{f.suggestion}</p>
               </li>
             ))}
           </ul>
@@ -413,8 +415,8 @@ export default function PostView(p: Props) {
 
         {approved && (
           <>
-            <section className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm text-slate-700">
-              <h3 className="font-bold text-slate-900">{t("done.howTitle")}</h3>
+            <section className="mt-4 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-4 text-sm text-stone-700">
+              <h3 className="font-bold text-stone-900">{t("done.howTitle")}</h3>
               <ol className="mt-2 list-inside list-decimal space-y-1.5 leading-relaxed">
                 {(["done.step1", "done.step2", "done.step3", "done.step4"] as const).map((k) => (
                   <li key={k}>{t(k)}</li>
@@ -423,11 +425,11 @@ export default function PostView(p: Props) {
             </section>
             <section
               data-testid="reported-share"
-              className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-3.5"
+              className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-[#c5cdeb] bg-[var(--accent-soft)] p-3.5"
             >
               <div>
-                <p className="text-sm font-bold text-blue-950">{t("done.reportedQ")}</p>
-                <p className="text-xs text-blue-800">{t("done.reportedHint")}</p>
+                <p className="text-sm font-bold text-[#1e2a66]">{t("done.reportedQ")}</p>
+                <p className="text-xs text-[var(--accent)]">{t("done.reportedHint")}</p>
               </div>
               {status === "shared" || reported ? (
                 <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm font-bold text-green-800">
@@ -437,32 +439,32 @@ export default function PostView(p: Props) {
                 <button
                   data-testid="mark-shared"
                   onClick={() => void markShared()}
-                  className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-700 px-3.5 text-sm font-bold text-white active:bg-blue-800"
+                  className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--accent)] px-3.5 text-sm font-bold text-white active:opacity-90"
                 >
                   <ShareIcon /> {t("done.reportedBtn")}
                 </button>
               )}
             </section>
-            <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
+            <p className="mt-3 text-center text-xs leading-relaxed text-stone-500">
               {t("done.disclaimer")}
             </p>
           </>
         )}
 
         {status !== "draft" && p.versions.length > 1 && (
-          <details className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-3">
+          <details className="mt-4 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3">
             <summary className="cursor-pointer list-none text-sm font-bold">
               {t("post.versionsTitle")} ({p.versions.length})
             </summary>
-            <ul className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 text-sm">
+            <ul className="mt-3 flex flex-col gap-2 border-t border-stone-200 pt-3 text-sm">
               {p.versions.map((v) => (
                 <li
                   key={v.id}
-                  className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-2.5"
+                  className="flex items-center justify-between rounded-lg bg-[var(--ground)] p-2.5"
                 >
                   <span>
                     <span className="block font-semibold">{t("post.versionN", { n: v.n })}</span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-stone-500">
                       {formatDate(v.at.slice(0, 10), locale, {
                         day: "numeric",
                         month: "short",
@@ -482,13 +484,13 @@ export default function PostView(p: Props) {
         )}
 
         {status !== "draft" && p.activity.length > 0 && (
-          <section className="mt-4 rounded-xl border border-slate-200 p-3.5">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">
+          <section className="mt-4 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3.5">
+            <h3 className="text-xs font-bold uppercase tracking-wide text-stone-500">
               {t("post.activity")}
             </h3>
             <ul className="mt-2 flex flex-col gap-2 text-sm">
               {p.activity.map((a, i) => (
-                <li key={i} className="flex items-center justify-between gap-2 text-slate-700">
+                <li key={i} className="flex items-center justify-between gap-2 text-stone-700">
                   <span>
                     {t(
                       a.kind === "created"
@@ -506,7 +508,7 @@ export default function PostView(p: Props) {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-slate-500">{t("post.reapproveRule")}</p>
+            <p className="mt-3 text-xs text-stone-500">{t("post.reapproveRule")}</p>
           </section>
         )}
 
@@ -521,7 +523,7 @@ export default function PostView(p: Props) {
       </div>
 
       {/* Sticky action bar: one primary action per state (wireframes 3 and 4) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-2px_8px_rgba(15,23,42,0.06)]">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-2px_8px_rgba(26,28,43,0.06)]">
         <div className="mx-auto flex max-w-md flex-col gap-2">
           {status === "draft" && (
             <>
@@ -540,6 +542,7 @@ export default function PostView(p: Props) {
                     className={cn(btnSecondary, "flex-1")}
                     onClick={() => setSheet(true)}
                   >
+                    <PencilIcon />
                     {t("post.change")}
                   </button>
                 )}
@@ -548,6 +551,7 @@ export default function PostView(p: Props) {
                   className={cn(btnSecondary, "flex-1")}
                   onClick={() => setConfirmSkip(true)}
                 >
+                  <SkipIcon />
                   {t("post.skip")}
                 </button>
               </div>
@@ -583,7 +587,7 @@ export default function PostView(p: Props) {
               </div>
               {p.canEdit && (
                 <button
-                  className="min-h-12 text-base font-medium text-neutral-700 underline"
+                  className="min-h-12 text-base font-medium text-stone-700 underline"
                   onClick={() => setSheet(true)}
                 >
                   {t("post.change")}

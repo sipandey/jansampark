@@ -17,7 +17,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
     return (
       <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
         <p className="text-lg">{t("link.expired")}</p>
-        <Link href="/login" className="text-base text-neutral-600 underline">
+        <Link href="/login" className="text-base text-stone-600 underline">
           {t("link.staff")}
         </Link>
       </main>

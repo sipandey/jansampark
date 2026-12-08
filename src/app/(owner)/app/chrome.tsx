@@ -17,7 +17,13 @@ const NAV: { href: string; key: MessageKey; Icon: () => React.JSX.Element }[] = 
 export function BottomNav() {
   const path = usePathname();
   const { t } = useT();
-  if (path.startsWith("/app/post/") || path.startsWith("/app/setup") || path.startsWith("/app/new"))
+  // The recap flow has its own sticky action bar too: with the nav on top of it, "create" could not be tapped.
+  if (
+    path.startsWith("/app/post/") ||
+    path.startsWith("/app/setup") ||
+    path.startsWith("/app/new") ||
+    path.startsWith("/app/recap")
+  )
     return null;
   return (
     <nav
@@ -67,10 +73,10 @@ export function ProfileSwitcher({
   const router = useRouter();
   const { t } = useT();
   return (
-    <label className="sticky top-0 z-30 flex items-center gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm">
-      <span className="text-slate-500">{t("profile.switch")}</span>
+    <label className="sticky top-0 z-30 flex items-center gap-2 border-b border-[#efece5] bg-white px-4 py-2 text-sm">
+      <span className="text-stone-500">{t("profile.switch")}</span>
       <select
-        className="h-12 flex-1 rounded-lg border border-neutral-300 bg-white px-2 text-base"
+        className="h-12 flex-1 rounded-lg border border-stone-300 bg-white px-2 text-base"
         value={current}
         onChange={(e) => {
           document.cookie = `js_profile=${e.target.value}; path=/; max-age=31536000; samesite=lax`;

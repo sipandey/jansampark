@@ -125,7 +125,7 @@ export default async function TodayPage() {
                     />
                   ))}
                 </div>
-                <p className="mt-2.5 text-[15px] text-slate-600">
+                <p className="mt-2.5 text-[15px] text-stone-600">
                   {t("home.waitingHint", { n: waiting.length })}
                 </p>
               </>
@@ -136,18 +136,18 @@ export default async function TodayPage() {
                 </span>
                 <div>
                   <p className="text-2xl font-bold leading-tight">{t("home.allDone")}</p>
-                  <p className="mt-1 text-[15px] text-slate-600">{t("home.allDoneHint")}</p>
+                  <p className="mt-1 text-[15px] text-stone-600">{t("home.allDoneHint")}</p>
                 </div>
               </div>
             )}
           </section>
         ) : (
           <section
-            className="mx-4 mt-1 rounded-2xl border-2 border-dashed border-slate-300 p-5"
+            className="mx-4 mt-1 rounded-2xl border-2 border-dashed border-stone-300 p-5"
             data-testid="brief-empty"
           >
             <p className="text-lg font-semibold">{t("brief.empty")}</p>
-            <p className="mt-1 text-slate-600">{t("brief.emptyHint")}</p>
+            <p className="mt-1 text-stone-600">{t("brief.emptyHint")}</p>
           </section>
         )}
 
@@ -238,7 +238,7 @@ export default async function TodayPage() {
               href="/app/recap/new"
               className={cn(
                 surface,
-                "flex min-h-26 flex-col items-center justify-center gap-2 px-2 text-center text-[15px] font-semibold active:bg-slate-50",
+                "flex min-h-26 flex-col items-center justify-center gap-2 px-2 text-center text-[15px] font-semibold active:bg-stone-50",
               )}
             >
               <RecapIcon />
@@ -248,7 +248,7 @@ export default async function TodayPage() {
               href="/app/photos"
               className={cn(
                 surface,
-                "flex min-h-26 flex-col items-center justify-center gap-2 px-2 text-center text-[15px] font-semibold active:bg-slate-50",
+                "flex min-h-26 flex-col items-center justify-center gap-2 px-2 text-center text-[15px] font-semibold active:bg-stone-50",
               )}
             >
               <ImageIcon />
@@ -317,7 +317,7 @@ function PostRow({
       <Link
         href={`/app/post/${item.postId}`}
         data-testid="post-card"
-        className={cn(surface, "flex items-center gap-3 p-3 active:bg-slate-50")}
+        className={cn(surface, "flex items-center gap-3 p-3 active:bg-stone-50")}
       >
         <div className="h-18 w-18 shrink-0 overflow-hidden rounded-xl bg-[var(--accent-soft)]">
           {thumb && (

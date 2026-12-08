@@ -82,32 +82,38 @@ export default function NewPostForm({
       <main className="min-h-dvh">
         <ScreenHeader kicker={t("new.kicker")} title={t("new.progressTitle")} />
         <div className="px-4 py-6">
-          <div className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-6" data-testid="new-progress">
+          <div
+            className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-6"
+            data-testid="new-progress"
+          >
             <div
-              className="mx-auto h-16 w-16 animate-spin rounded-full border-4 border-slate-200 border-t-[var(--accent)]"
+              className="mx-auto h-16 w-16 animate-spin rounded-full border-4 border-stone-200 border-t-[var(--accent)]"
               aria-hidden="true"
             />
             <ol className="mx-auto mt-6 flex max-w-xs flex-col gap-3 text-base">
-              <li className="flex items-center gap-3 font-semibold text-slate-700">
+              <li className="flex items-center gap-3 font-semibold text-stone-700">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-green-100 text-green-700">
                   <CheckCircleIcon size={16} />
                 </span>
                 1. {t("new.stepInfo")}
               </li>
               <li className="flex items-center gap-3 font-bold text-[var(--accent)]">
-                <span className="flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-blue-100">
+                <span className="flex h-6 w-6 animate-pulse items-center justify-center rounded-full bg-[var(--accent-soft)]">
                   <HourglassIcon size={16} />
                 </span>
                 2. {scene ? t("new.workingScene") : t("new.stepMaking")}
               </li>
-              <li className="flex items-center gap-3 text-slate-400">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100">
+              <li className="flex items-center gap-3 text-stone-400">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
                   <HourglassIcon size={16} />
                 </span>
                 3. {t("new.stepReview")}
               </li>
             </ol>
-            <p role="status" className="mt-6 rounded-lg bg-slate-100 p-3 text-sm leading-relaxed">
+            <p
+              role="status"
+              className="mt-6 rounded-xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3 text-sm leading-relaxed"
+            >
               {t("new.wait")} {t("new.reassure")}
             </p>
             {slow && (
@@ -129,17 +135,17 @@ export default function NewPostForm({
         help={t("new.help")}
       />
       <div className="px-4 pt-4">
-        <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-slate-300 bg-slate-50 p-3.5">
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3.5">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-white text-lg font-bold">
               {profileName.trim().charAt(0)}
             </span>
             <div className="min-w-0">
-              <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              <span className="block text-[11px] font-bold uppercase tracking-wide text-stone-500">
                 {t("new.usedProfile")}
               </span>
               <h2 className="truncate text-sm font-bold">{profileName}</h2>
-              {profileSub && <p className="truncate text-xs text-slate-600">{profileSub}</p>}
+              {profileSub && <p className="truncate text-xs text-stone-600">{profileSub}</p>}
             </div>
           </div>
           <Link href="/app/settings" className="text-xs font-bold underline">
@@ -153,8 +159,10 @@ export default function NewPostForm({
             <label
               key={o.id}
               className={cn(
-                "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4",
-                pick === o.id ? "border-[var(--accent)] bg-slate-100" : "border-neutral-300",
+                "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4",
+                pick === o.id
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                  : "border-transparent bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)]",
               )}
             >
               <input
@@ -165,15 +173,17 @@ export default function NewPostForm({
                 onChange={() => setPick(o.id)}
               />
               <span className="flex-1 text-base font-medium">{o.name}</span>
-              <span className="text-sm text-neutral-600">
+              <span className="text-sm text-stone-600">
                 {formatDate(o.date, locale, { day: "numeric", month: "short" })}
               </span>
             </label>
           ))}
           <label
             className={cn(
-              "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4",
-              pick === "topic" ? "border-[var(--accent)] bg-slate-100" : "border-neutral-300",
+              "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border-2 px-4",
+              pick === "topic"
+                ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                : "border-transparent bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)]",
             )}
           >
             <input
@@ -194,10 +204,10 @@ export default function NewPostForm({
               maxLength={400}
               rows={3}
               placeholder={t("new.topicHint")}
-              className="w-full rounded-xl border border-neutral-300 p-3 text-lg"
+              className="w-full rounded-xl border-2 border-stone-300 bg-white p-3 text-lg focus:border-[var(--accent)] focus:outline-none"
             />
           )}
-          {!occasions.length && <p className="text-sm text-neutral-600">{t("new.noOccasions")}</p>}
+          {!occasions.length && <p className="text-sm text-stone-600">{t("new.noOccasions")}</p>}
         </fieldset>
 
         <fieldset className="mt-6 flex flex-col gap-2">
@@ -209,20 +219,22 @@ export default function NewPostForm({
             <label
               key={String(o.v)}
               className={cn(
-                "flex cursor-pointer items-start gap-3 rounded-xl border p-4",
-                scene === o.v ? "border-[var(--accent)] bg-slate-100" : "border-neutral-300",
+                "flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4",
+                scene === o.v
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                  : "border-transparent bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)]",
               )}
             >
               <input
                 type="radio"
                 name="style"
-                className="mt-1 h-5 w-5 accent-[var(--accent)]"
+                className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]"
                 checked={scene === o.v}
                 onChange={() => setScene(o.v)}
               />
               <span>
                 <span className="block text-base font-medium">{o.title}</span>
-                <span className="block text-sm text-neutral-600">{o.hint}</span>
+                <span className="block text-sm text-stone-600">{o.hint}</span>
               </span>
             </label>
           ))}
@@ -243,7 +255,7 @@ export default function NewPostForm({
           </div>
         )}
       </div>
-      <div className="fixed inset-x-0 bottom-0 border-t border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-0 border-t border-stone-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-2px_8px_rgba(26,28,43,0.06)]">
         <button
           data-testid="new-submit"
           disabled={!ready || busy}

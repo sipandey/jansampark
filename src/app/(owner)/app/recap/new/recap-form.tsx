@@ -72,7 +72,7 @@ export default function RecapForm({
           {t("recap.open")}
         </Link>
         {result.pressNote && (
-          <section className="rounded-xl border border-neutral-300 p-3">
+          <section className="rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3">
             <h2 className="font-semibold">{t("recap.press")}</h2>
             <p className="mt-1 whitespace-pre-wrap text-base">{result.pressNote}</p>
             <button
@@ -93,11 +93,14 @@ export default function RecapForm({
   return (
     <div className="mt-2">
       {state === "failed" && (
-        <p role="alert" className="mb-2 rounded-lg bg-neutral-100 p-3">
+        <p
+          role="alert"
+          className="mb-2 rounded-xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3"
+        >
           {t("recap.failed")}
         </p>
       )}
-      <p className="text-sm text-neutral-600">
+      <p className="text-sm text-stone-600">
         {t("recap.hint")} · {picked.length} {t("recap.selected")}
       </p>
       <input
@@ -106,7 +109,7 @@ export default function RecapForm({
         onChange={(e) => setTitle(e.target.value)}
         maxLength={80}
         placeholder={t("recap.name")}
-        className="mt-3 w-full rounded-lg border border-neutral-300 p-3 text-lg"
+        className="mt-3 w-full rounded-xl border-2 border-stone-300 bg-white p-3 text-lg focus:border-[var(--accent)] focus:outline-none"
       />
       <ul className="mt-4 grid grid-cols-3 gap-2">
         {photos.map((p) => (
@@ -129,7 +132,7 @@ export default function RecapForm({
           </li>
         ))}
       </ul>
-      <div className="fixed inset-x-0 bottom-0 bg-white p-4">
+      <div className="fixed inset-x-0 bottom-0 border-t border-stone-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-2px_8px_rgba(26,28,43,0.06)]">
         <button
           data-testid="recap-create"
           disabled={picked.length < 3}

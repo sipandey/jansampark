@@ -27,7 +27,7 @@ function Thumb({ urls }: { urls: (string | null)[] }) {
   const url = list[i];
   if (!url)
     return (
-      <div className="flex h-full w-full items-center justify-center text-neutral-400">
+      <div className="flex h-full w-full items-center justify-center text-stone-400">
         <ImageIcon />
       </div>
     );
@@ -141,21 +141,27 @@ export default function PhotoGrid({
             <PlusIcon />
             {uploading ? t("photos.uploading") : t("photos.upload")}
           </label>
-          <p className="mt-2 text-sm text-neutral-600">{t("photos.hint")}</p>
+          <p className="mt-2 text-sm text-stone-600">{t("photos.hint")}</p>
           {error && (
-            <p role="alert" className="mt-2 rounded-lg bg-neutral-100 p-2 text-sm">
+            <p
+              role="alert"
+              className="mt-2 rounded-xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-2 text-sm"
+            >
               {error}
             </p>
           )}
         </div>
       )}
       {!photos.length ? (
-        <p className="py-10 text-center text-lg text-neutral-600">{t("photos.empty")}</p>
+        <p className="py-10 text-center text-lg text-stone-600">{t("photos.empty")}</p>
       ) : (
         <ul className="grid grid-cols-2 gap-3">
           {photos.map((p) => (
-            <li key={p.id} className="overflow-hidden rounded-xl border border-neutral-300">
-              <div className="relative aspect-square bg-neutral-200">
+            <li
+              key={p.id}
+              className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)]"
+            >
+              <div className="relative aspect-square bg-stone-200">
                 <Thumb urls={[p.url, p.fallbackUrl ?? null]} />
                 {p.id === profilePhotoId && (
                   <span className="absolute left-2 top-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs font-semibold text-white">

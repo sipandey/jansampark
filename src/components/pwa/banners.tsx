@@ -15,11 +15,11 @@ export function UpdateBanner() {
     <div
       data-testid="update-banner"
       role="status"
-      className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-900 px-4 py-3 text-white"
+      className="sticky top-0 z-40 flex items-center justify-between gap-3 bg-[var(--accent)] px-4 py-3 text-white"
     >
       <span className="text-base">{t("banner.updateTitle")}</span>
       <button
-        className="min-h-11 rounded-lg bg-white px-4 text-base font-semibold text-slate-900"
+        className="min-h-11 rounded-lg bg-white px-4 text-base font-semibold text-[var(--accent)]"
         onClick={reload}
       >
         {t("banner.update")}
@@ -46,10 +46,10 @@ export function InstallBanner() {
   return (
     <section
       data-testid="install-banner"
-      className="mx-4 mb-3 rounded-xl border border-neutral-300 bg-neutral-50 p-4"
+      className="mx-4 mb-3 rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(26,28,43,0.08)]"
     >
       <h2 className="text-base font-semibold">{t("banner.installTitle")}</h2>
-      <p className="mt-1 text-sm text-neutral-700">
+      <p className="mt-1 text-sm text-stone-700">
         {ios ? t("setup.installIos") : t("banner.installBody")}
       </p>
       <div className="mt-3 flex gap-2">
@@ -96,10 +96,10 @@ export function PushPrompt({ onDone }: { onDone: () => void }) {
   return (
     <section
       data-testid="push-prompt"
-      className="mx-4 my-3 rounded-xl border border-neutral-300 bg-neutral-50 p-4"
+      className="mx-4 my-3 rounded-2xl bg-white p-4 shadow-[0_1px_3px_rgba(26,28,43,0.08)]"
     >
       <h2 className="text-base font-semibold">{t("push.promptTitle")}</h2>
-      <p className="mt-1 text-sm text-neutral-700">{t("push.promptBody")}</p>
+      <p className="mt-1 text-sm text-stone-700">{t("push.promptBody")}</p>
       <div className="mt-3 flex gap-2">
         <button
           className={btnPrimary}

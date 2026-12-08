@@ -1,4 +1,5 @@
 import { signedUrls } from "@/core/storage";
+import { ScreenHeader } from "@/components/ui/screen";
 import { createServiceClient } from "@/lib/db/service";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getT } from "@/lib/i18n/server";
@@ -26,8 +27,8 @@ export default async function NewRecapPage() {
   );
   return (
     <I18nProvider locale={locale}>
-      <main className="px-4 pb-24 pt-6">
-        <h1 className="text-2xl font-bold text-[var(--accent)]">{t("recap.title")}</h1>
+      <ScreenHeader title={t("recap.title")} back="/app" />
+      <main className="px-4 pb-32 pt-3">
         <RecapForm
           profileId={ctx.profile.id}
           photos={(photos ?? []).map((p) => ({ id: p.id, url: urls.get(p.storage_path) ?? null }))}

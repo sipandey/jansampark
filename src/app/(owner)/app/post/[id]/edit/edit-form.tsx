@@ -54,14 +54,14 @@ export default function EditForm({
         help={t("edit.noRedraw")}
       />
       {/* poster stays visible above the textarea (docs/08) */}
-      <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
-        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-200">
+      <div className="flex items-center gap-3 border-b border-[#efece5] bg-[var(--ground)] px-4 py-3">
+        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-stone-200">
           {thumbUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={thumbUrl} alt="" className="h-full w-full object-cover" />
           )}
         </div>
-        <p className="text-sm text-slate-600">{t("edit.shareHint")}</p>
+        <p className="text-sm text-stone-600">{t("edit.shareHint")}</p>
       </div>
       <div className="px-4 pt-4">
         <Note tone="warn" title={t("review.noPublishTitle")}>
@@ -74,16 +74,16 @@ export default function EditForm({
           id="caption"
           data-testid="caption-input"
           lang="hi"
-          className="mt-2 min-h-64 w-full rounded-xl border-2 border-[var(--accent)] p-4 text-lg leading-relaxed"
+          className="mt-2 min-h-64 w-full rounded-xl border-2 border-[var(--accent)] bg-white p-4 text-lg leading-relaxed"
           value={caption}
           maxLength={MAX}
           onChange={(e) => setCaption(e.target.value)}
         />
-        <p className="mt-1 text-right text-sm text-neutral-600">
+        <p className="mt-1 text-right text-sm text-stone-600">
           {t("edit.count", { n: caption.length })}
         </p>
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
         <div className="mx-auto flex max-w-md flex-col gap-2">
           <button
             data-testid="save"

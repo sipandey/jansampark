@@ -662,6 +662,10 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
   active pill. Home buttons only navigate; approval stays on the post screen.
 - Checked on `pnpm dev` at 375 px with the demo profile (3 drafts from `pnpm db:demo`): no horizontal overflow, no
   console errors from the owner app.
+- All other owner screens restyled (post, caption edit, change sheet, new post, recap, history, photos, settings,
+  setup, welcome, banners): stone greys, shadow cards, indigo/marigold notes, accent toggles, inputs with a focus
+  colour. Fixed: the recap "create" button sat under the bottom nav (nav now hidden there, back header added).
+  Checked each at 375 px except welcome (redirects once a profile exists; same mechanical changes as the others).
 
 ## D-036 — Local sign-in without Clerk (2026-12-08)
 
@@ -676,5 +680,3 @@ test dates (e.g. "5 created, expected 3"; `.single()` finding several posts).
 - Pre-existing, unchanged by this work: `tests/integration/drafting.test.ts`, `calendar.test.ts` and
   `owner-api.test.ts` (10 tests) fail against the shared hosted dev database because of extra rows from earlier runs
   and the computed tithi occasions; same result on the commit before this change.
-- 👤 Look at the other owner screens (post, new post, history, photos, settings) on the warm ground and say if any
-  should be restyled further.

@@ -19,7 +19,7 @@ export default function SettingsPanel({
     <div className="mt-6 flex flex-col gap-6">
       <section data-testid="app-language">
         <h2 className="text-lg font-bold">{t("settings.language")}</h2>
-        <div className="mt-2 inline-flex overflow-hidden rounded-xl border border-neutral-400">
+        <div className="mt-2 inline-flex overflow-hidden rounded-xl border-2 border-[var(--accent)]">
           {(["hi", "en"] as const).map((l) => (
             <button
               key={l}
@@ -41,13 +41,13 @@ export default function SettingsPanel({
       <section>
         <h2 className="text-lg font-bold">{t("settings.devices")}</h2>
         {devices.length === 0 ? (
-          <p className="mt-1 text-neutral-600">{t("settings.noDevices")}</p>
+          <p className="mt-1 text-stone-600">{t("settings.noDevices")}</p>
         ) : (
           <ul className="mt-2 flex flex-col gap-2">
             {devices.map((d) => (
               <li
                 key={d.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-neutral-300 p-2"
+                className="flex items-center justify-between gap-2 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-2"
               >
                 <span className="min-w-0 truncate text-sm">{d.label}</span>
                 <button

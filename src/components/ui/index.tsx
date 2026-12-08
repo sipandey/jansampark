@@ -14,7 +14,7 @@ const STATUS_STYLE: Record<string, string> = {
   draft: "border-[#f5c98a] bg-[var(--soft)] text-[var(--on-soft)]",
   approved: "border-green-300 bg-green-50 text-green-800",
   shared: "border-[#c5cdeb] bg-[var(--accent-soft)] text-[var(--accent)]",
-  skipped: "border-slate-300 bg-slate-100 text-slate-500 line-through",
+  skipped: "border-stone-300 bg-stone-100 text-stone-500 line-through",
   published: "border-[#c5cdeb] bg-[var(--accent-soft)] text-[var(--accent)]",
 };
 const STATUS_ICON: Record<string, () => React.JSX.Element> = {
@@ -54,7 +54,7 @@ export function useToast() {
     <div
       role="status"
       data-testid="toast"
-      className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md rounded-xl bg-slate-900 px-4 py-3 text-center text-base text-white shadow-lg"
+      className="fixed inset-x-4 bottom-28 z-50 mx-auto max-w-md rounded-xl bg-stone-900 px-4 py-3 text-center text-base text-white shadow-lg"
     >
       {msg}
     </div>

@@ -175,7 +175,7 @@ export function RequestBody(p: {
         <p
           role="alert"
           data-testid="req-message"
-          className="rounded-lg bg-neutral-100 p-3 text-base"
+          className="rounded-xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-3 text-base"
         >
           {msg}
         </p>
@@ -223,7 +223,7 @@ export function RequestBody(p: {
             maxLength={1000}
             rows={4}
             placeholder={t("req.type_placeholder")}
-            className="w-full rounded-lg border border-neutral-300 p-3 text-lg"
+            className="w-full rounded-xl border-2 border-stone-300 bg-white p-3 text-lg focus:border-[var(--accent)] focus:outline-none"
           />
           <button
             data-testid="req-send"

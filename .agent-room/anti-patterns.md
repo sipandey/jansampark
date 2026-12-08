@@ -68,3 +68,8 @@ Sharp's Pango matches fonts through CoreText on macOS, so `font: "Mukta ExtraBol
 
 ## The stack shrink loop is bound by line limits, not height
 Long titles hit `maxLines` long before the stack runs out of height, so estimating the scale from the overflow height (or bisecting) does not cut layout passes and can add one to the common case (the perf test caught it). To speed up long texts, give the layout more room; do not change the linear 0.08-step search without counting passes per sample first.
+
+### 2026-12-08 — A fixed action bar on a screen that still shows the bottom nav
+**Symptom:** the recap screen's sticky "create" button was hidden under the bottom nav and could not be tapped.
+**Root cause:** `BottomNav` hides itself only on a hard-coded list of routes with their own action bars; recap was missing.
+**Rule:** a screen with its own `fixed bottom-0` action bar must be in `BottomNav`'s hide list (`src/app/(owner)/app/chrome.tsx`), and gets a back header instead.

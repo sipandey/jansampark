@@ -310,6 +310,11 @@ or "फिर शेयर" (shared); a quick-actions row (new post, event recap
 date rows. (3) The bottom nav marks the active tab with a pill behind the icon as well as colour and weight.
 Consequences: no data-model, API or approval-flow change: approval still happens only on the post screen against the
 exact revision; the home buttons only navigate. Test ids `new-post`, `post-card`, `brief-banner`, `brief-empty` stay.
+Addendum (same day, all owner screens): owner screens use Tailwind's warm `stone` greys instead of `slate`/`neutral`
+(the console keeps its own look); bordered boxes become white shadow cards; info notes are indigo, warnings marigold;
+sub-screen headers sit on the ground colour; the post screen's change/skip buttons use line icons, not emoji (emoji
+render differently across Android phones). The recap screen gets a back header and, like new post, hides the bottom
+nav: the nav covered its sticky "create" button.
 
 **D-036 · 2026-12-08 · Local-only switch to skip Clerk (`DEV_SKIP_CLERK=1`) and `pnpm dev:link`.**
 Context: since D-027 every owner screen needs a Clerk sign-in, so checking UI on `pnpm dev` meant signing in with a real

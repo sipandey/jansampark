@@ -55,19 +55,19 @@ export function ScreenHeader({
 }) {
   const { t } = useT();
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3">
+    <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-[#efece5] bg-[var(--ground)]/95 px-4 py-3 backdrop-blur">
       <div className="flex min-w-0 items-center gap-2">
         {back && (
           <Link
             href={back}
             aria-label={t("post.back")}
-            className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 active:bg-slate-100"
+            className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-stone-700 active:bg-stone-100"
           >
             <ArrowLeftIcon />
           </Link>
         )}
         <div className="min-w-0">
-          {kicker && <span className="block text-xs text-slate-500">{kicker}</span>}
+          {kicker && <span className="block text-xs text-stone-500">{kicker}</span>}
           <h1 className="truncate text-lg font-bold leading-tight">{title}</h1>
         </div>
       </div>
@@ -77,9 +77,10 @@ export function ScreenHeader({
 }
 
 const TONES = {
-  info: "border-blue-200 bg-blue-50 text-blue-950",
-  warn: "border-amber-300 bg-amber-50 text-amber-950",
-  neutral: "border-slate-200 bg-slate-50 text-slate-700",
+  // D-035: info is indigo, warn is marigold (the "waiting" colour), neutral sits as a white card on the ground.
+  info: "border-[#c5cdeb] bg-[var(--accent-soft)] text-[#1e2a66]",
+  warn: "border-[#f5c98a] bg-[var(--soft)] text-[var(--on-soft)]",
+  neutral: "border-[#efece5] bg-white text-stone-700",
   error: "border-red-200 bg-red-50 text-red-900",
 } as const;
 

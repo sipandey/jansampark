@@ -52,13 +52,13 @@ export default function HistoryList({
     return (
       <div
         data-testid="history-empty"
-        className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-6 text-center"
+        className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-stone-300 p-6 text-center"
       >
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-stone-100 text-stone-500">
           <ImageIcon />
         </span>
         <h2 className="text-base font-bold">{t("history.emptyTitle")}</h2>
-        <p className="text-sm text-slate-600">{t("history.emptyBody")}</p>
+        <p className="text-sm text-stone-600">{t("history.emptyBody")}</p>
         <Link href="/app/new" className={btnPrimary}>
           {t("history.first")}
         </Link>
@@ -71,7 +71,7 @@ export default function HistoryList({
     <div data-testid="history">
       {[...groups].map(([date, rows]) => (
         <section key={date} className="mt-4">
-          <h2 className="mb-2 text-base font-semibold text-slate-600">
+          <h2 className="mb-2 text-base font-semibold text-stone-600">
             {formatDate(date, locale)}
           </h2>
           <ul className="flex flex-col gap-2">
@@ -79,9 +79,9 @@ export default function HistoryList({
               <li key={r.postId}>
                 <Link
                   href={`/app/post/${r.postId}`}
-                  className={`flex min-h-16 items-center gap-3 rounded-2xl border-2 p-2.5 active:bg-slate-50 ${r.status === "draft" ? "border-amber-300" : "border-slate-300"}`}
+                  className="flex min-h-16 items-center gap-3 rounded-2xl bg-white p-2.5 shadow-[0_1px_3px_rgba(26,28,43,0.08)] active:bg-stone-50"
                 >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-neutral-200 text-neutral-400">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-stone-200 text-stone-400">
                     {!r.thumbUrl && <ImageIcon />}
                     {r.thumbUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -102,9 +102,9 @@ export default function HistoryList({
                         t("history.untitled")}
                     </p>
                     {r.captionStart && (
-                      <p className="truncate text-sm text-neutral-700">{r.captionStart}</p>
+                      <p className="truncate text-sm text-stone-700">{r.captionStart}</p>
                     )}
-                    <p className="text-sm text-neutral-600">
+                    <p className="text-sm text-stone-600">
                       {formatDate(date, locale, { day: "numeric", month: "short" })}
                     </p>
                   </div>

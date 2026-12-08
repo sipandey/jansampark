@@ -22,7 +22,7 @@ export interface OwnerProfile {
 }
 
 const field =
-  "min-h-[52px] w-full rounded-xl border-2 border-slate-300 bg-white px-4 text-base focus:border-[var(--accent)] focus:outline-none";
+  "min-h-[52px] w-full rounded-xl border-2 border-stone-300 bg-white px-4 text-base focus:border-[var(--accent)] focus:outline-none";
 
 /** What appears on the posters, editable by the owner (web parity with the old WhatsApp profile menu). */
 export default function ProfileForm({ profile }: { profile: OwnerProfile }) {
@@ -57,7 +57,7 @@ export default function ProfileForm({ profile }: { profile: OwnerProfile }) {
   }
 
   const text = (k: keyof OwnerProfile, label: string, lang: "hi" | "en") => (
-    <label className="flex flex-col gap-1 text-sm text-neutral-700">
+    <label className="flex flex-col gap-1 text-sm text-stone-700">
       {label}
       <input
         id={`profile-${k}`}
@@ -72,8 +72,8 @@ export default function ProfileForm({ profile }: { profile: OwnerProfile }) {
 
   return (
     <form onSubmit={save} className="flex flex-col gap-5" data-testid="profile-form">
-      <div className="flex items-center gap-4 rounded-2xl border border-slate-300 bg-slate-50 p-4">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--accent)] bg-slate-200 text-slate-400">
+      <div className="flex items-center gap-4 rounded-2xl bg-white shadow-[0_1px_3px_rgba(26,28,43,0.08)] p-4">
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--accent)] bg-stone-200 text-stone-400">
           {v.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={v.photoUrl} alt="" className="h-full w-full object-cover" />
@@ -84,7 +84,7 @@ export default function ProfileForm({ profile }: { profile: OwnerProfile }) {
         <div className="flex flex-col gap-1">
           <span className="font-semibold">{t("profile.photo")}</span>
           {v.photoPending && (
-            <span className="text-sm text-neutral-600">{t("profile.photoPending")}</span>
+            <span className="text-sm text-stone-600">{t("profile.photoPending")}</span>
           )}
           <Link href="/app/photos" className="text-base text-[var(--accent)] underline">
             {t("profile.changePhoto")}
@@ -103,8 +103,8 @@ export default function ProfileForm({ profile }: { profile: OwnerProfile }) {
 
       <fieldset>
         <legend className="text-base font-semibold">{t("profile.postLang")}</legend>
-        <p className="text-sm text-neutral-600">{t("profile.postLangHint")}</p>
-        <div className="mt-2 grid grid-cols-2 overflow-hidden rounded-xl border-2 border-slate-500">
+        <p className="text-sm text-stone-600">{t("profile.postLangHint")}</p>
+        <div className="mt-2 grid grid-cols-2 overflow-hidden rounded-xl border-2 border-[var(--accent)]">
           {(["hi", "en"] as const).map((l) => (
             <button
               type="button"

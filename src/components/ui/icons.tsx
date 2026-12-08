@@ -104,3 +104,14 @@ export const RecapIcon = ({ size = 24 }: { size?: number }) => (
     <path d="m10 9 5 3-5 3z" />
   </svg>
 );
+export const PencilIcon = ({ size = 20 }: { size?: number }) => (
+  <svg {...base} width={size} height={size}>
+    <path d="M4 20h4L19 9l-4-4L4 16v4Z" />
+    <path d="m13.5 6.5 4 4" />
+  </svg>
+);
+export const SkipIcon = ({ size = 20 }: { size?: number }) => (
+  <svg {...base} width={size} height={size}>
+    <path d="m5 6 7 6-7 6V6ZM13 6l7 6-7 6" />
+  </svg>
+);
